@@ -1915,10 +1915,10 @@ html,body{overflow-anchor:none;}
           <span style="flex:1 1 auto;font-size:11px;line-height:1.45">数据只在这台手机，同步后换机/清缓存才不丢</span>
         </div>
         <div class="sk-in" style="margin:0 0 4px">
-          <textarea class="sk-paste" id="sk-paste" placeholder="批量导入：每行一条「日期 皮温 体温」，例 2026-12-24 29.4 36.6"></textarea>
+          <textarea class="sk-paste" id="sk-paste" placeholder="华为健康没有导出文件，只有截图。把截图发我，我按「日期 皮温 体温」一行一条整理好，你粘到这里"></textarea>
         </div>
         <div class="sk-in" style="margin:-2px 0 8px">
-          <b class="sk-add" onclick="skinPaste()">批量导入</b>
+          <b class="sk-add" onclick="skinPaste()">导入这些行</b>
           <span style="flex:1 1 auto;font-size:11px;line-height:1.45">同一天多行自动并成当日区间；已存在的日期按合并处理，不覆盖</span>
         </div>
         <div class="fold-body" style="padding-top:0;" id="skin-body">--</div>
@@ -3663,7 +3663,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_2040';
+var BUILD_VER = '1224_2045';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -14710,6 +14710,22 @@ function renderTomAudit(picked){
   if(nSel && (st.mid || {}).t === '已超最厚档'){
     why.push('中层已到衣库最厚档仍不覆盖 ' + sig1(F) + '℃ 体感，换件无解：加穿一层或缩短户外停留。');
   }
+  
+
+  try{
+    if(dk){
+      var skA = sockOfDay(dk);
+      var stA = skA ? sockFitStat(skA.id) : null;
+      var iA = skA ? sockIdxOf(skA.id) : -1;
+      if(stA && iA >= 0){
+        if(stA.cold >= 2 && iA < WARD_SOCKS.length - 1){
+          why.unshift('袜：' + skA.name + ' 已脚冷 ' + stA.cold + ' 次，可试 ' + WARD_SOCKS[iA + 1].name + '。');
+        }else if(stA.hot >= 2 && iA > 0){
+          why.unshift('袜：' + skA.name + ' 已脚热 ' + stA.hot + ' 次，可试 ' + WARD_SOCKS[iA - 1].name + '。');
+        }
+      }
+    }
+  }catch(e5){}
   if(why.length > 2) why = why.slice(0, 2);
 
   
