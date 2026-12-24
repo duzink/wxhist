@@ -3655,7 +3655,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_2245';
+var BUILD_VER = '1224_2246';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -17580,10 +17580,7 @@ function pairLoad(){
 function pairSave(){
   try{
     if(!window.localStorage) return;
-    var dk = Object.keys(pairDb.day).sort();
-    if(dk.length > 60){ for(var i = 0; i < dk.length - 60; i++) delete pairDb.day[dk[i]]; }
-    var ok2 = Object.keys(pairDb.obs).sort();
-    if(ok2.length > 30){ for(var j = 0; j < ok2.length - 30; j++) delete pairDb.obs[ok2[j]]; }
+    
     window.localStorage.setItem(PAIR_KEY, JSON.stringify(pairDb));
   }catch(e){}
 }
