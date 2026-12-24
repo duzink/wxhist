@@ -3652,7 +3652,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_2101';
+var BUILD_VER = '1224_2111';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -7308,7 +7308,8 @@ function skinToGithub(){
   var title = 'skin ' + skinNowStr().replace(/\D/g, '').slice(0, 14);
   var base = SKIN_GH_ISSUE + encodeURIComponent(title);
   var full = base + '&body=' + encodeURIComponent('```json\n' + txt + '\n```');
-  if(!forceClip && full.length <= 7000){
+  
+  if(full.length <= 7000){
     var ok = false;
     try{ ok = !!window.open(full, '_blank'); }catch(e){ ok = false; }
     if(msg) msg.textContent = ok
@@ -18477,7 +18478,8 @@ function wardToGithub(){
   var full = base + '&body=' + encodeURIComponent(txt);
 
   
-  if(!forceClip && full.length <= 7000){
+  
+  if(full.length <= 7000){
     var opened = false;
     try{ opened = !!window.open(full, '_blank'); }catch(e){ opened = false; }
     if(opened){
