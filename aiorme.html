@@ -3663,7 +3663,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_2024';
+var BUILD_VER = '1224_2026';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -14383,7 +14383,15 @@ function wardPickFor(role, T, opts){
       if(cover) return cover;
     }
     if(isFinite(topT) && T > topT) return null;
-    return last;
+    
+
+
+    var botT = Infinity, thickest = null;
+    for(i = 0; i < list.length; i++){
+      oo = list[i].ok || {};
+      if(isFinite(oo.minT) && oo.minT < botT){ botT = oo.minT; thickest = list[i]; }
+    }
+    return thickest || last;
   }
   var cand = [];
   for(i = 0; i < list.length; i++){
