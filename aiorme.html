@@ -3632,7 +3632,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_1557';
+var BUILD_VER = '1224_1600';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -11197,6 +11197,17 @@ function fitRebuild(){
 
   var lastFeel = {};
   var nCarry = 0;
+  
+
+
+
+  var FIT_CARRY_DAYS = 14;
+  function carryDays(fromDk, toDk){
+    var a = Date.parse(fromDk + 'T00:00:00'), b = Date.parse(toDk + 'T00:00:00');
+    if(!isFinite(a) || !isFinite(b)) return Infinity;   
+    return (b - a) / 86400000;
+  }
+  var nCarryExpired = 0;
   for(var di = 0; di < dks.length; di++){
     var dk = dks[di];
     var rec = day[dk];
@@ -11219,10 +11230,13 @@ function fitRebuild(){
       if(hasOwn){
         eff = +fv;
         lastFeel[k] = { feel: eff, date: dk };
-      }else if(lastFeel[k]){
+      }else if(lastFeel[k] && carryDays(lastFeel[k].date, dk) <= FIT_CARRY_DAYS){
         
+
         eff = lastFeel[k].feel;
         carried = 1;
+      }else if(lastFeel[k]){
+        nCarryExpired++;
       }
       
       if(eff !== 0) continue;
@@ -11271,7 +11285,8 @@ function fitRebuild(){
     fitClampToPrior(k2, out[k2]);
   }
   if(!nKeep && wardDb.fit && Object.keys(wardDb.fit).length){
-    window.__fitStat = { days: nDay, keep: 0, noFeel: nNoFeel, feelBad: nFeelBad, carry: nCarry, mode: 'keep-old' };
+    window.__fitStat = { days: nDay, keep: 0, noFeel: nNoFeel, feelBad: nFeelBad, carry: nCarry,
+                         expired: nCarryExpired, mode: 'keep-old' };
     return wardDb.fit;
   }
   wardDb.fit = fitMergeUnion(out, wardDb.fitImp);
@@ -11280,7 +11295,8 @@ function fitRebuild(){
     if(Object.prototype.hasOwnProperty.call(wardDb.fit, k2)) fitClampToPrior(k2, wardDb.fit[k2]);
   }
   window.__fitStat = { days: nDay, keep: nKeep, noFeel: nNoFeel, feelBad: nFeelBad,
-                       carry: nCarry, keys: Object.keys(wardDb.fit).length, mode: 'rebuild' };
+                       carry: nCarry, expired: nCarryExpired,
+                       keys: Object.keys(wardDb.fit).length, mode: 'rebuild' };
   return wardDb.fit;
 }
 
