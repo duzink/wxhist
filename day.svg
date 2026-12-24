@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="320" viewBox="0 0 760 320" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="760" height="320" fill="#ffffff"/>
+<text x="44" y="24" font-size="14" font-weight="600" fill="#3c4043">成都温度：过去 24 小时实况 + 未来 24 小时预报</text>
+<text x="746" y="24" font-size="11" fill="#80868b" text-anchor="end">℃</text>
+<line x1="44" y1="276.0" x2="746" y2="276.0" stroke="#e6e8eb" stroke-width="1"/>
+<text x="38" y="279.5" font-size="10" fill="#80868b" text-anchor="end">-4</text>
+<line x1="44" y1="219.0" x2="746" y2="219.0" stroke="#e6e8eb" stroke-width="1"/>
+<text x="38" y="222.5" font-size="10" fill="#80868b" text-anchor="end">-0.5</text>
+<line x1="44" y1="162.0" x2="746" y2="162.0" stroke="#e6e8eb" stroke-width="1"/>
+<text x="38" y="165.5" font-size="10" fill="#80868b" text-anchor="end">3</text>
+<line x1="44" y1="105.0" x2="746" y2="105.0" stroke="#e6e8eb" stroke-width="1"/>
+<text x="38" y="108.5" font-size="10" fill="#80868b" text-anchor="end">6.5</text>
+<line x1="44" y1="48.0" x2="746" y2="48.0" stroke="#e6e8eb" stroke-width="1"/>
+<text x="38" y="51.5" font-size="10" fill="#80868b" text-anchor="end">10</text>
+<line x1="44" y1="48" x2="44" y2="276" stroke="#9aa0a6" stroke-width="1"/>
+<line x1="395.7" y1="48" x2="395.7" y2="276" stroke="#dadce0" stroke-width="1" stroke-dasharray="4,4"/>
+<text x="395.7" y="292" font-size="10" fill="#80868b" text-anchor="middle">现在</text>
+<line x1="126.9" y1="276" x2="126.9" y2="280" stroke="#9aa0a6" stroke-width="1"/>
+<text x="126.9" y="292" font-size="10" fill="#80868b" text-anchor="middle">18时</text>
+<line x1="216.5" y1="276" x2="216.5" y2="280" stroke="#9aa0a6" stroke-width="1"/>
+<text x="216.5" y="292" font-size="10" fill="#80868b" text-anchor="middle">00时</text>
+<line x1="306.1" y1="276" x2="306.1" y2="280" stroke="#9aa0a6" stroke-width="1"/>
+<text x="306.1" y="292" font-size="10" fill="#80868b" text-anchor="middle">06时</text>
+<line x1="395.7" y1="276" x2="395.7" y2="280" stroke="#9aa0a6" stroke-width="1"/>
+<text x="395.7" y="292" font-size="10" fill="#80868b" text-anchor="middle">12时</text>
+<line x1="485.4" y1="276" x2="485.4" y2="280" stroke="#9aa0a6" stroke-width="1"/>
+<text x="485.4" y="292" font-size="10" fill="#80868b" text-anchor="middle">18时</text>
+<line x1="575.0" y1="276" x2="575.0" y2="280" stroke="#9aa0a6" stroke-width="1"/>
+<text x="575.0" y="292" font-size="10" fill="#80868b" text-anchor="middle">00时</text>
+<line x1="664.6" y1="276" x2="664.6" y2="280" stroke="#9aa0a6" stroke-width="1"/>
+<text x="664.6" y="292" font-size="10" fill="#80868b" text-anchor="middle">06时</text>
+<path d="M44.0,100.1 L58.9,93.6 L73.9,95.2 L88.8,83.8 L103.7,96.9 L118.7,111.5 L133.6,121.3 L148.6,129.4 L163.5,129.4 L178.4,135.9 L193.4,135.9 L208.3,131.1 L223.2,127.8 L238.2,134.3 L253.1,147.3 L268.0,183.2 L283.0,207.6 L297.9,210.9 L312.9,207.6 L327.8,192.9 L342.7,173.4 L357.7,140.8 L372.6,103.4" fill="none" stroke="#202124" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M208.3,134.3 L223.2,137.6 L238.2,144.1 L253.1,157.1 L268.0,175.0 L283.0,188.1 L297.9,194.6 L312.9,197.8 L327.8,192.9 L342.7,176.7 L357.7,150.6 L372.6,127.8 L387.5,109.9 L402.5,93.6 L417.4,85.5 L432.3,83.8 L447.3,90.3 L462.2,98.5 L477.1,111.5 L492.1,129.4 L507.0,145.7 L522.0,163.6 L536.9,179.9 L551.8,192.9 L566.8,202.7 L581.7,207.6 L596.6,212.5 L611.6,217.4 L626.5,220.6 L641.4,225.5 L656.4,235.3 L671.3,245.1 L686.3,241.8 L701.2,214.1 L716.1,170.1 L731.1,134.3 L746.0,108.3" fill="none" stroke="#1a73e8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M208.3,144.1 L223.2,149.0 L238.2,147.3 L253.1,152.2 L268.0,153.9 L283.0,152.2 L297.9,150.6 L312.9,155.5 L327.8,158.7 L342.7,158.7 L357.7,140.8 L372.6,114.8 L387.5,95.2 L402.5,80.6 L417.4,74.1 L432.3,69.2 L447.3,70.8 L462.2,77.3 L477.1,87.1 L492.1,101.7 L507.0,113.1 L522.0,118.0 L536.9,121.3 L551.8,129.4 L566.8,132.7 L581.7,137.6 L596.6,144.1 L611.6,152.2 L626.5,158.7 L641.4,163.6 L656.4,166.9 L671.3,173.4 L686.3,181.5 L701.2,178.3 L716.1,155.5 L731.1,126.2 L746.0,101.7" fill="none" stroke="#e8710a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M208.3,126.2 L223.2,129.4 L238.2,131.1 L253.1,135.9 L268.0,144.1 L283.0,147.3 L297.9,158.7 L312.9,157.1 L327.8,168.5 L342.7,150.6 L357.7,122.9 L372.6,105.0 L387.5,90.3 L402.5,82.2 L417.4,78.9 L432.3,78.9 L447.3,70.8 L462.2,72.4 L477.1,92.0 L492.1,101.7 L507.0,109.9 L522.0,116.4 L536.9,122.9 L551.8,129.4 L566.8,135.9 L581.7,142.5 L596.6,147.3 L611.6,152.2 L626.5,158.7 L641.4,163.6 L656.4,165.3 L671.3,168.5 L686.3,171.8 L701.2,149.0 L716.1,124.5 L731.1,103.4 L746.0,85.5" fill="none" stroke="#188038" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="44.0" y1="310.0" x2="60.0" y2="310.0" stroke="#202124" stroke-width="2.4"/>
+<text x="65.0" y="314.0" font-size="10" fill="#3c4043">实况</text>
+<line x1="82.8" y1="310.0" x2="98.8" y2="310.0" stroke="#1a73e8" stroke-width="2.4"/>
+<text x="103.8" y="314.0" font-size="10" fill="#3c4043">ECMWF</text>
+<line x1="140.8" y1="310.0" x2="156.8" y2="310.0" stroke="#e8710a" stroke-width="2.4"/>
+<text x="161.8" y="314.0" font-size="10" fill="#3c4043">ICON</text>
+<line x1="192.4" y1="310.0" x2="208.4" y2="310.0" stroke="#188038" stroke-width="2.4"/>
+<text x="213.4" y="314.0" font-size="10" fill="#3c4043">GFS</text>
+<text x="746" y="312" font-size="10" fill="#80868b" text-anchor="end">竖虚线＝现在</text>
+</svg>

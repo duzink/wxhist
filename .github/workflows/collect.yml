@@ -1,0 +1,48 @@
+name: wx-collect
+
+on:
+  schedule:
+    # 北京时间 08:00 / 12:00 / 18:00 / 23:00（UTC 00/04/10/15）
+    - cron: "0 0,4,10,15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wx-collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 采集
+        env:
+          AIORME_LAT: ${{ secrets.AIORME_LAT }}
+          AIORME_LON: ${{ secrets.AIORME_LON }}
+          AIORME_STATION: ${{ secrets.AIORME_STATION }}
+        run: python3 collect.py
+
+      - name: 对账与报告
+        # 对账挂了也要把采集到的原始数据提交上去，别让报告拖累数据
+        run: python3 verify.py || echo "对账失败，本次仅提交原始数据"
+
+      - name: 提交
+        run: |
+          git config user.name  "wx-bot"
+          git config user.email "wx-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "本次无变更"
+          else
+            git commit -m "data: $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')"
+            git push
+          fi

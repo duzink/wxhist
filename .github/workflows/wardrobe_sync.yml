@@ -1,0 +1,106 @@
+name: wardrobe_sync
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: wardrobe_sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.event.issue.user.login == 'duzink'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: parse and write
+        id: w
+        env:
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          python3 - <<'PY'
+          import os, json, re, pathlib, sys
+          body = os.environ.get('BODY') or ''
+          out = os.environ.get('GITHUB_OUTPUT', '/dev/null')
+
+          def say(kind):
+              with open(out, 'a') as fh:
+                  fh.write('kind=%s\n' % kind)
+
+          m = re.search(r'```(?:json)?\s*(\{.*\})\s*```', body, re.S)
+          raw = m.group(1) if m else body.strip()
+          if not raw:
+              print('empty body, nothing to do')
+              say('skip')
+              sys.exit(0)
+          d = json.loads(raw)
+          if d.get('app') != 'aiorme':
+              print('not an aiorme payload, skip')
+              say('skip')
+              sys.exit(0)
+          kind = d.get('kind')
+          if kind == 'ward':
+              p = pathlib.Path('data/x7q2m9vk/wardrobe.json')
+          elif kind == 'skin':
+              p = pathlib.Path('data/x7q2m9vk/skin.json')
+          elif kind == 'skycal':
+              # 标定是历史流水，必须累积合并；照衣库那样整体覆盖等于每次只留最后一次
+              p = pathlib.Path('data/x7q2m9vk/skycal.json')
+              old = {'app': 'aiorme', 'kind': 'skycal', 'v': 1, 'rec': []}
+              if p.exists():
+                  try:
+                      old = json.loads(p.read_text(encoding='utf-8'))
+                  except Exception as e:
+                      print('old skycal unreadable, start fresh:', e)
+              if not isinstance(old.get('rec'), list):
+                  old['rec'] = []
+              have = {x.get('t') for x in old['rec'] if isinstance(x, dict) and x.get('t')}
+              add = [x for x in (d.get('rec') or [])
+                     if isinstance(x, dict) and x.get('t') and x.get('t') not in have]
+              old['rec'].extend(add)
+              old['app'] = 'aiorme'
+              old['kind'] = 'skycal'
+              old['v'] = 1
+              old['updated'] = d.get('at')
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_text(json.dumps(old, ensure_ascii=False, indent=0), encoding='utf-8')
+              print('skycal merged: +%d, total %d' % (len(add), len(old['rec'])))
+              say('skycal')
+              sys.exit(0)
+          else:
+              print('unknown kind, skip:', kind)
+              say('skip')
+              sys.exit(0)
+          p.parent.mkdir(parents=True, exist_ok=True)
+          p.write_text(json.dumps(d, ensure_ascii=False, indent=0), encoding='utf-8')
+          print('kind =', kind)
+          print('at =', d.get('at'))
+          print('items =', len(d.get('items') or []))
+          print('bytes =', p.stat().st_size)
+          say(kind)
+          PY
+
+      - name: commit
+        env:
+          KIND: ${{ steps.w.outputs.kind }}
+        run: |
+          git config user.name  "aiorme-bot"
+          git config user.email "aiorme-bot@users.noreply.github.com"
+          git add data
+          if git diff --staged --quiet; then echo "no change"; exit 0; fi
+          git commit -m "${KIND:-data}: sync $(date -u +%FT%H:%MZ)"
+          git push
+
+      - name: close issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              state: 'closed'
+            });

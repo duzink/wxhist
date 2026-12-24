@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0f12">
+<title>aiorme 怎么看</title>
+<style>
+:root{
+  --bg:#0d0f12; --card:#15181d; --card2:#1a1e24; --card3:#20242b;
+  --text:#e8ebef; --dim:#a2a9b2; --mute:#6f777f;
+  --gold:#e9c98f; --blue:#7fb0ff; --green:#79d0a3; --red:#ff9d94;
+  --line:#262b33;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.75;-webkit-text-size-adjust:100%}
+body{padding:18px 14px 60px;max-width:680px;margin:0 auto}
+h1{font-size:22px;line-height:1.35;margin:0 0 6px;font-weight:700;letter-spacing:.3px}
+.sub{color:var(--mute);font-size:12.5px;margin:0 0 22px;line-height:1.6}
+h2{font-size:17px;margin:34px 0 12px;font-weight:600;letter-spacing:.2px;
+   padding-left:11px;border-left:3px solid var(--gold);line-height:1.4}
+h3{font-size:14.5px;margin:20px 0 8px;font-weight:600;color:var(--text)}
+p{margin:10px 0;color:var(--dim)}
+p.lead{color:var(--text)}
+b,strong{color:var(--text);font-weight:600}
+code{background:var(--card3);padding:1px 5px;border-radius:4px;font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--gold)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin:14px 0}
+.card .ttl{font-size:13px;color:var(--mute);margin-bottom:8px;letter-spacing:.4px}
+
+.qa{margin:16px 0}
+.qa .q{display:block;font-size:13px;color:var(--gold);margin:12px 0 3px;letter-spacing:.3px}
+.qa .q::before{content:"";display:inline-block;width:3px;height:3px;background:var(--gold);
+  border-radius:50%;vertical-align:middle;margin-right:6px}
+.qa p{margin:3px 0 0;color:var(--dim)}
+.qa p.read{color:var(--text)}
+
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:12px;white-space:nowrap}
+td{color:var(--dim)}
+td b{color:var(--text)}
+tr:last-child td{border-bottom:none}
+
+details{background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  padding:10px 13px;margin:12px 0}
+details summary{cursor:pointer;color:var(--blue);font-size:13.5px;list-style:none;
+  display:flex;align-items:center;gap:6px;outline:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"›";color:var(--mute);transition:transform .15s;display:inline-block}
+details[open] summary::before{transform:rotate(90deg)}
+details p,details table{margin-top:9px}
+details[open] summary{margin-bottom:2px}
+
+.note{border-left:2px solid var(--gold);padding:2px 0 2px 11px;margin:12px 0;
+  font-size:13.5px;color:var(--dim)}
+.note.warn{border-left-color:var(--red)}
+.note.ok{border-left-color:var(--green)}
+
+.toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:18px 0 8px}
+.toc ol{margin:0;padding-left:20px;color:var(--dim);font-size:13.5px;line-height:2}
+.toc a{color:var(--dim);text-decoration:none;border-bottom:1px dotted var(--line)}
+.toc a:active{color:var(--gold)}
+
+.big{font-size:26px;font-weight:700;color:var(--text);line-height:1.2;letter-spacing:.5px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--gold)}
+hr{border:none;border-top:1px solid var(--line);margin:30px 0}
+.foot{color:var(--mute);font-size:12px;margin-top:36px;line-height:1.7}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;
+  background:var(--card3);color:var(--mute);margin-right:4px;vertical-align:1px}
+</style>
+</head>
+<body>
+
+<h1>aiorme 怎么看</h1>
+<p class="sub">这一页不讲按钮怎么点，只讲每个数字在说什么、它是怎么算出来的、什么时候不该信它。<br>如果你只记住一句话：<b>这里所有的温度都不是气温，是「你骑在车上会受到的冷」。</b></p>
+
+<div class="toc">
+<ol>
+<li><a href="#pre">看之前先固定的三个前提</a></li>
+<li><a href="#now">最上面：实况那三行</a></li>
+<li><a href="#feel">体感推演：为什么有两个大数字</a></li>
+<li><a href="#ride">迎风体感：风冷、湿冷、明天</a></li>
+<li><a href="#still">静止体感：比气温低多少，低在哪</a></li>
+<li><a href="#wear">今日穿搭：六个档怎么分</a></li>
+<li><a href="#rain">通勤窗口雨量：为什么说"只显示不扣温"</a></li>
+<li><a href="#hour">今天 08–20 时逐时</a></li>
+<li><a href="#safe">安全红档：会滑、还是会冻</a></li>
+<li><a href="#nmc">官方校核：为什么它不改任何数</a></li>
+<li><a href="#dry">晾晒：跟穿衣服有什么关系</a></li>
+<li><a href="#tom">明日穿什么</a></li>
+<li><a href="#next8">接下来 8 小时</a></li>
+<li><a href="#four">四源综合研判：准 / 校 / 偏移</a></li>
+<li><a href="#cold">降温过程：未来五天</a></li>
+<li><a href="#cmp">今明对照</a></li>
+<li><a href="#idx">穿衣指数：为什么不拿它定档</a></li>
+<li><a href="#misc">衣库、皮肤样本、原始观测</a></li>
+<li><a href="#symbol">符号速查</a></li>
+<li><a href="#trust">什么时候别信这些数</a></li>
+</ol>
+</div>
+
+<h2 id="pre">看之前先固定的三个前提</h2>
+
+<p class="lead">这套数字只对一种人生效：<b>骑 55 km/h 的电摩、不踩踏板、出门时间 08:30 到 20:30 的人，在成都。</b>换一种出行方式、换一段时间、换一个地方，很多系数就要重算——不是不准，是它压根不是为那种场景算的。</p>
+
+<div class="qa">
+<span class="q">为什么不踩踏板这件事这么要紧</span>
+<p>踩自行车的人自己产热，骑起来身体是发热的；电摩不踩，身体不产热，全程只靠衣服挡住外面的冷。这两种人在同样 5℃ 的天气里，需要穿的东西差一整层。所以这里的"不产热"不是一个额外说明，它是所有计算的地基。</p>
+
+<span class="q">为什么出门时段是 08:30–20:30</span>
+<p>这个窗口决定了模型去哪个时段取"最冷"。它不看凌晨三四点的极值——那时候你不在路上，看了只会让你多穿一件。所有写"最冷"的地方，指的都是这个窗口里的最冷。</p>
+
+<span class="q">为什么 55 km/h 要单独提</span>
+<p>速度直接变成迎面风。同样气温、同样自然风，20 km/h 和 55 km/h 的体感能差四五度。这里的迎面风增量固定按 19.5 km/h 等效风速算，是给 55 km/h 标定的。</p>
+</div>
+
+<h2 id="now">最上面：实况那三行</h2>
+
+<div class="qa">
+<span class="q">显示什么</span>
+<p class="read">气温、湿度、风速，外加一行天气文字。</p>
+
+<span class="q">怎么读</span>
+<p class="read">这是<b>外面空气的真实状态</b>，不是你的感受。它是个客观读数，用来做后面所有推算的原料。看到"3℃"就理解成"空气 3 度"，不要理解成"我出门会感觉 3 度"——那件事在下面两栏里。</p>
+
+<span class="q">数字哪来的</span>
+<p>四个天气源（和风、彩云、华风、Open-Meteo）各自报一遍，按各自的历史误差加权合成一个值，不是简单平均。误差小的源说话权重大。这块的细节在 <a href="#four" style="color:var(--blue)">四源综合研判</a> 那节。</p>
+</div>
+
+<h2 id="feel">体感推演：为什么有两个大数字</h2>
+
+<p class="lead">因为你在两种状态之间来回切：<b>骑在车上</b>，和<b>停下来</b>。这两个状态的体感能差 3 到 6 度，用一个数字概括必然错一半。</p>
+
+<table>
+<tr><th></th><th>迎风体感</th><th>静止体感</th></tr>
+<tr><td>什么时候对应</td><td><b>在路上骑</b>（绝大多数时间）</td><td><b>下车、等灯、进屋前</b></td></tr>
+<tr><td>比气温低多少</td><td>通常 3–6 度</td><td>通常 0.5–3 度</td></tr>
+<tr><td>主要扣分项</td><td>迎面风 + 云量 + 湿冷</td><td>云量 + 湿冷 + 自然风</td></tr>
+</table>
+
+<p>两个数字的关系是：<b>迎风体感 = 静止体感 − 迎面风那一刀</b>。所以看的时候先看迎风体感（那才是你大部分时间的真实处境），只有"到地方了、要站着等人"才看静止体感。</p>
+
+<h2 id="ride">迎风体感：风冷、湿冷、明天</h2>
+
+<h3>大数字</h3>
+<p class="read">骑在车上时，你的身体等效于待在多少度的环境里。这个数字才是决定穿什么的那个数字。</p>
+
+<div class="qa">
+<span class="q">风冷 ↓3.1℃ 是什么</span>
+<p class="read">迎面风把体感往下拽了 3.1 度。<b>箭头是方向，不是零下。</b>↓3.1℃ = 降低 3.1 度，不是"体感零下 3.1 度"。如果哪天真到了零下，那是大数字本身显示负数，比如 −2.4℃。</p>
+
+<span class="q">为什么是这个数</span>
+<p>迎面等效风速 = 自然风 + 19.5（55 km/h 换算来的）。基础扣分从 1 度起步，风越大越深，最多扣到 5 度封顶。然后乘一个温度系数：气温越低，同样的风咬得越狠。以 6℃ 为标定点，气温每降 1 度，系数加 0.12，最低 0.45、最高 1.9。</p>
+<p>举例：6℃ 时系数是 1，扣分就是基础值；0℃ 时系数是 1.72，同一阵风要多咬七成。</p>
+</div>
+
+<details>
+<summary>为什么要用连续公式，而不是分档</summary>
+<p>早期版本是按风速分档扣分的，结果在 30 km/h 那个分界点上一度之差能跳出 2.5 度的落差，看起来像数据出错。改成连续函数后，风从 29 变到 31，扣分只变一点点，不会跳。</p>
+</details>
+
+<div class="qa">
+<span class="q">湿冷 ↓1.0℃ 是什么</span>
+<p class="read">空气里的水汽在帮你散热。湿度越高、气温越低，这一项越狠。</p>
+
+<span class="q">什么时候出现</span>
+<p>两个条件同时满足才触发：<b>气温 ≤ 12℃</b> 且 <b>相对湿度 ≥ 75%</b>。不满足就<b>整格不显示</b>——不会给你一个"湿冷 0"或者破折号占位。看不到这一格，就说明当前不构成湿冷。</p>
+
+<span class="q">档位</span>
+<table>
+<tr><th>湿度</th><th>扣分</th></tr>
+<tr><td>75–80%</td><td>↓0.4℃</td></tr>
+<tr><td>80–85%</td><td>↓0.75℃</td></tr>
+<tr><td>85–90%</td><td>↓1.0℃</td></tr>
+<tr><td>90–95%</td><td>↓1.25℃</td></tr>
+<tr><td>≥95%</td><td>↓1.5℃</td></tr>
+</table>
+<p>封顶 1.5 度，不给更多。原因是阴天那一项（−2.0）已经按官方"阴影体感"的差值标定过一次，辐射损失算过了；湿冷只补"水汽导热"那部分增量，再叠一个同量级的惩罚就重复计算了。</p>
+<p>湿度取的是和风与华风的均值，彩云反演的湿度不参与判定——那个是推算值，不是实测。</p>
+</div>
+
+<div class="note">
+湿冷有个硬边：湿度 74% 时扣 0，76% 时扣 0.4，2 个百分点差 0.4 度。这是分档的代价，不是 bug。真要连续，得改成函数，但那样每一档都变成"大约"，反而不如现在这样能一眼看出踩没踩线。
+</div>
+
+<div class="qa">
+<span class="q">明天 −3.4℃ 和 较今天最冷 ↑2.2℃</span>
+<p class="read">第一行是明天同一时段的绝对体感（零下 3.4 度，这是真的冷）；第二行是明天相对今天出门窗口最冷那一刻的差（比今天暖 2.2 度）。</p>
+<p>两个数一个是绝对值、一个是差值，所以符号系统不一样：绝对值用正负号（−3.4℃ 就是零下），差值用箭头（↑ 更暖，↓ 更冷）。这不是不一致，是刻意区分——混着用就会分不清"零下 3.4"和"降了 3.4"。</p>
+</div>
+
+<div class="qa">
+<span class="q">有没有地板</span>
+<p>有。<b>迎风体感不会低于"气温 − 8℃"。</b>因为分项惩罚层层叠加，极端组合下会算出"气温 0℃、体感 −8.5℃"这种失真值。触到地板时会截断，但保留梯度，不会所有情况压成同一个数。</p>
+</div>
+
+<h2 id="still">静止体感：比气温低多少，低在哪</h2>
+
+<p class="lead">静止体感 = 气温 + 云量项 + 湿冷项 + 自然风项。四项都是减分，没有加分项——因为人不会因为天晴而觉得比气温更暖（太阳晒在身上那点热，衣服一挡就没了）。</p>
+
+<div class="qa">
+<span class="q">比气温 ↓2.0℃ 读法</span>
+<p class="read">停下来站着的时候，体感比气温低 2.0 度。这个数是上面四个分项加起来的结果，不是单独一项。</p>
+</div>
+
+<details>
+<summary>四个分项各自怎么定</summary>
+<table>
+<tr><th>分项</th><th>条件</th><th>扣分</th></tr>
+<tr><td rowspan="4">云量/日照</td><td>有降水</td><td>−2.0</td></tr>
+<tr><td>天气是"阴"</td><td>−2.0</td></tr>
+<tr><td>夜间（无日照）</td><td>−2.0</td></tr>
+<tr><td>云量 ≥80%</td><td>−2.0</td></tr>
+<tr><td></td><td>云量 60–80%</td><td>−1.2</td></tr>
+<tr><td></td><td>云量 30–60%</td><td>−0.6</td></tr>
+<tr><td></td><td>云量 &lt;30%</td><td>0</td></tr>
+<tr><td></td><td>云量数据缺失</td><td>−2.0（按阴天保守）</td></tr>
+<tr><td>湿冷</td><td>见上一节档位表</td><td>0 ～ −1.5</td></tr>
+<tr><td>自然风</td><td>风速 ≥10 km/h 才算<br><span class="mono">−min(2, (风速−8)×0.25)</span></td><td>0 ～ −2.0</td></tr>
+</table>
+<p>云量那一列的 −2.0 是这么定的：拿官方"阴影体感"和实际气温的差值做标定，阴天、无日照、下雨这几种情况下的实测差值都在 2 度上下，所以统一取 2.0。</p>
+<p>云量缺失为什么按阴天算，而不是按晴天算：云量缺失说明这一源当次返回的数据不完整，它的天气文字可信度同样打折。如果给"晴"开豁免、给其他文字扣 2 度，等于让同一种"信息不足"产出两种结论，前后不自洽。统一走保守侧的道理很直接——<b>偏冷最多多穿一件，偏暖就是少穿，而少穿在 55 km/h 上是失温。</b></p>
+</details>
+
+<h2 id="wear">今日穿搭：六个档怎么分</h2>
+
+<p class="lead">定档用的<b>不是气温，是骑行体感</b>。这是这个工具和普通穿衣指数最大的区别：气温 8℃ 晴天，和气温 8℃ 湿冷加风，穿的东西不是一套。</p>
+
+<table>
+<tr><th>骑行体感</th><th>档名</th><th>打底 / 中层</th></tr>
+<tr><td>&lt;4℃</td><td><b>严寒</b></td><td>C4 微绒 / T 棉 200g</td></tr>
+<tr><td>4–8℃</td><td><b>冷</b></td><td>C4 微绒 / T 棉 200g（下装加厚）</td></tr>
+<tr><td>8–12℃</td><td><b>凉</b></td><td>C4 微绒或速干 / 薄排骨羽绒</td></tr>
+<tr><td>12–16℃</td><td><b>微凉</b></td><td>速干 / 新雪丽 VP 150g</td></tr>
+<tr><td>16–20℃</td><td><b>舒适</b></td><td>速干 / 260g 抓绒</td></tr>
+<tr><td>≥20℃</td><td><b>暖</b></td><td>速干 / 无中层，外壳拉链全开</td></tr>
+</table>
+
+<div class="qa">
+<span class="q">雨扣是怎么进档位的</span>
+<p class="read">下雨不只是"淋湿"，它会让你更冷。所以雨强会换算成一个降温量，直接加进定档用的那个温度里——雨越大，档位自动往上跳一档。</p>
+<p>换算：0.1 mm/h 起算，分段线性往上，单次封顶 6.0 度；雨扣加上湿冷扣的<b>合计</b>再封一个 7.5 度的总闸，防止两个惩罚叠爆。</p>
+<p>还有个细节：雨停了不会立刻变干。<b>已经被雨打湿的人，雨停那一格仍然按 0.1 mm/h 计</b>，不会瞬间跳回不扣温。</p>
+</div>
+
+<div class="qa">
+<span class="q">外壳为什么不由温度决定</span>
+<p>因为外壳是你自己选的、穿得最多的那一件。工具统计你的选择，用你最常穿的那件填进去，而不是替你从库里挑一件。温度决定的是里面穿多厚，外壳决定的是挡风挡雨到什么程度，这是两件事。</p>
+</div>
+
+<div class="qa">
+<span class="q">下装为什么写"不穿短裤"</span>
+<p>个人约束：吸蚊体质，全年长裤。这条写死在所有档位里，不随温度松动。</p>
+</div>
+
+<h2 id="rain">通勤窗口雨量：为什么说"只显示不扣温"</h2>
+
+<div class="qa">
+<span class="q">显示什么</span>
+<p class="read">出门窗口（05–11 时是晨雨窗口）每个小时的雨量，单位 mm/h。</p>
+
+<span class="q">"只显示不扣温"是什么意思</span>
+<p class="read">这一块只是告诉你<b>会不会被淋、淋多久</b>，它不再往气温或体感上扣一次分。</p>
+
+<span class="q">为什么不扣</span>
+<p>因为雨扣已经在穿搭定档那一步算过了（见上一节）。如果这里再扣一次，同一场雨会被计算两遍，穿搭就会偏厚一档。<b>一个物理量只在一处生效</b>，这是整条链路的规矩——否则改一个地方，另一个地方的结果就悄悄变了，而且没人知道。</p>
+</div>
+
+<h2 id="hour">今天 08–20 时逐时</h2>
+
+<div class="qa">
+<span class="q">怎么读</span>
+<p class="read">这是你今天出门这段时间的逐小时变化。用它来判断"几点出门最合适"、"下午会不会突然冷下来"。</p>
+<p>看三件事：哪一小时温度最低（决定你穿多厚）、哪一小时有雨（决定要不要带雨具）、降温和升温的拐点在哪（决定你早上穿的到中午还合不合适）。</p>
+</div>
+
+<h2 id="safe">安全红档：会滑、还是会冻</h2>
+
+<p class="lead">这块只管两件事：<b>路面会不会结冰</b>，以及<b>会不会结霜</b>。它不论舒适，只论摔倒。</p>
+
+<div class="qa">
+<span class="q">判据（这是全部规则）</span>
+<p>取<b>凌晨 00–09 时</b>的逐时最低气温，双源则取更冷的那一侧（不取均值，均值会把极值抹平）。然后三段：</p>
+<table>
+<tr><th>最低气温</th><th>结论</th></tr>
+<tr><td>≤ −1.5℃</td><td><b>确定报</b>。有液态水判结冰，明确干燥判霜，降水数据缺失时按结冰报</td></tr>
+<tr><td>−1.5 ～ +1.5℃</td><td><b>灰区</b>。完全取决于有没有液态水。降水三态都是"无"、又没分钟级证据时，报"不确定"（灰卡），不硬套成"会滑"</td></tr>
+<tr><td>&gt; +1.5℃</td><td><b>不报</b></td></tr>
+</table>
+
+<span class="q">为什么 −1.5 到 +1.5 叫灰区</span>
+<p class="read">因为这个区间里，气温本身不决定结果。地面有积水就结冰，地面是干的就什么都不会发生，而"有没有水"这件事，很多时候数据里根本没有。所以它不冒充确定结论，显示成一块灰的。</p>
+
+<span class="q">桥面为什么单独算</span>
+<p>桥面悬空，上下都散热，比地面气温低约 2 度。<b>桥上 0 度结冰的时候，地面可能还有 2 度。</b>所以判定时会额外算一遍"桥面 = 气温 − 2.0"。</p>
+
+<span class="q">红色只给谁</span>
+<p class="read">红色只给<b>确定会滑</b>。所有"可能""预判"一律退到琥珀色。这是刻意的：如果预判也标红，红色就不再是信号，你很快就会忽略它。</p>
+</div>
+
+<div class="note warn">
+安全项是保守侧设计：<b>数据缺了不会让它沉默</b>。降水数据缺、无法判断干湿时，这一档按结冰报——宁可多一次提醒，不能少一次。
+</div>
+
+<h2 id="nmc">官方校核：为什么它不改任何数</h2>
+
+<div class="qa">
+<span class="q">它是什么</span>
+<p class="read">中央气象台的官方日预报和预警，单独一张卡，只读。</p>
+
+<span class="q">"只读"具体指什么</span>
+<p>不进权重、不扣温度、不改任何逐时数据。它存在的意义是<b>给你一个独立参照</b>：当融合结果和官方差得比较远时，你能看见这件事，然后自己判断该信谁。</p>
+
+<span class="q">什么时候它不显示</span>
+<p>定位到的城市没有对应国家站时，这张卡静默隐藏。那不是"没数据"，是本地站没接上——不显示比显示错的数据好。</p>
+</div>
+
+<h2 id="dry">晾晒：跟穿衣服有什么关系</h2>
+
+<div class="qa">
+<span class="q">显示什么</span>
+<p class="read">今天适合不适合晾衣服：日照时长、连续晴窗、蒸发条件三档。</p>
+
+<span class="q">跟穿搭的关系</span>
+<p>没有直接关系，它是独立一件事。但对你有个间接用处：<b>衣服干不干，决定你明天有没有干爽的打底可穿。</b>湿冷天衣服晾不干，第二天的"打底"就不是理论问题。</p>
+
+<span class="q">数据哪来的</span>
+<p>单独一条 Open-Meteo 请求，只管这一张卡。它挂了只让这张卡显示 --，不影响上面任何东西。</p>
+</div>
+
+<h2 id="tom">明日穿什么</h2>
+
+<div class="qa">
+<span class="q">显示什么</span>
+<p class="read">明天的天气/湿度、风速/云量、骑行体感（早晚 / 日间各一个），以及一栏"取值依据"。</p>
+
+<span class="q">怎么读</span>
+<p>早晚和日间分开给，因为明天你可能早出晚归，两个时段的体感不是一回事。<b>取值依据</b>那一栏是交代这个结论是用哪几个数推出来的——如果你觉得结论不对，先看依据，多半能看出是哪一项拖偏了。</p>
+
+<span class="q">为什么明日的穿搭恒按骑行算</span>
+<p>因为那个时段的你就在骑车。不会因为"明天可能不骑"就换成步行口径——这个工具服务的就是骑行场景。</p>
+</div>
+
+<h2 id="next8">接下来 8 小时</h2>
+
+<div class="qa">
+<span class="q">怎么读</span>
+<p class="read">未来八小时的走势，配今天最高/最低。用来判断"现在出门，回来的时候会不会变天"。</p>
+<p>它比逐时表更聚焦：逐时看全天节奏，这里看眼前这半天会不会有拐点。</p>
+</div>
+
+<h2 id="four">四源综合研判：准 / 校 / 偏移</h2>
+
+<p class="lead">四个天气源不是并列投票，各自有明确角色。这三个标记是<b>角色标识，不是质量评价</b>——"校"不是说它比"准"差，是说它负责校验而不是定调。</p>
+
+<table>
+<tr><th>源</th><th>标记</th><th>职责</th><th>基准权重</th></tr>
+<tr><td>和风</td><td><b>准</b></td><td>定基调</td><td>2</td></tr>
+<tr><td>彩云</td><td><b>校</b></td><td>雷达实况侧校验</td><td>1</td></tr>
+<tr><td>华风</td><td><b>校</b></td><td>体感 / 云量 / 日照校验</td><td>1</td></tr>
+<tr><td>Open-Meteo</td><td><b>偏移</b></td><td>只算 Δ，<b>不投票</b></td><td>不参与</td></tr>
+</table>
+
+<div class="qa">
+<span class="q">权重是固定的 2:1:1 吗</span>
+<p>不是。2:1:1 是基准，实际权重按每个源自己的历史误差动态算：误差小就加权，误差大就减权，但夹在基准的 0.7 到 1.3 倍之间。</p>
+<p>这个夹紧很关键：<b>它保证和风的权重永远高于次源</b>，主源地位不会因为某几天误差大就翻掉。所以你在界面上看到的比重可能不是正好 2:1:1，那不是在乱跑，是动态权重在起作用。</p>
+<p>样本不足 10 笔时直接用基准，不猜。</p>
+</div>
+
+<div class="qa">
+<span class="q">Δ 是什么，为什么它有两种方向</span>
+<p class="read">Δ 是"模型值和实测加权值的偏离"。它告诉你模型偏冷还是偏暖，不参与融合。</p>
+<p>注意：<b>两张卡里的 Δ 方向是相反的</b>，读的时候必须看清是哪一张。</p>
+<table>
+<tr><th>位置</th><th>算法</th><th>导致</th></tr>
+<tr><td>融合卡</td><td>OM 模型值 − 观测加权值</td><td>Δ 为负 → 模型报低了</td></tr>
+<tr><td>明日日均对比卡</td><td>四源 − 模型</td><td>符号方向相反</td></tr>
+</table>
+<p>同一个字母表示两个方向的差值，是个历史遗留的坑。看数值之前先看它在哪张卡上。</p>
+</div>
+
+<div class="qa">
+<span class="q">"偏离过大"是什么</span>
+<p>某一个源和其余可用源相比，差到 3 度以上，就标出来。<b>只呈现冲突，不降权、不拉黑、不影响融合。</b>它是个提示："这里几个源打架了，你知道一下。"</p>
+<p>判定前会先检查剩下的源之间是否自洽：如果另外两家自己也对不上，就不判谁偏离——避免两个错的指着对的那个说"你偏了"。</p>
+</div>
+
+<h2 id="cold">降温过程：未来五天</h2>
+
+<table>
+<tr><th>指标</th><th>什么意思</th></tr>
+<tr><td><b>24h 最大降幅</b></td><td>未来五天里，任意 24 小时窗口内降温最猛的一次是多少度</td></tr>
+<tr><td><b>峰谷摆幅</b></td><td>这轮过程里最高点到最低点一共掉了多少度</td></tr>
+<tr><td><b>过程最低</b></td><td>整轮里最冷的那一个值</td></tr>
+<tr><td><b>锋面最大风</b></td><td>冷空气过境时的最大风，这个决定迎风体感会额外掉多少</td></tr>
+</table>
+
+<div class="qa">
+<span class="q">什么时候叫寒潮</span>
+<p>按国标：<b>48 小时内最低气温降 ≥8℃，且最低气温 ≤4℃</b>，两条同时满足。</p>
+<p>还有一条旁证：850 hPa 高度的冷平流 ≤ −3℃/24h，才算"冷空气真的到货"。地面气温是结果，冷空气真正的信号在高空——有时候地面还没降，高空已经到了；有时候地面降了，高空并没有冷空气，那只是本地辐射降温。</p>
+
+<span class="q">为什么这块可能整块不显示</span>
+<p>数据不够就不出。特别是"过程最低"，如果只有一家源能干这事，用它去定四源口径的过程降幅会改掉结论，所以宁可整块隐藏，也不出个半真的数。</p>
+</div>
+
+<h2 id="cmp">今明对照</h2>
+
+<div class="qa">
+<span class="q">显示什么</span>
+<p class="read">今天和明天的出门时段最冷体感，同一个口径放一起比。</p>
+
+<span class="q">为什么是"出门时段最冷"而不是全天最低</span>
+<p>因为凌晨的最低气温和你无关。它只在你可能在路上的是时间窗口里找最冷那一点，这样比较才有意义。</p>
+</div>
+
+<h2 id="idx">穿衣指数：为什么不拿它定档</h2>
+
+<div class="qa">
+<span class="q">它是什么</span>
+<p class="read">国标 QX/T 385–2017 的穿衣指数，按服装厚薄度 H′ 算出来的保暖等级。这是一个公开、可复现的国标口径，作为<b>静态参考</b>放在这里。</p>
+
+<span class="q">为什么不参与定档</span>
+<p>三个原因：</p>
+<p>一、它按<b>最高气温</b>定档，是给人白天在外活动的场景设计的；你的场景是清晨和傍晚骑车。</p>
+<p>二、它的基准是<b>步行静止</b>，<b>没有计入迎面风</b>。55 km/h 的迎面风是这个工具里最大的一笔扣分，国标里完全没有这一项。</p>
+<p>三、它是单值静态的，不随湿度、降水、云的实时变化调整。</p>
+<p>所以它在这页的角色是"给你一个外部标尺"，不是"给你今天穿什么"。真正定档的永远是上面那个骑行体感。</p>
+</div>
+
+<h2 id="misc">衣库、皮肤样本、原始观测</h2>
+
+<div class="qa">
+<span class="q">衣库</span>
+<p class="read">你实际拥有的衣服清单，按冷季/暖季、三层解耦（打底 / 中层 / 外壳）组织。穿搭结论里的每一件都从这里面出，不会推荐你没有的东西。</p>
+<p>它同时记录你的点选和穿用记录——外壳"由你穿得最多的那件决定"这条规则，数据就来自这里。</p>
+
+<span class="q">皮肤温度样本</span>
+<p>记录你自己手动输入的"我觉得冷/不冷"，用来标定这套模型对你个人的偏差。你有体感反馈，模型才知道该往哪边修。</p>
+
+<span class="q">实况 · 四源原始观测</span>
+<p class="read">四个源各自报的原始值，不做任何加工。这是"证据层"——上面任何一个合成数字你觉得可疑，就下来对这里。</p>
+<p>这里还能看到各源的风速单位是否被正确换算、气压是否被过滤（有些源会回 9999 这种占位值）。数据清洗的痕迹都在这一层。</p>
+</div>
+
+<h2 id="symbol">符号速查</h2>
+
+<table>
+<tr><th>符号</th><th>含义</th></tr>
+<tr><td><b>↑3.1℃</b></td><td>比基准高 3.1 度（更暖）</td></tr>
+<tr><td><b>↓3.1℃</b></td><td>比基准低 3.1 度（更冷）。<b>不是零下</b></td></tr>
+<tr><td><b>−3.4℃</b></td><td>绝对温度，真的零下 3.4 度</td></tr>
+<tr><td><b>--</b></td><td>数据没取到。不是 0，是不存在</td></tr>
+<tr><td><b>准 / 校 / 偏移</b></td><td>角色，不是评分</td></tr>
+<tr><td><b>Δ</b></td><td>模型值与观测值的偏离，方向看它在哪张卡</td></tr>
+<tr><td><b>灰卡</b></td><td>判不了。不是"没问题"，是"证据不足"</td></tr>
+</table>
+
+<div class="note">
+为什么差值和温度要用两套写法：<code>-3.1℃</code> 会被读成两种完全不同的意思——"降低了 3.1 度"或者"体感是零下 3.1 度"。数值一样，后果差很远。用箭头表示方向以后，"往哪个方向变"和"变了多少"分成两件事，不用再猜。
+</div>
+
+<h2 id="trust">什么时候别信这些数</h2>
+
+<div class="qa">
+<span class="q">一、刚打开的前几秒</span>
+<p class="read">四个源不是同时回来的。先到的先显示，晚到的会回填。所以刚打开时看到的数可能是两家合成的，几秒后才是四家。要看结论，等骨架稳定。</p>
+
+<span class="q">二、有源挂了</span>
+<p>缺源时界面会给提示。缺一家通常影响不大（权重会重新分配），缺两家以上就要降低对精度的预期。缺源不等于错，但等于样本变少。</p>
+
+<span class="q">三、触到地板的时候</span>
+<p>迎风体感被"气温 − 8℃"截断时，说明分项惩罚叠到失真区了。这时候那个大数字是保守上限，不是精确值。</p>
+
+<span class="q">四、灰区</span>
+<p>安全项的灰区是真实的"不知道"，不是"应该没事"。灰区的时候按最坏情况准备——桥面、阴面、路口积水处，自己看一眼路面。</p>
+
+<span class="q">五、缓存窗口</span>
+<p>数据有 3 分钟缓存，页面本身在服务器上有 10 分钟缓存。刚改完或者刚换城市的头几分钟，看到的可能是旧的。</p>
+
+<span class="q">六、极端天气</span>
+<p>模型的所有系数都是在常规天气下标定的。真遇到冻雨、强对流、暴雪，官方预警的优先级高于这里任何一个数字。</p>
+</div>
+
+<hr>
+
+<div class="note ok">
+一句话总结：<b>大数字决定你穿什么，箭头告诉你趋势往哪走，安全红档决定你今天要不要骑车，灰色和 -- 告诉你哪里不知道。</b>不知道的地方，别用猜的补上。
+</div>
+
+<p class="foot">
+这份说明对应 1223_2232 版。<br>
+口径与约定、阈值、公式的正式定义在《aiorme 口径与约定》里；这一页只负责把它翻译成人话。
+</p>
+
+</body>
+</html>

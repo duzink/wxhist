@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="738" height="220" viewBox="0 0 738 220" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="738" height="220" fill="#ffffff"/>
+<text x="8" y="24" font-size="14" font-weight="600" fill="#3c4043">提前量 × 源 的平均绝对误差（℃）</text>
+<text x="191.0" y="54.0" font-size="11" fill="#80868b" text-anchor="middle">0-6h</text>
+<text x="309.0" y="54.0" font-size="11" fill="#80868b" text-anchor="middle">6-12h</text>
+<text x="427.0" y="54.0" font-size="11" fill="#80868b" text-anchor="middle">12-24h</text>
+<text x="545.0" y="54.0" font-size="11" fill="#80868b" text-anchor="middle">24-48h</text>
+<text x="663.0" y="54.0" font-size="11" fill="#80868b" text-anchor="middle">48h+</text>
+<text x="8" y="89.0" font-size="11" fill="#3c4043">ECMWF</text>
+<rect x="133.0" y="65.0" width="115.0" height="39.0" rx="3" fill="rgb(245,239,213)"/>
+<text x="191.0" y="86.0" font-size="13" font-weight="600" fill="#202124" text-anchor="middle">6032405.72</text>
+<text x="191.0" y="99.0" font-size="9" fill="#5f6368" text-anchor="middle">n=12</text>
+<rect x="251.0" y="65.0" width="115.0" height="39.0" rx="3" fill="rgb(232,244,232)"/>
+<text x="309.0" y="86.0" font-size="13" font-weight="600" fill="#202124" text-anchor="middle">44.60</text>
+<text x="309.0" y="99.0" font-size="9" fill="#5f6368" text-anchor="middle">n=6</text>
+<rect x="369.0" y="65.0" width="115.0" height="39.0" rx="3" fill="#f6f7f8" stroke="#eceef0"/>
+<text x="427.0" y="89.0" font-size="11" fill="#c0c4c8" text-anchor="middle">-</text>
+<rect x="487.0" y="65.0" width="115.0" height="39.0" rx="3" fill="#f6f7f8" stroke="#eceef0"/>
+<text x="545.0" y="89.0" font-size="11" fill="#c0c4c8" text-anchor="middle">-</text>
+<rect x="605.0" y="65.0" width="115.0" height="39.0" rx="3" fill="#f6f7f8" stroke="#eceef0"/>
+<text x="663.0" y="89.0" font-size="11" fill="#c0c4c8" text-anchor="middle">-</text>
+<text x="8" y="131.0" font-size="11" fill="#3c4043">ICON</text>
+<rect x="133.0" y="107.0" width="115.0" height="39.0" rx="3" fill="rgb(254,227,203)"/>
+<text x="191.0" y="128.0" font-size="13" font-weight="600" fill="#202124" text-anchor="middle">14082631.72</text>
+<text x="191.0" y="141.0" font-size="9" fill="#5f6368" text-anchor="middle">n=12</text>
+<rect x="251.0" y="107.0" width="115.0" height="39.0" rx="3" fill="rgb(232,245,233)"/>
+<text x="309.0" y="128.0" font-size="13" font-weight="600" fill="#202124" text-anchor="middle">36.10</text>
+<text x="309.0" y="141.0" font-size="9" fill="#5f6368" text-anchor="middle">n=6</text>
+<rect x="369.0" y="107.0" width="115.0" height="39.0" rx="3" fill="#f6f7f8" stroke="#eceef0"/>
+<text x="427.0" y="131.0" font-size="11" fill="#c0c4c8" text-anchor="middle">-</text>
+<rect x="487.0" y="107.0" width="115.0" height="39.0" rx="3" fill="#f6f7f8" stroke="#eceef0"/>
+<text x="545.0" y="131.0" font-size="11" fill="#c0c4c8" text-anchor="middle">-</text>
+<rect x="605.0" y="107.0" width="115.0" height="39.0" rx="3" fill="#f6f7f8" stroke="#eceef0"/>
+<text x="663.0" y="131.0" font-size="11" fill="#c0c4c8" text-anchor="middle">-</text>
+<text x="8" y="173.0" font-size="11" fill="#3c4043">GFS</text>
+<rect x="133.0" y="149.0" width="115.0" height="39.0" rx="3" fill="rgb(253,214,209)"/>
+<text x="191.0" y="170.0" font-size="13" font-weight="600" fill="#202124" text-anchor="middle">20471057.62</text>
+<text x="191.0" y="183.0" font-size="9" fill="#5f6368" text-anchor="middle">n=12</text>
+<rect x="251.0" y="149.0" width="115.0" height="39.0" rx="3" fill="rgb(232,244,232)"/>
+<text x="309.0" y="170.0" font-size="13" font-weight="600" fill="#202124" text-anchor="middle">59.18</text>
+<text x="309.0" y="183.0" font-size="9" fill="#5f6368" text-anchor="middle">n=6</text>
+<rect x="369.0" y="149.0" width="115.0" height="39.0" rx="3" fill="#f6f7f8" stroke="#eceef0"/>
+<text x="427.0" y="173.0" font-size="11" fill="#c0c4c8" text-anchor="middle">-</text>
+<rect x="487.0" y="149.0" width="115.0" height="39.0" rx="3" fill="#f6f7f8" stroke="#eceef0"/>
+<text x="545.0" y="173.0" font-size="11" fill="#c0c4c8" text-anchor="middle">-</text>
+<rect x="605.0" y="149.0" width="115.0" height="39.0" rx="3" fill="#f6f7f8" stroke="#eceef0"/>
+<text x="663.0" y="173.0" font-size="11" fill="#c0c4c8" text-anchor="middle">-</text>
+<text x="8" y="210" font-size="10" fill="#80868b">绿=准 红=偏；n=样本数</text>
+</svg>
