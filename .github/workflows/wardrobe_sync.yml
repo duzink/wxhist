@@ -42,6 +42,41 @@ jobs:
               say('skip')
               sys.exit(0)
           kind = d.get('kind')
+          sys.path.insert(0, 'scripts')
+          from aiorme_merge import merge_ward, merge_skin
+          if kind in ('ward', 'skin'):
+              p = pathlib.Path('data/x7q2m9vk/wardrobe.json' if kind == 'ward'
+                               else 'data/x7q2m9vk/skin.json')
+              # 合并而不是覆盖：设备包不完整时，整体覆盖等于把云端别的天一起抹掉。
+              # 旧文件读不出来时先备份原样，再当空处理，绝不静默丢弃。
+              old = {}
+              if p.exists():
+                  try:
+                      old = json.loads(p.read_text(encoding='utf-8'))
+                      if not isinstance(old, dict):
+                          old = {}
+                  except Exception as e:
+                      bak = p.with_suffix('.json.bak')
+                      try:
+                          bak.write_text(p.read_text(encoding='utf-8'), encoding='utf-8')
+                          print('old json unreadable, backed up to', bak, e)
+                      except Exception as e2:
+                          print('old json unreadable and backup failed:', e2)
+                      old = {}
+              merged = merge_ward(old, d) if kind == 'ward' else merge_skin(old, d)
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_text(json.dumps(merged, ensure_ascii=False, indent=0), encoding='utf-8')
+              if kind == 'ward':
+                  nd_old = len((old.get('day') or {}))
+                  nd_new = len((merged.get('day') or {}))
+                  print('ward merged: days %d -> %d, custom %d'
+                        % (nd_old, nd_new, sum(len(v or []) for v in (merged.get('custom') or {}).values())))
+              else:
+                  print('skin merged: %d -> %d samples'
+                        % (len(old.get('rec') or old.get('items') or []),
+                           len(merged.get('rec') or [])))
+              say(kind)
+              sys.exit(0)
           if kind == 'ward':
               p = pathlib.Path('data/x7q2m9vk/wardrobe.json')
           elif kind == 'skin':

@@ -3655,7 +3655,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_2224';
+var BUILD_VER = '1224_2245';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -18440,10 +18440,38 @@ function wardBackupApply(raw){
     
     fitRebuild();
   }
-  if(o.day && typeof o.day === 'object'){ wardDb.day = o.day; nDay = Object.keys(o.day).length; }
+  
+
+  if(o.day && typeof o.day === 'object'){
+    for(var dkI in o.day){
+      if(!Object.prototype.hasOwnProperty.call(o.day, dkI)) continue;
+      var srcI = o.day[dkI];
+      if(!srcI || typeof srcI !== 'object') continue;
+      var dstI = wardDb.day[dkI] || (wardDb.day[dkI] = {});
+      for(var kI in srcI){ if(Object.prototype.hasOwnProperty.call(srcI, kI)) dstI[kI] = srcI[kI]; }
+    }
+    nDay = Object.keys(wardDb.day).length;
+  }
   if(o.base && typeof o.base === 'object'){ wardDb.base = o.base; }
-  if(o.custom && typeof o.custom === 'object' && !Array.isArray(o.custom)){ wardDb.custom = o.custom;
-    for(var r in o.custom){ if(o.custom[r] && o.custom[r].length) nCu += o.custom[r].length; } }
+  if(o.custom && typeof o.custom === 'object' && !Array.isArray(o.custom)){
+    
+    for(var r in o.custom){
+      if(!Object.prototype.hasOwnProperty.call(o.custom, r)) continue;
+      var arrN = o.custom[r];
+      if(!Array.isArray(arrN)) continue;
+      if(!wardDb.custom[r]) wardDb.custom[r] = [];
+      for(var ci = 0; ci < arrN.length; ci++){
+        var itN = arrN[ci];
+        if(!itN || !itN.id) continue;
+        var hitC = -1;
+        for(var cj = 0; cj < wardDb.custom[r].length; cj++){
+          if(wardDb.custom[r][cj] && wardDb.custom[r][cj].id === itN.id){ hitC = cj; break; }
+        }
+        if(hitC >= 0) wardDb.custom[r][hitC] = itN; else wardDb.custom[r].push(itN);
+      }
+    }
+    for(var r2 in wardDb.custom){ if(wardDb.custom[r2] && wardDb.custom[r2].length) nCu += wardDb.custom[r2].length; }
+  }
   if(o.del && typeof o.del === 'object' && !Array.isArray(o.del)){ wardDb.del = o.del; }
   if(o.note && typeof o.note === 'object' && !Array.isArray(o.note)){ wardDb.note = o.note; }
   if(o.season === 'cold' || o.season === 'warm'){ wardSeason = o.season; wardSeasonTouched = true; }
@@ -18681,8 +18709,7 @@ function wardSave(keepAt){
     if(!window.localStorage) return;
     if(!keepAt) wardDb.at = new Date().toISOString().slice(0, 19);   
     
-    var dk = Object.keys(wardDb.day).sort();
-    if(dk.length > 60){ for(var i = 0; i < dk.length - 60; i++) delete wardDb.day[dk[i]]; }
+
     window.localStorage.setItem(WARD_KEY, JSON.stringify(wardDb));
   }catch(e){}
   try{ wardAutoSnap(); }catch(e){}
@@ -18998,6 +19025,10 @@ function wardAdoptAll(dk){
 function wardUnpick(role, dk){
   wardLoad();
   if(wardDb.day && wardDb.day[dk]){
+    
+
+    if(!wardDb.del) wardDb.del = {};
+    wardDb.del['d|' + dk + '|' + role] = 1;
     delete wardDb.day[dk][role];
     var left = 0;
     for(var k in wardDb.day[dk]){ if(Object.prototype.hasOwnProperty.call(wardDb.day[dk], k)) left++; }
@@ -19029,12 +19060,17 @@ function wardConfirm(){
 
 
   wardFeelArchive(d, wardDraft.sel);
+  
+  if(!wardDb.del) wardDb.del = {};
   for(var i = 0; i < wardRoles.length; i++){
     var r = wardRoles[i];
-    if(wardDraft.sel[r]) rec[r] = wardDraft.sel[r];
-    else delete rec[r];
+    if(wardDraft.sel[r]){ rec[r] = wardDraft.sel[r]; }
+    else if(Object.prototype.hasOwnProperty.call(rec, r)){
+      wardDb.del['d|' + d + '|' + r] = 1;
+      delete rec[r];
+    }
   }
-  if(!Object.keys(rec).length) delete wardDb.day[d];
+  if(!Object.keys(rec).length){ wardDb.del['d|' + d + '|*'] = 1; delete wardDb.day[d]; }
   wardSave();
   wardDraft = { date: null, sel: {} };
   renderWardPanel();
