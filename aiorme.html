@@ -3632,7 +3632,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_1613';
+var BUILD_VER = '1224_1615';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -7350,9 +7350,6 @@ function skinVerdict(lo, hi){
   if(m < B.skinComfortLo) return { k:'mild', txt:'偏凉',   m:m, span:span, why:'均值 ' + sig1(m) + '℃，在偏冷线与舒适下沿 ' + sig1(B.skinComfortLo) + '℃ 之间' };
   if(m <= B.skinComfortHi)return { k:'ok',   txt:'舒适',   m:m, span:span, why:'均值 ' + sig1(m) + '℃ 落在舒适带 ' + sig1(B.skinComfortLo) + '–' + sig1(B.skinComfortHi) + '℃' };
   return { k:'hot', txt:'偏热', m:m, span:span, why:'均值 ' + sig1(m) + '℃ 高于舒适上沿 ' + sig1(B.skinComfortHi) + '℃' };
-}
-function skinVerdictCls(k){
-  return k === 'ok' ? 'c-g' : (k === 'hot' ? 'c-a' : (k === 'unk' ? '' : 'c-r'));
 }
 function renderSkin(){
   var dEl = $('sk-date');
