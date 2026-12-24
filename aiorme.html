@@ -1086,13 +1086,14 @@
   .ta-h2{font-size:11px; line-height:1.55; margin-top:3px; color:#a6b6c8; overflow-wrap:anywhere;}
   .ta-h3{font-size:11px; line-height:1.55; margin-top:2px; color:#8b96a3; overflow-wrap:anywhere;}
   
-  .ta-grp{margin-top:9px;}
-  .ta-gt{font-size:10.5px; letter-spacing:.08em; color:#6f7d8c; padding-bottom:2px;}
-  .ta-row{display:grid; grid-template-columns:38px 1fr auto; gap:2px 8px; align-items:baseline;
-    padding:4px 0; border-bottom:1px dotted rgba(255,255,255,.05);}
-  .ta-grp > .ta-row:last-child{border-bottom:0;}
+  .ta-grp{margin-top:10px;}
+  .ta-grp.loner{margin-top:13px;}   
+  .ta-gt{font-size:10.5px; letter-spacing:.08em; color:#6f7d8c; padding:0 2px 4px;}
   
-  .ta-row.solo .ta-k{visibility:hidden;}
+  .ta-row{display:grid; grid-template-columns:38px 1fr auto; gap:2px 8px; align-items:baseline;
+    padding:6px 10px; margin-bottom:5px; border-radius:10px;
+    background:rgba(255,255,255,.028); border:1px solid rgba(255,255,255,.065);}
+  .ta-grp > .ta-row:last-child{margin-bottom:0;}
   .ta-k{font-size:11px; color:#7c848d;}
   .ta-n{font-size:11.5px; color:var(--text); overflow-wrap:anywhere;}
   .ta-n .ta-ar{margin-left:6px;}
@@ -3675,7 +3676,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_2318';
+var BUILD_VER = '1224_2335';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -14795,7 +14796,7 @@ function renderTomAudit(picked){
       acts = '<b class="ta-adopt" data-ta-ok="' + d.rk + '|' + d.rec.id + '|' + dk + '">改为推荐</b>'
            + '<b class="ta-noise" data-ta-no="' + dk + '|' + d.rk + '">忽略</b>';
     }
-    return '<div class="ta-row' + (d._solo ? ' solo' : '') + '">'
+    return '<div class="ta-row">'
       + '<span class="ta-k">' + esc(d.rn || '') + '</span>'
       + '<span class="ta-n">' + esc(nmRaw) + toRec + '</span>'
       + '<span class="ta-b ' + bcls + '">' + badge + '</span>'
@@ -14807,7 +14808,7 @@ function renderTomAudit(picked){
   var GRPS = [
     ['上装', [['base', '打底'], ['mid', '中层'], ['shell', '外壳']]],
     ['下装', [['lowin', '内层'], ['low', '外裤']]],
-    ['鞋袜', [['socks', '']]]
+    ['', [['socks', '鞋袜']]]
   ];
   var rows = '';
   for(var g1 = 0; g1 < GRPS.length; g1++){
@@ -14816,10 +14817,12 @@ function renderTomAudit(picked){
       var _r2 = byRk[GRPS[g1][1][g2][0]];
       if(!_r2) continue;
       _r2.rn = GRPS[g1][1][g2][1];
-      _r2._solo = !GRPS[g1][1][g2][1];
       inner += tomRow(_r2);
     }
-    if(inner) rows += '<div class="ta-grp"><div class="ta-gt">' + GRPS[g1][0] + '</div>' + inner + '</div>';
+    if(!inner) continue;
+    rows += '<div class="ta-grp' + (GRPS[g1][0] ? '' : ' loner') + '">'
+      + (GRPS[g1][0] ? '<div class="ta-gt">' + GRPS[g1][0] + '</div>' : '')
+      + inner + '</div>';
   }
 
   
