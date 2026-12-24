@@ -1877,6 +1877,10 @@ html,body{overflow-anchor:none;}
             user-select:none;-webkit-tap-highlight-color:transparent}
           .sk-add:active{background:#33503f}
           .sk-msg{font-size:11px;line-height:1.55;margin:0 2px 6px;min-height:15px;color:#8fe0b4;opacity:.95}
+          .sk-paste{width:100%;box-sizing:border-box;background:#15171a;border:1px solid #34383c;color:#dcdcdc;
+            border-radius:8px;padding:7px 9px;font-size:12px;line-height:1.5;height:54px;resize:vertical;
+            font-family:inherit}
+          .sk-paste:focus{outline:none;border-color:#63c491}
         </style>
         <div class="sk-in">
           <input type="date" id="sk-date">
@@ -1884,10 +1888,17 @@ html,body{overflow-anchor:none;}
           <input type="number" step="0.1" inputmode="decimal" id="sk-core" placeholder="体温 ℃">
           <b class="sk-add" onclick="skinAdd()">录入</b>
         </div>
-        <div class="sk-msg" id="sk-msg">填日期、袖下皮温、体温：气温按 08–20 时逐时均值自动取，穿搭按日期从衣库自动关联。骑行回来量一次，固定袖内位置。</div>
+        <div class="sk-msg" id="sk-msg">填日期、袖下皮温、体温：气温按 08–20 时逐时均值自动取，穿搭按日期从衣库自动关联。同一天再录一次会合并成当日区间，不覆盖。</div>
         <div class="sk-in" style="margin:-2px 0 6px">
           <b class="sk-add" onclick="skinToGithub()">同步到仓库</b>
           <span style="flex:1 1 auto;font-size:11px;line-height:1.45">数据只在这台手机，同步后换机/清缓存才不丢</span>
+        </div>
+        <div class="sk-in" style="margin:0 0 4px">
+          <textarea class="sk-paste" id="sk-paste" placeholder="批量导入：每行一条「日期 皮温 体温」，例 2026-12-24 29.4 36.6"></textarea>
+        </div>
+        <div class="sk-in" style="margin:-2px 0 8px">
+          <b class="sk-add" onclick="skinPaste()">批量导入</b>
+          <span style="flex:1 1 auto;font-size:11px;line-height:1.45">同一天多行自动并成当日区间；已存在的日期按合并处理，不覆盖</span>
         </div>
         <div class="fold-body" style="padding-top:0;" id="skin-body">--</div>
       </details>
@@ -3631,7 +3642,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_1845';
+var BUILD_VER = '1224_1852';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -7233,24 +7244,108 @@ function skinAdd(){
     var rec = { date: d, skin: [skin, skin],
                 core: isFinite(core) ? [core, core] : [NaN, NaN],
                 season: skinSeasonOf(d), env: env, outfit: outfit || null };
+    
+
     var hit = -1;
     for(var k = 0; k < SKIN_SAMPLES.length; k++){ if(SKIN_SAMPLES[k].date === d){ hit = k; break; } }
+    var mergedN = 1;
     if(hit >= 0){
-      if(!rec.outfit) rec.outfit = SKIN_SAMPLES[hit].outfit;   
+      var om = SKIN_SAMPLES[hit];
+      var oS = (om.skin && isFinite(om.skin[0]) && isFinite(om.skin[1])) ? om.skin : null;
+      if(oS){
+        rec.skin = [Math.min(oS[0], rec.skin[0]), Math.max(oS[1], rec.skin[1])];
+        mergedN = (om.n || 1) + 1;
+      }
+      rec.n = mergedN;
+      if(!isFinite(core) && om.core && isFinite(om.core[0])) rec.core = om.core;
+      if(!rec.outfit) rec.outfit = om.outfit;   
       SKIN_SAMPLES[hit] = rec;
     }else{
+      rec.n = 1;
       SKIN_SAMPLES.push(rec);
       SKIN_SAMPLES.sort(function(a, b){ return String(a.date).localeCompare(String(b.date)); });
     }
     var saved = skinPersistSave();
     renderSkin();
-    say((hit >= 0 ? '已更新 ' : '已录入 ') + d
+    say((hit >= 0 ? ('已合并（当日第 ' + mergedN + ' 次） ') : '已录入 ') + d
         + ' · 气温 ' + (env === null ? '取不到（不计入配对）' : sig1(env) + '℃')
         + ' · 穿搭 ' + (outfit ? '已关联' : '无记录')
         + (saved ? ' · 已存本机' : ' · 本机存储不可用'), env === null);
   }).catch(function(e){
     say('取气温失败：' + String((e && e.message) || e).slice(0, 50) + '，这条没存', true);
   });
+}
+
+
+
+function skinPaste(){
+  var msg = $('sk-msg');
+  function say(t, bad){ if(msg){ msg.textContent = t; msg.style.color = bad ? '#e08a8a' : '#8fe0b4'; } }
+  var tx = (($('sk-paste') || {}).value || '').trim();
+  if(!tx) return say('先把读数粘进来，每行一条', true);
+  var map = {}, order = [];
+  tx.split(/\n+/).forEach(function(ln){
+    ln = ln.trim(); if(!ln) return;
+    var p = ln.split(/[\s,，]+/).filter(function(x){ return x; });
+    if(p.length < 2) return;
+    var d = p[0];
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    var sk = parseFloat(p[1]); if(!isFinite(sk)) return;
+    var co = parseFloat(p[2]);
+    if(!map[d]){ map[d] = { lo: sk, hi: sk, n: 0, core: NaN }; order.push(d); }
+    var m = map[d];
+    m.lo = Math.min(m.lo, sk); m.hi = Math.max(m.hi, sk); m.n++;
+    if(isFinite(co)) m.core = co;
+  });
+  if(!order.length) return say('没读到有效行，格式要像：2026-12-24 29.4 36.6', true);
+  order.sort();
+  var i = 0, done = 0;
+  say('正在补气温，共 ' + order.length + ' 天…');
+  function step(){
+    if(i >= order.length){
+      var saved = skinPersistSave();
+      renderSkin();
+      if($('sk-paste')) $('sk-paste').value = '';
+      return say('已导入或合并 ' + done + ' 天' + (saved ? ' · 已存本机' : ' · 本机存储不可用'), !saved);
+    }
+    var d = order[i++], m = map[d];
+    var url = 'https://archive-api.open-meteo.com/v1/archive?latitude=30.57&longitude=104.07'
+            + '&start_date=' + d + '&end_date=' + d
+            + '&hourly=temperature_2m&timezone=Asia%2FShanghai';
+    fetch(url).then(function(r){ return r.json(); }).then(function(j){
+      var tt = (j && j.hourly && j.hourly.time) || [];
+      var vv = (j && j.hourly && j.hourly.temperature_2m) || [];
+      var sum = 0, cnt = 0;
+      for(var k = 0; k < tt.length; k++){
+        var hh = parseInt(String(tt[k]).slice(11, 13), 10);
+        if(hh >= 8 && hh <= 20 && isFinite(vv[k])){ sum += vv[k]; cnt++; }
+      }
+      var env = cnt ? Math.round(sum / cnt * 10) / 10 : null;
+      var rec = { date: d, skin: [m.lo, m.hi],
+                  core: isFinite(m.core) ? [m.core, m.core] : [NaN, NaN],
+                  n: m.n, season: skinSeasonOf(d), env: env, outfit: outfitOfDate(d) || null };
+      var hit = -1;
+      for(var q = 0; q < SKIN_SAMPLES.length; q++){ if(SKIN_SAMPLES[q].date === d){ hit = q; break; } }
+      if(hit >= 0){
+        var old = SKIN_SAMPLES[hit];
+        var oS = (old.skin && isFinite(old.skin[0]) && isFinite(old.skin[1])) ? old.skin : null;
+        if(oS){
+          rec.skin = [Math.min(oS[0], rec.skin[0]), Math.max(oS[1], rec.skin[1])];
+          rec.n = (old.n || 1) + m.n;
+        }
+        if(!isFinite(m.core) && old.core && isFinite(old.core[0])) rec.core = old.core;
+        if(!rec.outfit) rec.outfit = old.outfit;
+        SKIN_SAMPLES[hit] = rec;
+      }else{
+        SKIN_SAMPLES.push(rec);
+        SKIN_SAMPLES.sort(function(a, b){ return String(a.date).localeCompare(String(b.date)); });
+      }
+      done++;
+      say('补气温 ' + done + '/' + order.length + '…');
+      step();
+    }).catch(function(){ done++; say('第 ' + done + ' 天气温没取到，读数已存'); step(); });
+  }
+  step();
 }
 
 
@@ -7334,13 +7429,16 @@ function skinPullRemote(){
 
 
 var SKIN_SPAN_MAX = 3.0;
-function skinVerdict(lo, hi){
+function skinVerdict(lo, hi, n){
   var a = isFinite(lo) ? +lo : (isFinite(hi) ? +hi : NaN);
   var b = isFinite(hi) ? +hi : (isFinite(lo) ? +lo : NaN);
   if(!isFinite(a) || !isFinite(b)) return null;
   if(a > b){ var t0 = a; a = b; b = t0; }
   var span = b - a, m = (a + b) / 2, B = BODY_REF;
-  if(span > SKIN_SPAN_MAX) return { k:'unk', txt:'离散', m:m, span:span,
+  
+
+  var multi = isFinite(n) && n >= 2;
+  if(span > SKIN_SPAN_MAX && !multi) return { k:'unk', txt:'离散', m:m, span:span,
     why:'同日跨度 ' + sig1(span) + '℃，不作判决' };
   if(m < B.skinCold)      return { k:'cold', txt:'冷应激', m:m, span:span, why:'均值 ' + sig1(m) + '℃ 低于冷应激线 ' + sig1(B.skinCold) + '℃' };
   if(m < B.skinCool)      return { k:'cool', txt:'偏冷',   m:m, span:span, why:'均值 ' + sig1(m) + '℃ 低于偏冷线 ' + sig1(B.skinCool) + '℃' };
@@ -7400,7 +7498,7 @@ function renderSkin(){
          + (function(){
              var _sk0 = (x.skin && isFinite(num(x.skin[0], NaN))) ? x.skin[0] : NaN;
              var _sk1 = (x.skin && isFinite(num(x.skin[1], NaN))) ? x.skin[1] : NaN;
-             var vd = (x.suspect || !isFinite(_sk0)) ? null : skinVerdict(_sk0, _sk1);
+             var vd = (x.suspect || !isFinite(_sk0)) ? null : skinVerdict(_sk0, _sk1, x.n);
              if(!vd) return '<span class="sk-vd"></span>';
              return '<span class="sk-vd ' + vd.k + '" title="' + esc(vd.why) + '">' + esc(vd.txt) + '</span>';
            })()
@@ -7422,7 +7520,7 @@ function renderSkin(){
     var vx = SKIN_SAMPLES[vi];
     if(vx.suspect) continue;
     if(!vx.skin || !isFinite(num(vx.skin[0], NaN))) continue;
-    var vv = skinVerdict(vx.skin[0], vx.skin[1]);
+    var vv = skinVerdict(vx.skin[0], vx.skin[1], vx.n);
     if(!vv || vv.k === 'unk') continue;
     vdList.push({ d: vx.date, vd: vv, of: (vx.outfit || outfitOfDate(vx.date) || '') });
   }
@@ -19415,7 +19513,7 @@ function toTopGo(){
     cmp:{t:'今明对照',b:'今天和明天的<b>出门时段最冷体感</b>，同一口径并排比。<br><br>只在你可能在路上的时间窗口里找最冷，不看凌晨极值——那时候你不在路上，看了只会让你多穿一件。'},
     idx:{t:'穿衣指数',b:'国标 QX/T 385-2017，按服装厚薄度算保暖等级。<b>只作外部标尺，不参与定档。</b><br><br>三个原因：<br>· 按<b>最高气温</b>定档，而你在清晨和傍晚骑车<br>· 基准是<b>步行静止</b>，完全没算迎面风——那是这里最大的一笔扣分<br>· 单值静态，不随湿度、降水、云实时调整'},
     obs4:{t:'四源原始观测',b:'四个源各自报的原始读数，<b>不做任何加工</b>。<br><br>上面任何一个合成数字你觉得可疑，就下来对这里。<br><br>也能看到数据清洗的痕迹：风速单位怎么换算的、气压有没有被过滤（有些源会回 9999 这种占位值）。'},
-    skin:{t:'皮肤温度样本',b:'你手动填的袖下皮温和体温，用来标定这套模型<b>对你个人</b>的偏差。<br><br>一天各一次就够：骑行回来、同一位置量。不同时间的读数不可比，多条混在一起只会变成噪声。<br><br>模型是给「一般人 + 55 km/h」标定的，但每个人的冷感不一样。有了你的反馈，它才知道该往哪边修。'}
+    skin:{t:'皮肤温度样本',b:'你手动填的袖下皮温和体温，用来标定这套模型<b>对你个人</b>的偏差。<br><br>一天可以量几次就录几次：同一天的读数自动并成区间并记次数，不会互相覆盖。<br><br>模型是给「一般人 + 55 km/h」标定的，但每个人的冷感不一样。有了你的反馈，它才知道该往哪边修。'}
   };
 
   var OPEN = null;
