@@ -1898,10 +1898,6 @@ html,body{overflow-anchor:none;}
             user-select:none;-webkit-tap-highlight-color:transparent}
           .sk-add:active{background:#33503f}
           .sk-msg{font-size:11px;line-height:1.55;margin:0 2px 6px;min-height:15px;color:#8fe0b4;opacity:.95}
-          .sk-paste{width:100%;box-sizing:border-box;background:#15171a;border:1px solid #34383c;color:#dcdcdc;
-            border-radius:8px;padding:7px 9px;font-size:12px;line-height:1.5;height:54px;resize:vertical;
-            font-family:inherit}
-          .sk-paste:focus{outline:none;border-color:#63c491}
         </style>
         <div class="sk-in">
           <input type="date" id="sk-date">
@@ -1913,13 +1909,6 @@ html,body{overflow-anchor:none;}
         <div class="sk-in" style="margin:-2px 0 6px">
           <b class="sk-add" onclick="skinToGithub()">同步到仓库</b>
           <span style="flex:1 1 auto;font-size:11px;line-height:1.45">数据只在这台手机，同步后换机/清缓存才不丢</span>
-        </div>
-        <div class="sk-in" style="margin:0 0 4px">
-          <textarea class="sk-paste" id="sk-paste" placeholder="华为健康没有导出文件，只有截图。把截图发我，我按「日期 皮温 体温」一行一条整理好，你粘到这里"></textarea>
-        </div>
-        <div class="sk-in" style="margin:-2px 0 8px">
-          <b class="sk-add" onclick="skinPaste()">导入这些行</b>
-          <span style="flex:1 1 auto;font-size:11px;line-height:1.45">同一天多行自动并成当日区间；已存在的日期按合并处理，不覆盖</span>
         </div>
         <div class="fold-body" style="padding-top:0;" id="skin-body">--</div>
       </details>
@@ -3663,7 +3652,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_2052';
+var BUILD_VER = '1224_2101';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -7297,77 +7286,6 @@ function skinAdd(){
   });
 }
 
-
-
-function skinPaste(){
-  var msg = $('sk-msg');
-  function say(t, bad){ if(msg){ msg.textContent = t; msg.style.color = bad ? '#e08a8a' : '#8fe0b4'; } }
-  var tx = (($('sk-paste') || {}).value || '').trim();
-  if(!tx) return say('先把读数粘进来，每行一条', true);
-  var map = {}, order = [];
-  tx.split(/\n+/).forEach(function(ln){
-    ln = ln.trim(); if(!ln) return;
-    var p = ln.split(/[\s,，]+/).filter(function(x){ return x; });
-    if(p.length < 2) return;
-    var d = p[0];
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
-    var sk = parseFloat(p[1]); if(!isFinite(sk)) return;
-    var co = parseFloat(p[2]);
-    if(!map[d]){ map[d] = { lo: sk, hi: sk, n: 0, core: NaN }; order.push(d); }
-    var m = map[d];
-    m.lo = Math.min(m.lo, sk); m.hi = Math.max(m.hi, sk); m.n++;
-    if(isFinite(co)) m.core = co;
-  });
-  if(!order.length) return say('没读到有效行，格式要像：2026-12-24 29.4 36.6', true);
-  order.sort();
-  var i = 0, done = 0;
-  say('正在补气温，共 ' + order.length + ' 天…');
-  function step(){
-    if(i >= order.length){
-      var saved = skinPersistSave();
-      renderSkin();
-      if($('sk-paste')) $('sk-paste').value = '';
-      return say('已导入或合并 ' + done + ' 天' + (saved ? ' · 已存本机' : ' · 本机存储不可用'), !saved);
-    }
-    var d = order[i++], m = map[d];
-    var url = 'https://archive-api.open-meteo.com/v1/archive?latitude=30.57&longitude=104.07'
-            + '&start_date=' + d + '&end_date=' + d
-            + '&hourly=temperature_2m&timezone=Asia%2FShanghai';
-    fetch(url).then(function(r){ return r.json(); }).then(function(j){
-      var tt = (j && j.hourly && j.hourly.time) || [];
-      var vv = (j && j.hourly && j.hourly.temperature_2m) || [];
-      var sum = 0, cnt = 0;
-      for(var k = 0; k < tt.length; k++){
-        var hh = parseInt(String(tt[k]).slice(11, 13), 10);
-        if(hh >= 8 && hh <= 20 && isFinite(vv[k])){ sum += vv[k]; cnt++; }
-      }
-      var env = cnt ? Math.round(sum / cnt * 10) / 10 : null;
-      var rec = { date: d, skin: [m.lo, m.hi],
-                  core: isFinite(m.core) ? [m.core, m.core] : [NaN, NaN],
-                  n: m.n, season: skinSeasonOf(d), env: env, outfit: outfitOfDate(d) || null };
-      var hit = -1;
-      for(var q = 0; q < SKIN_SAMPLES.length; q++){ if(SKIN_SAMPLES[q].date === d){ hit = q; break; } }
-      if(hit >= 0){
-        var old = SKIN_SAMPLES[hit];
-        var oS = (old.skin && isFinite(old.skin[0]) && isFinite(old.skin[1])) ? old.skin : null;
-        if(oS){
-          rec.skin = [Math.min(oS[0], rec.skin[0]), Math.max(oS[1], rec.skin[1])];
-          rec.n = (old.n || 1) + m.n;
-        }
-        if(!isFinite(m.core) && old.core && isFinite(old.core[0])) rec.core = old.core;
-        if(!rec.outfit) rec.outfit = old.outfit;
-        SKIN_SAMPLES[hit] = rec;
-      }else{
-        SKIN_SAMPLES.push(rec);
-        SKIN_SAMPLES.sort(function(a, b){ return String(a.date).localeCompare(String(b.date)); });
-      }
-      done++;
-      say('补气温 ' + done + '/' + order.length + '…');
-      step();
-    }).catch(function(){ done++; say('第 ' + done + ' 天气温没取到，读数已存'); step(); });
-  }
-  step();
-}
 
 
 
