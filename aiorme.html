@@ -3663,7 +3663,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_1926';
+var BUILD_VER = '1224_2024';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -10549,7 +10549,7 @@ function dayOutfit(rideT, hum, text, rainPct, speed, act, dateKey, opts){
 
   
   var socksDef = rT <= 0 ? '寒区作战靴（铝箔鞋垫+防风鞋套）'
-               : rT < 12 ? '摩洛哥登山靴'
+               : rT < 12 ? 'CRISPI 摩纳哥'
                : rT < 20 ? '纯皮警靴'
                :           '始祖鸟徒步鞋';
   var wSockX = wardPickSock(rT, rainy, dateKey);
@@ -17703,8 +17703,8 @@ var WARD_ITEMS = {
     { id:'boot_arctic',  season:'cold', kw:'寒区作战靴', name:'寒区作战靴（铝箔鞋垫+防风鞋套）',
       note:'≤0℃ 全套。铝箔鞋垫反射地面冷，鞋套挡风，三件一起才够。',
       ok:{ maxT:0 } },
-    { id:'boot_morocco', season:'cold', kw:'摩洛哥',     name:'摩洛哥登山靴',
-      note:'-6–12℃ 主力。登山靴硬底，配美利奴厚袜。',
+    { id:'boot_morocco', season:'cold', kw:'摩纳哥',     name:'CRISPI 摩纳哥 GTX',
+      note:'-6–12℃ 主力。-6℃ 到 12℃ 靠全皮 + Gore-Tex 挡风，本身无保暖填充，冷就加袜。',
       ok:{ minT:-6, maxT:12 } },
     { id:'boot_police',  season:'cold', kw:'纯皮警靴',   name:'纯皮警靴',
       note:'7–20℃。纯皮防风不闷，通勤最顺。',
