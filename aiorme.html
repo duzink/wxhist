@@ -1278,6 +1278,16 @@
     border:1px solid rgba(128,128,128,.3);opacity:.85}
   .fe-pb.on{background:rgba(80,150,220,.22);border-color:rgba(80,150,220,.5);color:#8bbfe8;opacity:1}
   .fe-pb.clr{border-style:dashed;opacity:.6}
+  
+  .sock-row{display:flex;gap:6px;margin:2px 0 8px;flex-wrap:wrap}
+  .sock-pick{flex:1 1 0;min-width:88px;text-align:center;padding:6px 4px;border-radius:7px;cursor:pointer;
+    border:1px solid rgba(120,140,165,.22);background:rgba(255,255,255,.02);
+    font-size:11px;line-height:1.35;color:#a9bacd;font-weight:400}
+  .sock-pick small{display:block;font-size:9px;color:#7e91a6;margin-top:2px;font-weight:400}
+  .sock-pick.on{border-color:rgba(90,160,230,.55);background:rgba(70,140,215,.14);color:#cfe3f7}
+  .sock-pick.on small{color:#8db6da}
+  .sock-adj{margin:-2px 0 8px;font-size:10.5px;color:#9db2c6;line-height:1.5}
+  .sock-adj b{color:#cfa05a;cursor:pointer;font-weight:500}
   .fe-skin{width:104px;background:transparent;border:1px solid rgba(128,128,128,.35);border-radius:5px;
            color:inherit;font:inherit;font-size:11px;padding:2px 5px;}
   .ward-fit{display:block; font-size:11px; line-height:1.6; color:var(--mute); margin-top:1px;}
@@ -3652,7 +3662,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_1902';
+var BUILD_VER = '1224_1910';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -10537,12 +10547,14 @@ function dayOutfit(rideT, hum, text, rainPct, speed, act, dateKey, opts){
   }
 
   
-  var socksDef = rT <= 0 ? '寒区作战靴 + 铝箔鞋垫 + 防风鞋套 + 美利奴厚袜'
-               : rT < 12 ? '摩洛哥登山靴 + 美利奴厚袜'
-               : rT < 20 ? '纯皮警靴 + 美利奴厚袜'
-               :           '始祖鸟徒步鞋 + 美利奴厚袜';
-  var wSock = wardPick('socks', rT, rainy, dateKey);
-  var socksVal = wSock ? wSock.item.name : socksDef;
+  var socksDef = rT <= 0 ? '寒区作战靴（铝箔鞋垫+防风鞋套）'
+               : rT < 12 ? '摩洛哥登山靴'
+               : rT < 20 ? '纯皮警靴'
+               :           '始祖鸟徒步鞋';
+  var wSockX = wardPickSock(rT, rainy, dateKey);
+  var wSock = wSockX.pick;
+  var sockName = wSockX.sock.name;
+  var socksVal = (wSock ? wSock.item.name : socksDef) + ' · ' + sockName;
   low = low + '｜鞋袜 ' + socksVal;
   if(wSock){
     pinned = true;
@@ -14259,7 +14271,7 @@ function renderThreeDayFit(daily, omDaily, cyDaily, hf){
 
 var WARD_ROLE_LIST = [
   ['base','打底'], ['mid','中层'], ['shell','外壳'],
-  ['lowin','下装内层'], ['low','外裤'], ['socks','鞋袜']
+  ['lowin','下装内层'], ['low','外裤'], ['socks','鞋 · 袜']
 ];
 
 
@@ -14284,7 +14296,13 @@ function partAll(o){
   var m;
   m = /外裤\s*([^｜]+)/.exec(lowStr); if(m) out.low = m[1];
   m = /内层\s*([^｜]+)/.exec(lowStr); if(m) out.lowin = m[1];
-  m = /鞋袜\s*([^｜]+)/.exec(lowStr); if(m) out.socks = m[1];
+  m = /鞋袜\s*([^｜]+)/.exec(lowStr);
+  if(m){
+    
+    var sv = String(m[1]).split('·');
+    out.socks = String(sv[0] || '').trim();
+    if(sv[1]) out.sockN = String(sv[1]).trim();
+  }
   return out;
 }
 
@@ -14304,6 +14322,16 @@ var CLO_STEP = 0.2;
 
 
 
+
+
+
+
+var WARD_SOCKS = [
+  { id: 'sock_thin',  name: '薄棉袜',        add: -1.5, note: '15℃ 上下，脚背透气优先' },
+  { id: 'sock_mid',   name: '中厚美利奴',    add:  0,   note: '凉天主力，鞋温区的标定基准' },
+  { id: 'sock_thick', name: '全包厚美利奴',  add:  1.0, note: '严寒长骑，脚趾不透风' }
+];
+var SOCK_ADJ_MAX = 3.0;   
 
 var WARD_LADDER = {
   base:  ['sugan', 'c4', 'derong'],
@@ -14478,7 +14506,13 @@ function renderTomAudit(picked){
     var id = sel[rk] || null;
     if(id) nSel++;
     var it = id ? wardItemById(rk, id) : null;
-    var rec = (WARD_REC_ROLES.indexOf(rk) >= 0) ? wardPickFor(rk, rTq, { useFit: 'ext' }) : null;
+    var rec = null;
+    if(WARD_REC_ROLES.indexOf(rk) >= 0){
+      
+
+      var rTqR = (rk === 'socks') ? (rTq - sockAddOf(sockOfDay(dk).id)) : rTq;
+      rec = wardPickFor(rk, rTqR, { useFit: 'ext' });
+    }
     
 
 
@@ -17655,20 +17689,21 @@ var WARD_ITEMS = {
       ok:{ minT:16 } }
   ],
   
+
   socks: [
-    { id:'boot_arctic',  season:'cold', kw:'寒区作战靴', name:'寒区作战靴 + 铝箔鞋垫 + 防风鞋套 + 美利奴厚袜',
+    { id:'boot_arctic',  season:'cold', kw:'寒区作战靴', name:'寒区作战靴（铝箔鞋垫+防风鞋套）',
       note:'≤0℃ 全套。铝箔鞋垫反射地面冷，鞋套挡风，三件一起才够。',
       ok:{ maxT:0 } },
-    { id:'boot_morocco', season:'cold', kw:'摩洛哥',     name:'摩洛哥登山靴 + 美利奴厚袜',
+    { id:'boot_morocco', season:'cold', kw:'摩洛哥',     name:'摩洛哥登山靴',
       note:'-6–12℃ 主力。登山靴硬底，配美利奴厚袜。',
       ok:{ minT:-6, maxT:12 } },
-    { id:'boot_police',  season:'cold', kw:'纯皮警靴',   name:'纯皮警靴 + 美利奴厚袜',
+    { id:'boot_police',  season:'cold', kw:'纯皮警靴',   name:'纯皮警靴',
       note:'7–20℃。纯皮防风不闷，通勤最顺。',
       ok:{ minT:7, maxT:20 } },
-    { id:'boot_folong',  season:'cold', kw:'缚龙',       name:'缚龙3.0 + 美利奴厚袜',
+    { id:'boot_folong',  season:'cold', kw:'缚龙',       name:'缚龙3.0',
       note:'13℃ 以上。轻便，长时间骑行脚不闷。',
       ok:{ minT:13 } },
-    { id:'shoe_arc',     season:'cold', kw:'始祖鸟',     name:'始祖鸟徒步鞋 + 美利奴厚袜',
+    { id:'shoe_arc',     season:'cold', kw:'始祖鸟',     name:'始祖鸟徒步鞋',
       note:'16℃ 以上。最轻，夏天也能穿。',
       ok:{ minT:16 } }
   ]
@@ -17842,6 +17877,8 @@ function wardLoad(){
     if(!o || typeof o !== 'object') return;
     if(o.day){ for(var d in o.day){ wardDb.day[d] = o.day[d]; } }
     wardDb.base = o.base || o.count || wardDb.base;
+    if(o.sockAdd && typeof o.sockAdd === 'object') wardDb.sockAdd = o.sockAdd;
+    if(o._sockMig) wardDb._sockMig = 1;
     if(o.custom){
       for(var r in o.custom){
         if(!wardDb.custom[r]) wardDb.custom[r] = [];
@@ -17943,7 +17980,7 @@ function wardDlAskRestore(){
     if(window.sessionStorage && sessionStorage.getItem(WARD_DL_ASK_KEY) === '1') wardDlAsked = true;
   }catch(e){}
 }
-var WARD_ROLE_CN = {base:'贴身层', mid:'中层', shell:'外壳', lowin:'下装内层', low:'外裤', socks:'鞋袜'};
+var WARD_ROLE_CN = {base:'贴身层', mid:'中层', shell:'外壳', lowin:'下装内层', low:'外裤', socks:'鞋 · 袜'};
 
 
 
@@ -18516,6 +18553,97 @@ function wardOk(it, rT, rainy){
 
 
 
+
+function sockById(id){
+  for(var i = 0; i < WARD_SOCKS.length; i++){ if(WARD_SOCKS[i].id === id) return WARD_SOCKS[i]; }
+  return null;
+}
+function sockOfDay(dateKey){
+  var rec = (dateKey && wardDb.day) ? wardDb.day[dateKey] : null;
+  var id = rec ? rec._sock : null;
+  return sockById(id) || WARD_SOCKS[1];
+}
+
+function sockAddOf(id){
+  var o = wardDb.sockAdd || {};
+  if(typeof o[id] === 'number' && isFinite(o[id])) return o[id];
+  var it = sockById(id);
+  return it ? it.add : 0;
+}
+
+
+function wardPickSock(rT, rainy, dateKey, opts){
+  var sk = sockOfDay(dateKey), ad = sockAddOf(sk.id);
+  var Tshoe = rT - ad;
+  var o2 = { _seasonT: rT };
+  if(opts) for(var kk in opts) o2[kk] = opts[kk];
+  var p = wardPick('socks', Tshoe, rainy, dateKey, o2);
+  
+
+  if(!p){
+    var rf = wardPickFor('socks', Tshoe, { useFit: 'ext' });
+    if(rf) p = { item: rf, src: 'rec' };
+  }
+  return { pick: p, sock: sk, add: ad, Tshoe: Tshoe };
+}
+
+
+
+function sockMigrateNames(){
+  if(wardDb._sockMig) return 0;
+  wardDb._sockMig = 1;
+  var cu = (wardDb.custom && wardDb.custom.socks) || [], ch = 0;
+  for(var i = 0; i < cu.length; i++){
+    var nm = String(cu[i].name || '');
+    var nn = nm.replace(/\s*[+＋]\s*美利奴厚袜\s*$/, '').replace(/\s*[+＋]\s*美利奴全包厚袜\s*$/, '').trim();
+    if(nn && nn !== nm){ cu[i].name = nn; ch++; }
+  }
+  if(ch) wardSave();
+  return ch;
+}
+
+
+function sockFitStat(id){
+  var out = { cold: 0, hot: 0, ok: 0, n: 0 };
+  var day = (wardDb && wardDb.day) ? wardDb.day : {};
+  for(var dk in day){
+    if(!Object.prototype.hasOwnProperty.call(day, dk)) continue;
+    if(dk.charAt(0) === '_') continue;
+    var rec = day[dk];
+    if(!rec || typeof rec !== 'object') continue;
+    if((rec._sock || 'sock_mid') !== id) continue;
+    var f = null;
+    if(rec._fp && (rec._fp.f === -1 || rec._fp.f === 0 || rec._fp.f === 1 || rec._fp.f === 2)) f = +rec._fp.f;
+    else if(rec._feel === -1 || rec._feel === 0 || rec._feel === 1 || rec._feel === 2) f = +rec._feel;
+    if(f === null) continue;
+    out.n++;
+    if(f === -1) out.cold++;
+    else if(f === 1 || f === 2) out.hot++;
+    else out.ok++;
+  }
+  return out;
+}
+
+function sockSet(id){
+  wardLoad();
+  var dk = wardViewDate || ymd(new Date());
+  var rec = wardDb.day[dk] || (wardDb.day[dk] = {});
+  if(rec._sock === id) delete rec._sock; else rec._sock = id;
+  wardSave();
+  renderWardPanel();
+}
+
+function sockAdj(id, d){
+  wardLoad();
+  if(!wardDb.sockAdd) wardDb.sockAdd = {};
+  var v = Math.round((sockAddOf(id) + (+d)) * 10) / 10;
+  if(v > SOCK_ADJ_MAX) v = SOCK_ADJ_MAX;
+  if(v < -SOCK_ADJ_MAX) v = -SOCK_ADJ_MAX;
+  wardDb.sockAdd[id] = v;
+  wardSave();
+  renderWardPanel();
+}
+
 function wardPickRec(role, T, dateKey){
   var chose = dateKey ? wardDayChoice(role, dateKey) : null;
   if(chose){
@@ -18527,7 +18655,9 @@ function wardPickRec(role, T, dateKey){
 }
 
 function wardPick(role, rT, rainy, dateKey, opts){
-  var season = seasonByTemp(rT);
+  
+
+  var season = seasonByTemp((opts && isFinite(opts._seasonT)) ? opts._seasonT : rT);
 
   
 
@@ -18647,6 +18777,8 @@ function wardCopyFrom(fromKey, toKey){
     if(src[rk] === undefined) continue;
     dst[rk] = src[rk]; n++;
   }
+  
+  if(typeof src._sock === 'string' && src._sock) dst._sock = src._sock;
   if(n) wardDb.day[toKey] = dst;
   
   wardCopyHint = '';
@@ -18766,7 +18898,7 @@ function wardDateLabel(dateKey){
 function wardPairBlock(today, tomKey){
   var a = wardDb.day[today] || {}, b = wardDb.day[tomKey] || {};
   var roles = [['base','打底'], ['mid','中层'], ['shell','外壳'],
-               ['lowin','内层'], ['low','外裤'], ['socks','鞋袜']];
+               ['lowin','内层'], ['low','外裤'], ['socks','鞋 · 袜']];
   var anyA = false, anyB = false, rows = [];
   for(var i = 0; i < roles.length; i++){
     var r = roles[i][0];
@@ -18963,6 +19095,7 @@ function renderWardPanel(){
   var box = document.getElementById('ward-panel');
   if(!box) return;
   wardLoad();
+  try{ sockMigrateNames(); }catch(e){}
   var today = ymd(new Date());
   var tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
   var tomKey = ymd(tomorrow);
@@ -19009,7 +19142,7 @@ function renderWardPanel(){
   h += wardPairBlock(today, tomKey);
   if(!isTom) h += wardFeelBlock(today);
 
-  var roles = [['base','贴身层'], ['mid','中层'], ['shell','外壳'], ['lowin','下装内层'], ['low','外裤'], ['socks','鞋袜']];
+  var roles = [['base','贴身层'], ['mid','中层'], ['shell','外壳'], ['lowin','下装内层'], ['low','外裤'], ['socks','鞋 · 袜']];
   for(var r = 0; r < roles.length; r++){
     var role = roles[r][0];
     var all = wardItemsOf(role, { useFit: true });
@@ -19017,6 +19150,25 @@ function renderWardPanel(){
     for(var q = 0; q < all.length; q++){ if(seasonOfItem(all[q]) === wardSeason) list.push(all[q]); }
     h += '<div class="wh-h">' + seasonName(wardSeason) + ' · ' + roles[r][1]
       + ' · ' + (isTom ? '明天穿什么' : '今天穿什么') + '</div>';
+    if(role === 'socks'){
+      var curSock = sockOfDay(wardViewDate), zi, zs, za, zsel;
+      h += '<div class="sock-row">';
+      for(zi = 0; zi < WARD_SOCKS.length; zi++){
+        zs = WARD_SOCKS[zi]; za = sockAddOf(zs.id); zsel = (curSock.id === zs.id);
+        h += '<b class="sock-pick' + (zsel ? ' on' : '') + '" data-sock="' + zs.id + '"'
+          + ' title="' + esc(zs.note || '') + '">' + zs.name
+          + '<small>' + (za > 0 ? '+' : '') + za.toFixed(1) + '℃</small></b>';
+      }
+      h += '</div>';
+      var stS = sockFitStat(curSock.id);
+      if(stS.n >= 2 && stS.cold >= 2 && stS.hot === 0){
+        h += '<div class="sock-adj">这一档脚冷 <b>' + stS.cold + '</b> 次、脚热 0 次 —— '
+          + '<b data-sockadj="' + curSock.id + '|0.5">加成上调 0.5℃</b></div>';
+      }else if(stS.n >= 2 && stS.hot >= 2 && stS.cold === 0){
+        h += '<div class="sock-adj">这一档脚热 <b>' + stS.hot + '</b> 次、脚冷 0 次 —— '
+          + '<b data-sockadj="' + curSock.id + '|-0.5">加成下调 0.5℃</b></div>';
+      }
+    }
     if(!list.length){
       h += '<div class="ward-empty">这一套还没录单品。先在下方衣库补录，录完自动出现在这里；'
         + '没录之前穿搭规则按冷季补位，不会空档。</div>';
@@ -19130,6 +19282,10 @@ function renderWardPanel(){
     if(nFeTog){ fePartOpen = !fePartOpen; renderWardPanel(); return; }
     var nFePart = wardClimb(t, box, 'data-fpart');
     if(nFePart){ wardFeelPartSet(nFePart.getAttribute('data-fpart'), nFePart.getAttribute('data-fval')); return; }
+    var nSock = wardClimb(t, box, 'data-sock');
+    if(nSock){ sockSet(nSock.getAttribute('data-sock')); return; }
+    var nSockA = wardClimb(t, box, 'data-sockadj');
+    if(nSockA){ var sa = String(nSockA.getAttribute('data-sockadj')).split('|'); sockAdj(sa[0], sa[1]); return; }
     var nFeel = wardClimb(t, box, 'data-feel');
     if(nFeel){ wardFeelSet(+nFeel.getAttribute('data-feel')); return; }
     var nAct = wardClimb(t, box, 'data-act');
