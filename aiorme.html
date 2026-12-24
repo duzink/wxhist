@@ -1060,6 +1060,10 @@
     background:transparent; border:0; border-top:1px solid var(--line2);}
   .ta-line{font-size:11px; color:#8fc0ff; line-height:1.55; overflow-wrap:anywhere;}
   
+
+  .ta-note{flex:0 0 100%; font-size:10.5px; line-height:1.55; color:#69747f; margin-top:1px;
+    overflow-wrap:anywhere;}
+  
   .ta-ver{margin-top:7px; padding:7px 9px; border-radius:8px; font-size:11.5px; line-height:1.65;
     font-weight:600; overflow-wrap:anywhere; border:1px solid transparent;}
   
@@ -3651,7 +3655,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_2216';
+var BUILD_VER = '1224_2224';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -9703,7 +9707,8 @@ function fillDay(dom, d, label, omDaily, omDailyCached, cyDaily, hf, fuIn){
     +       ((isFinite(dEffShow) && dEffShow > 0.05) ? '<i class="of-rain">雨扣 −' + sig1(dEffShow) + '</i>' : '')
     +     '</span>'
     +   '</div>'
-    +   '<div class="of-items">' + upItems + '</div>'
+    
+
     
     +   (function(){
           var tip = String(pt.tip || '');
@@ -9718,21 +9723,17 @@ function fillDay(dom, d, label, omDaily, omDailyCached, cyDaily, hf, fuIn){
           : '')
     + '</div>';
 
-  dom.lower.innerHTML =
-      '<div class="of-blk">'
-    +   '<div class="of-head"><span class="of-when">下身</span></div>'
-    +   '<div class="of-items">' + itemsOf(oDay.lower, '装备') + '</div>'
-    
+  
 
-    +   (bandRank(oAvg.band) > bandRank(oDay.band)
-          ? '<div class="of-meta" title="日间按日最高温算，只作调节提示；不能脱层、不能收纳，只有拉链一条路">'
-              + '日间 ' + sig1(nF) + '℃ · 比出门高 ' + sig1(nF - rDay) + '℃ → '
-              + '<b>' + ((nF - rDay) >= 5 ? '拉链全开' : (nF - rDay) >= 3 ? '拉链 1/2' : '拉链 1/3') + '</b>'
-              
+  var lowAdj = (bandRank(oAvg.band) > bandRank(oDay.band))
+      ? '<div class="of-meta" title="日间按日最高温算，只作调节提示；不能脱层、不能收纳，只有拉链一条路">'
+          + '日间 ' + sig1(nF) + '℃ · 比出门高 ' + sig1(nF - rDay) + '℃ → '
+          + '<b>' + ((nF - rDay) >= 5 ? '拉链全开' : (nF - rDay) >= 3 ? '拉链 1/2' : '拉链 1/3') + '</b>'
+          
 
-              + '<b class="dm2">下车前先全开、上车前先收满</b></div>'
-          : '')
-    + '</div>';
+          + '<b class="dm2">下车前先全开、上车前先收满</b></div>'
+      : '';
+  dom.lower.innerHTML = lowAdj ? '<div class="of-blk">' + lowAdj + '</div>' : '';
 
   if(dom.why){
     
@@ -14692,6 +14693,31 @@ function renderTomAudit(picked){
 
   
   var MID_TIP = '中层暖度序（clo，干态静止）：T棉200g 1.95 > 新雪丽棉服 1.75 > 排骨羽绒 ≈1.55 ≈ 新雪丽VP150 > 330g抓绒 1.45 > 260g抓绒 1.15';
+  
+
+  function taNoteOf(it){
+    if(!it) return '';
+    var s = String(it.note || '').trim();
+    
+
+    if(!s && it.name){
+      var want = bareName(it.name);
+      outer:
+      for(var g in WARD_ITEMS){
+        var arr = WARD_ITEMS[g];
+        if(!arr || !arr.length) continue;
+        for(var gi = 0; gi < arr.length; gi++){
+          if(arr[gi].name && bareName(arr[gi].name) === want && arr[gi].note){
+            s = String(arr[gi].note); break outer;
+          }
+        }
+      }
+    }
+    if(!s) return '';
+    var cut = s.split(/[。；;]/)[0];
+    if(cut.length > 30) cut = cut.slice(0, 30) + '…';
+    return '<span class="ta-note">' + esc(cut) + '</span>';
+  }
   var rows = '';
   for(var d1 = 0; d1 < allRows.length; d1++){
     var d = allRows[d1], jk = d.jd.k;
@@ -14699,31 +14725,45 @@ function renderTomAudit(picked){
 
     var muted = !!wardAuditMute[dk + '|' + d.rk];
     if(!d.eff && !d.rec && !muted) continue;
-    var nm = esc((d.eff && d.eff.name) || (d.rec && d.rec.name) || '—');
+    
+
+    var _nmRaw = (d.eff && d.eff.name) || (d.rec && d.rec.name) || '—';
+    if(d.rk === 'socks'){
+      var _sk = (sel && sel._sock) || '';
+      for(var _si = 0; _si < WARD_SOCKS.length; _si++){
+        if(WARD_SOCKS[_si].id === _sk){ _nmRaw += ' · ' + WARD_SOCKS[_si].name; break; }
+      }
+      if(!_sk) _nmRaw += ' · ' + WARD_SOCKS[1].name;   
+    }
+    var nm = esc(_nmRaw);
     if(muted){
       rows += '<div class="ta-row2 lite muted"><span class="ta-l">' + d.rn + '</span>'
         + '<div class="ta-x"><span class="ta-f">' + nm + '</span>'
         + '<span class="ta-tag na">已忽略</span>'
-        + '<b class="ta-noise" data-ta-un="' + dk + '|' + d.rk + '">恢复提示</b></div></div>';
+        + '<b class="ta-noise" data-ta-un="' + dk + '|' + d.rk + '">恢复提示</b>'
+        + taNoteOf(d.eff || d.rec) + '</div></div>';
       continue;
     }
     var same = !!(d.rec && d.eff && d.rec.name && bareName(d.rec.name) === bareName(d.eff.name));
     if(jk === 'na'){
       rows += '<div class="ta-row2 lite"><span class="ta-l">' + d.rn + '</span>'
         + '<div class="ta-x"><span class="ta-f">' + nm + '</span>'
-        + '<span class="ta-tag na">' + esc(d.jd.t || '按场景') + '</span></div></div>';
+        + '<span class="ta-tag na">' + esc(d.jd.t || '按场景') + '</span>'
+        + taNoteOf(d.eff || d.rec) + '</div></div>';
       continue;
     }
     if(same){
       rows += '<div class="ta-row2 lite"><span class="ta-l">' + d.rn + '</span>'
         + '<div class="ta-x"><span class="ta-f">' + nm + '</span>'
-        + '<span class="ta-eq">' + (d.it ? '✓ 就是推荐那件' : '✓ 按推荐') + '</span></div></div>';
+        + '<span class="ta-eq">' + (d.it ? '✓ 就是推荐那件' : '✓ 按推荐') + '</span>'
+        + taNoteOf(d.eff || d.rec) + '</div></div>';
       continue;
     }
     if(jk === 'soft'){
       rows += '<div class="ta-row2 lite"><span class="ta-l">' + d.rn + '</span>'
         + '<div class="ta-x"><span class="ta-f">' + nm + '</span>'
-        + '<span class="ta-eq">✓ 就穿这件（' + esc(d.jd.t) + '）</span></div></div>';
+        + '<span class="ta-eq">✓ 就穿这件（' + esc(d.jd.t) + '）</span>'
+        + taNoteOf(d.eff || d.rec) + '</div></div>';
       continue;
     }
     var cls = jk === 'thick' ? 'thick' : jk === 'unset' ? 'unset' : 'bad';
@@ -14733,6 +14773,7 @@ function renderTomAudit(picked){
       + '<span class="ta-tag ' + cls + '">' + (jk === 'unset' ? '待定' : d.jd.t) + '</span>'
       + '<b class="ta-adopt" data-ta-ok="' + d.rk + '|' + d.rec.id + '|' + dk + '">改为推荐</b>'
       + '<b class="ta-noise" data-ta-no="' + dk + '|' + d.rk + '">忽略</b>'
+      + taNoteOf(d.eff || d.rec)
       + '</div></div>';
   }
 
