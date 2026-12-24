@@ -3652,7 +3652,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_2201';
+var BUILD_VER = '1224_2210';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -6687,7 +6687,10 @@ function waitOmAtMost(ms, gen){
 
 
 
-var OM_FIRST_GRACE = 400;
+
+
+
+var OM_FIRST_GRACE = 1000;
 function waitOmGrace(ms, gen){
   return new Promise(function(done){
     var t0 = Date.now();
