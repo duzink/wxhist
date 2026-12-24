@@ -1137,6 +1137,7 @@
   .of-item, .cf, .chip, .say-v, .alert-body, .note, .of-meta, .f3-b, .f3-swap, .cold-evt, .cold-fit{
     overflow-wrap:anywhere; word-break:break-word;}
   .of-items > .of-item{max-width:100%;}
+  .of-items > .of-item{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:inline-block;}
   .cor-chips > .cf, .chips > .chip{white-space:normal; max-width:100%;}
   .sk-row{grid-template-columns:44px minmax(56px,1fr) minmax(52px,1fr) minmax(0,78px) 40px;}
   .sk-row > *{min-width:0;}
@@ -3719,7 +3720,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_0004';
+var BUILD_VER = '1225_0025';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -9257,7 +9258,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
         _rf0.appendChild(_ri);
       }
       $('today-fit-items').innerHTML = pl.length
-        ? pl.map(function(x){ return '<span class="of-item">' + (x.k ? '<span class="lb">' + esc(x.k) + '</span>' : '') + esc(x.v) + '</span>'; }).join('')
+        ? pl.map(function(x){ return '<span class="of-item">' + (x.k ? '<span class="lb">' + esc(x.k) + '</span>' : '') + esc(dispName(x.v)) + '</span>'; }).join('')
         : '<span class="of-item">无可推荐单品</span>';
       applyColdSnapChips();
       $('today-fit-items').title = '今日穿搭（今日全天平均，同一算法）' + (pl.length ? '：' + pl.map(function(x){ return x.k + ' ' + x.v; }).join('；') : '');
@@ -10386,17 +10387,17 @@ function dayOutfit(rideT, hum, text, rainPct, speed, act, dateKey, opts){
     band = '<4℃';   name = '严寒';
     
 
-    base = 'C4微绒（贴身穿，导湿）'; mid = 'T棉（THERMOLITE·200g）';
+    base = 'C4 网格微绒'; mid = 'T棉 THERMOLITE 200g';
     shell = shName;
     low  = '内层 550g 美利奴｜外裤 极限户外考杜拉｜挡风被展开';
   } else if(rT < BAND_EDGES[1]){
     band = '4–8℃'; name = '冷';
-    base = 'C4微绒（贴身穿，导湿）'; mid = 'T棉（THERMOLITE·200g）'; shell = shName;
+    base = 'C4 网格微绒'; mid = 'T棉 THERMOLITE 200g'; shell = shName;
     low  = '内层 450g 德绒｜外裤 极限户外考杜拉｜挡风被展开';
   } else if(rT < BAND_EDGES[2]){
     band = '8–12℃'; name = '凉';
     
-    base = rT < 10 ? 'C4微绒（贴身穿，导湿）' : '速干排汗打底'; mid = '薄排骨羽绒'; shell = shName;
+    base = rT < 10 ? 'C4 网格微绒' : '速干排汗打底'; mid = '薄排骨羽绒'; shell = shName;
     low  = '内层 450g 德绒｜外裤 极限户外考杜拉';
   } else if(rT < BAND_EDGES[3]){
     band = '12–16℃'; name = '微凉';
@@ -14374,6 +14375,14 @@ var WARD_ROLE_LIST = [
 ];
 
 
+
+
+function dispName(x){
+  return String(x == null ? '' : x)
+    .replace(/[（(]\s*([^）)]*?)\s*[）)]/g, ' $1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 function bareName(x){
   return String(x || '')
     .replace(/[（(][^）)]*[）)]/g, '')
@@ -14796,7 +14805,14 @@ function renderTomAudit(picked){
     }
     if(!s) return '';
     var cut = s.split(/[。；;]/)[0];
-    if(cut.length > 30) cut = cut.slice(0, 30) + '…';
+    
+
+    var wv = 0, cutAt = cut.length;
+    for(var wi = 0; wi < cut.length; wi++){
+      wv += cut.charCodeAt(wi) > 255 ? 2 : 1;
+      if(wv > 30){ cutAt = wi; break; }
+    }
+    if(cutAt < cut.length) cut = cut.slice(0, cutAt) + '…';
     return '<span class="ta-note">' + esc(cut) + '</span>';
   }
   
@@ -14832,7 +14848,7 @@ function renderTomAudit(picked){
     else if(jk === 'thin' || jk === 'thick'){ badge = '温区外'; bcls = 'out'; need = true; }
     else if(jk === 'unset'){ badge = '未选'; bcls = 'unset'; }
     var toRec = (need && d.rec && d.rec.name && !muted)
-      ? '<span class="ta-ar">→ ' + esc(d.rec.name) + '</span>' : '';
+      ? '<span class="ta-ar">→ ' + esc(dispName(d.rec.name)) + '</span>' : '';
     var acts = '';
     if(muted){
       acts = '<b class="ta-noise" data-ta-un="' + dk + '|' + d.rk + '">恢复提示</b>';
@@ -14842,7 +14858,7 @@ function renderTomAudit(picked){
     }
     return '<div class="ta-row">'
       + '<span class="ta-k">' + esc(d.rn || '') + '</span>'
-      + '<span class="ta-n">' + esc(nmRaw) + toRec + '</span>'
+      + '<span class="ta-n">' + esc(dispName(nmRaw)) + toRec + '</span>'
       + '<span class="ta-b ' + bcls + '">' + badge + '</span>'
       + taNoteOf(d.eff || d.rec)
       + (acts ? '<span class="ta-act">' + acts + '</span>' : '')
@@ -19539,12 +19555,12 @@ function renderWardPanel(){
         continue;
       }
       h += '<div class="ward-row' + (on ? (isTom ? ' plan' : ' on') : '') + '">'
-        + '<span class="ward-n">' + it.name
+        + '<span class="ward-n">' + dispName(it.name)
         + (it.pinned ? '<em style="color:#9db2c6;border-color:rgba(157,178,198,.35)">条件件</em>' : '')
         + (best && best.id === it.id ? '<em>优先</em>' : '')
         + (on ? '<span class="ward-tag">' + (saved ? (isTom ? '已择' : '已穿') : '待确认') + '</span>' : '')
         + '<b class="wnote' + (wardNoteOf(role, it.id) ? ' has' : '') + '" data-note="' + role + '|' + it.id
-          + '" title="面料成分 / 实穿体感">i</b>'
+          + '" title="点这里填这件的一句话说明（显示在今日/明日卡片上）">i</b>'
         
 
         + '<span class="ward-fit">温区 ' + wardRangeText(it.okPrior)
