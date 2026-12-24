@@ -20,17 +20,15 @@ import urllib.request
 from datetime import datetime, timezone, timedelta
 
 TZ = timezone(timedelta(hours=8))
-# 坐标与站点不写进仓库：由 Actions secret 注入（AIORME_LAT / AIORME_LON / AIORME_STATION）。
-# 缺任何一项直接退出，不猜默认值——猜错坐标等于把观测记到别人家门口。
-def _need(name):
+# 坐标与站点默认取成都市区中心（与 aiorme_fetch.py 同一基准），可用 Actions secret 覆盖。
+# 不强制要求 secret：缺 secret 时用默认值继续跑，避免采集链断流。
+def _env_or(name, default):
     v = os.environ.get(name, "").strip()
-    if not v:
-        sys.exit("缺少环境变量 " + name + "（坐标/站点不进仓库，必须由 secret 注入）")
-    return v
+    return v or default
 
-LAT = float(_need("AIORME_LAT"))
-LON = float(_need("AIORME_LON"))
-NMC_STATION = _need("AIORME_STATION")
+LAT = float(_env_or("AIORME_LAT", "30.5728"))
+LON = float(_env_or("AIORME_LON", "104.0668"))
+NMC_STATION = _env_or("AIORME_STATION", "yGYHR")
 MODELS = ["ecmwf_ifs025", "icon_seamless", "gfs_seamless"]
 DATA_DIR = os.environ.get("WXDATA") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 UA = "aiorme-collect/1.0 (personal weather record)"
