@@ -3663,7 +3663,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_2026';
+var BUILD_VER = '1224_2040';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -7467,6 +7467,21 @@ function skinVerdict(lo, hi, n){
   if(m <= B.skinComfortHi)return { k:'ok',   txt:'舒适',   m:m, span:span, why:'均值 ' + sig1(m) + '℃ 落在舒适带 ' + sig1(B.skinComfortLo) + '–' + sig1(B.skinComfortHi) + '℃' };
   return { k:'hot', txt:'偏热', m:m, span:span, why:'均值 ' + sig1(m) + '℃ 高于舒适上沿 ' + sig1(B.skinComfortHi) + '℃' };
 }
+
+
+function skinLastState(){
+  try{
+    if(!window.localStorage) return null;
+    var arr = [];
+    try{ arr = JSON.parse(window.localStorage.getItem('AIORME_SKIN_SAMPLES') || '[]') || []; }catch(e0){ arr = []; }
+    if(!arr.length) return null;
+    var x = arr[arr.length - 1];
+    if(!x || !x.skin) return null;
+    var vd = skinVerdict(x.skin[0], x.skin[1], x.n || 1);
+    if(!vd) return null;
+    return { d: x.d, vd: vd };
+  }catch(e){ return null; }
+}
 function renderSkin(){
   var dEl = $('sk-date');
   if(dEl && !dEl.value){       
@@ -10608,6 +10623,18 @@ function dayOutfit(rideT, hum, text, rainPct, speed, act, dateKey, opts){
   
   if(picks.rainMmSrc === 'none' && isFinite(picks.rainMm)) picks.rainMm = NaN;
 
+  
+
+
+  try{
+    var sg = skinLastState();
+    var bIdx = bandRank(band);
+    if(sg && sg.vd && (sg.vd.k === 'cold' || sg.vd.k === 'cool') && isFinite(bIdx) && bIdx >= 2){
+      fix.push('袖下皮温 ' + sig1(sg.vd.m) + '℃（' + sg.vd.txt + '）与这一档推荐相反，按实测应再加一层');
+    }else if(sg && sg.vd && sg.vd.k === 'hot' && isFinite(bIdx) && bIdx <= 1){
+      fix.push('袖下皮温 ' + sig1(sg.vd.m) + '℃（' + sg.vd.txt + '）偏高，这一档可能穿多了');
+    }
+  }catch(e3){}
   return { band: band, name: name, pinned: pinned, lower: low,
            fixText: fix.join('；'),
            sweatRisk: !!capped || (isFinite(hum) && hum >= 85),
@@ -11245,7 +11272,7 @@ function fitMergeUnion(local, imp){
       if(loT === null && hiT === null){ dropN++; continue; }
       var cur = out[k];
       if(!cur){
-        out[k] = { lo: lo, hi: hi, loT: loT, hiT: hiT, n: num(v.n, 0), src: 'fit' };
+        out[k] = { lo: lo, hi: hi, loT: loT, hiT: hiT, n: num(v.n, 0), src: 'fit', sk: v.sk || null };
       }else{
         var cn = cur.n || 0, vn = num(v.n, 0);
         
@@ -11259,6 +11286,9 @@ function fitMergeUnion(local, imp){
           cur.hiT = mergeMax(cur.hiT, hiT);
         }
         cur.n   = Math.max(cn, vn);
+        
+
+        if((v.sk || null) !== (cur.sk || null)) cur.sk = null;
         cur.src = 'fit';
       }
       out[k].unit = (out[k].lo !== null && out[k].hi !== null) ? 'teff' : 'T';
@@ -11340,6 +11370,8 @@ function fitRebuild(){
   
 
   var lastFeel = {};
+  
+  wardDb.sockStat = {};
   var nCarry = 0;
   
 
@@ -11362,6 +11394,11 @@ function fitRebuild(){
     var T = numOrNull(rec._fT), TE = numOrNull(rec._fE);
     if(T === null && TE === null) continue;
     nDay++;
+    
+    var dSkId = rec._sock || 'sock_mid';
+    var dF = (rec._fp && (rec._fp.f === -1 || rec._fp.f === 0 || rec._fp.f === 1 || rec._fp.f === 2)) ? +rec._fp.f : null;
+    if(dF === null && (rec._feel === -1 || rec._feel === 0 || rec._feel === 1 || rec._feel === 2)) dF = +rec._feel;
+    if(dF !== null) sockStatBump(dSkId, dF);
     var fv = rec._feel;
     var hasOwn = !(fv === undefined || fv === null);
     if(hasOwn){
@@ -11398,7 +11435,29 @@ function fitRebuild(){
 
 
 
+      
+
+
+      var skId = rec._sock || 'sock_mid';
+      var skIdx = sockIdxOf(skId);
+      var atWall = (eff === -1) ? (skIdx >= WARD_SOCKS.length - 1)
+                 : (eff === 1 || eff === 2) ? (skIdx <= 0) : true;
+      if(roles[j] === 'socks' && eff !== 0 && !atWall){
+        var kS = 'sock|' + skId;
+        var bS = buckets[kS] || (buckets[kS] = { te: [], t: [], cold: [], hot: [], real: 0 });
+        if(TE !== null){
+          if(eff === -1) bS.cold.push({ te: TE, t: T, s: 'sock' });
+          else bS.hot.push({ te: TE, t: T, s: 'sock' });
+          bS.te.push(TE);
+        }
+        if(T !== null) bS.t.push(T);
+        if(carried) bS.carry = (bS.carry || 0) + 1; else bS.real++;
+        continue;
+      }
       var b = buckets[k] || (buckets[k] = { te: [], t: [], cold: [], hot: [], real: 0 });
+      
+
+      if(roles[j] === 'socks') b.sk = skId;
       if(eff !== 0){
         if(TE !== null){
           if(eff === -1) b.cold.push({ te: TE, t: T, s: effSrc });
@@ -11469,7 +11528,8 @@ function fitRebuild(){
       lo: lo, hi: hi,
       loT: loT, hiT: hiT,
       n: n, src: 'fit', q: useQ ? 1 : 0,
-      carry: b2.carry || 0
+      carry: b2.carry || 0,
+      sk: b2.sk || null
     };
     fitClampToPrior(k2, out[k2]);
   }
@@ -14220,6 +14280,9 @@ function renderThreeDayFit(daily, omDaily, cyDaily, hf){
   if(picked.length >= 2){
     var A = picked[0], B = picked[1];
     var p0 = partAll(A.l), p1 = partAll(B.l);
+    
+
+    var sockDiff = (p0.sockN && p1.sockN && p0.sockN !== p1.sockN);
     var norm = [], sameN = [];
     for(var rr = 0; rr < WARD_ROLE_LIST.length; rr++){
       var rk = WARD_ROLE_LIST[rr][0], rn = WARD_ROLE_LIST[rr][1];
@@ -14228,6 +14291,8 @@ function renderThreeDayFit(daily, omDaily, cyDaily, hf){
       if(bareName(a0) === bareName(b0)){ sameN.push(rn); continue; }
       norm.push({ r: rn, a: bareName(a0), b: bareName(b0) });
     }
+    
+    if(sockDiff) norm.push({ r: '袜', a: p0.sockN, b: p1.sockN });
     
     var lost = [];
     if(!p0.low && !p0.lowin && !p0.socks && String(A.l.lower || '').trim()) lost.push('今天');
@@ -17783,6 +17848,8 @@ function wardItemsOf(role, opts){
 
   var fitMode = (opts && opts.useFit) || false;
   var useFit = !!fitMode;
+  
+  var useFitLocal = useFit;
   var out = [];
   for(var j = 0; j < list.length; j++){
     var src = list[j];
@@ -17802,6 +17869,11 @@ function wardItemsOf(role, opts){
 
 
     var ft = wardFitOf(role, it.id);
+    
+    if(ft && role === 'socks' && ft.sk && opts && opts._sock && ft.sk !== opts._sock) ft = null;
+    
+
+    if(useFit && ft && (ft.n || 0) < 2 && fitMode !== 'ext') useFitLocal = false; else useFitLocal = useFit;
     var seg = null, show = null;
     if(ft){
       var nF = isFinite(ft.n) ? +ft.n : 0;
@@ -17825,7 +17897,7 @@ function wardItemsOf(role, opts){
     
 
     it.okPrior = it.ok || null;
-    if(useFit && seg){
+    if(useFitLocal && seg){
       if(fitMode === 'ext'){
         var pOk = it.okPrior || {};
         var pLo = isFinite(pOk.minT) ? +pOk.minT : null;
@@ -18576,6 +18648,22 @@ function sockById(id){
   for(var i = 0; i < WARD_SOCKS.length; i++){ if(WARD_SOCKS[i].id === id) return WARD_SOCKS[i]; }
   return null;
 }
+
+
+function sockIdxOf(id){
+  for(var i = 0; i < WARD_SOCKS.length; i++){ if(WARD_SOCKS[i].id === id) return i; }
+  return 1;
+}
+
+
+function sockStatBump(id, f){
+  if(!wardDb.sockStat) wardDb.sockStat = {};
+  var s = wardDb.sockStat[id] || (wardDb.sockStat[id] = { cold: 0, hot: 0, ok: 0, n: 0 });
+  s.n++;
+  if(f === -1) s.cold++;
+  else if(f === 1 || f === 2) s.hot++;
+  else s.ok++;
+}
 function sockOfDay(dateKey){
   var rec = (dateKey && wardDb.day) ? wardDb.day[dateKey] : null;
   var id = rec ? rec._sock : null;
@@ -18593,7 +18681,7 @@ function sockAddOf(id){
 function wardPickSock(rT, rainy, dateKey, opts){
   var sk = sockOfDay(dateKey), ad = sockAddOf(sk.id);
   var Tshoe = rT - ad;
-  var o2 = { _seasonT: rT };
+  var o2 = { _seasonT: rT, _sock: sk.id };
   if(opts) for(var kk in opts) o2[kk] = opts[kk];
   var p = wardPick('socks', Tshoe, rainy, dateKey, o2);
   
@@ -18642,24 +18730,13 @@ function mig21Boot(){
 
 
 function sockFitStat(id){
-  var out = { cold: 0, hot: 0, ok: 0, n: 0 };
-  var day = (wardDb && wardDb.day) ? wardDb.day : {};
-  for(var dk in day){
-    if(!Object.prototype.hasOwnProperty.call(day, dk)) continue;
-    if(dk.charAt(0) === '_') continue;
-    var rec = day[dk];
-    if(!rec || typeof rec !== 'object') continue;
-    if((rec._sock || 'sock_mid') !== id) continue;
-    var f = null;
-    if(rec._fp && (rec._fp.f === -1 || rec._fp.f === 0 || rec._fp.f === 1 || rec._fp.f === 2)) f = +rec._fp.f;
-    else if(rec._feel === -1 || rec._feel === 0 || rec._feel === 1 || rec._feel === 2) f = +rec._feel;
-    if(f === null) continue;
-    out.n++;
-    if(f === -1) out.cold++;
-    else if(f === 1 || f === 2) out.hot++;
-    else out.ok++;
-  }
-  return out;
+  
+
+  wardLoad();
+  var src = (wardDb && wardDb.sockStat) ? wardDb.sockStat : null;
+  var s = src ? src[id] : null;
+  if(!s) return { cold: 0, hot: 0, ok: 0, n: 0 };
+  return { cold: (+s.cold || 0), hot: (+s.hot || 0), ok: (+s.ok || 0), n: (+s.n || 0) };
 }
 
 function sockSet(id){
@@ -18707,7 +18784,13 @@ function wardPick(role, rT, rainy, dateKey, opts){
 
   
 
-  var list = wardItemsOf(role, opts), best = null, bc = 0;
+  
+
+
+  var oP = { useFit: true };
+  if(opts){ for(var kp in opts){ if(Object.prototype.hasOwnProperty.call(opts, kp)) oP[kp] = opts[kp]; } }
+  oP.useFit = true;
+  var list = wardItemsOf(role, oP), best = null, bc = 0;
   for(var i = 0; i < list.length; i++){
     var it = list[i];
     if(seasonOfItem(it) !== season) continue;
