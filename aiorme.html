@@ -3632,7 +3632,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_1600';
+var BUILD_VER = '1224_1613';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -8162,6 +8162,10 @@ function renderSkyCal(){
   
 
 
+  
+
+
+
   var lastC = { q: null, h: null, y: null };
   var nFill = 0;
   var ks = ['q', 'h', 'y'];
@@ -8171,12 +8175,13 @@ function renderSkyCal(){
     
     for(var ki0 = 0; ki0 < 3; ki0++){
       var v0 = cloudBandOf(num(xa[ks[ki0]], NaN));
-      if(v0) lastC[ks[ki0]] = v0;
+      if(v0) lastC[ks[ki0]] = { bd: v0, d: String(xa.t || '').slice(0, 10) };
     }
     if(!xa.lab) continue;
     for(var ki = 0; ki < 3; ki++){
       var own = cloudBandOf(num(xa[ks[ki]], NaN));
-      var bd = own || lastC[ks[ki]];
+      var lc = lastC[ks[ki]], todayC = String(xa.t || '').slice(0, 10);
+      var bd = own || ((lc && lc.d === todayC) ? lc.bd : null);
       if(!bd) continue;
       hit[ks[ki]].n++;
       if(bd === xa.lab) hit[ks[ki]].k++;
@@ -11202,6 +11207,10 @@ function fitRebuild(){
 
 
   var FIT_CARRY_DAYS = 14;
+  
+
+
+  var FIT_CARRY_DT = 3;
   function carryDays(fromDk, toDk){
     var a = Date.parse(fromDk + 'T00:00:00'), b = Date.parse(toDk + 'T00:00:00');
     if(!isFinite(a) || !isFinite(b)) return Infinity;   
@@ -11229,8 +11238,10 @@ function fitRebuild(){
       var eff = null, carried = 0;
       if(hasOwn){
         eff = +fv;
-        lastFeel[k] = { feel: eff, date: dk };
-      }else if(lastFeel[k] && carryDays(lastFeel[k].date, dk) <= FIT_CARRY_DAYS){
+        lastFeel[k] = { feel: eff, date: dk, e: TE };
+      }else if(lastFeel[k] && carryDays(lastFeel[k].date, dk) <= FIT_CARRY_DAYS
+               && (TE === null || lastFeel[k].e === null || lastFeel[k].e === undefined
+                   || Math.abs(TE - lastFeel[k].e) <= FIT_CARRY_DT)){
         
 
         eff = lastFeel[k].feel;
@@ -11240,10 +11251,13 @@ function fitRebuild(){
       }
       
       if(eff !== 0) continue;
-      var b = buckets[k] || (buckets[k] = { te: [], t: [] });
+      var b = buckets[k] || (buckets[k] = { te: [], t: [], real: 0 });
       if(TE !== null) b.te.push(TE);
       if(T !== null) b.t.push(T);
-      if(carried){ b.carry = (b.carry || 0) + 1; nCarry++; }
+      
+
+
+      if(carried){ b.carry = (b.carry || 0) + 1; nCarry++; } else { b.real++; }
     }
   }
   var out = {};
@@ -11254,7 +11268,7 @@ function fitRebuild(){
     var n = Math.max(te.length, tt.length);
     
 
-    var useQ = n >= 5;
+    var useQ = (b2.real || 0) >= 5;
     var lo = null, hi = null;
     if(te.length){
       lo = useQ ? fitPctl(te, 0.10) : Math.min.apply(null, te);
