@@ -3632,7 +3632,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_1615';
+var BUILD_VER = '1224_1623';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -8155,7 +8155,7 @@ function renderSkyCal(){
     if(c >= CLOUD_EDGES[2]) return '多云';
     return '晴';
   }
-  var hit = { q: { n: 0, k: 0 }, h: { n: 0, k: 0 }, y: { n: 0, k: 0 } };
+  var hit = { q: { n: 0, k: 0, fill: 0 }, h: { n: 0, k: 0, fill: 0 }, y: { n: 0, k: 0, fill: 0 } };
   
 
 
@@ -8182,7 +8182,7 @@ function renderSkyCal(){
       if(!bd) continue;
       hit[ks[ki]].n++;
       if(bd === xa.lab) hit[ks[ki]].k++;
-      if(!own) nFill++;
+      if(!own){ nFill++; hit[ks[ki]].fill++; }
     }
   }
   
@@ -8193,7 +8193,11 @@ function renderSkyCal(){
     var o = hit[pp2[0]];
     if(!o.n) return;
     var rt = o.k / o.n;
-    hitParts.push(pp2[1] + ' ' + o.k + '/' + o.n);
+    
+
+    var nReal = o.n - o.fill;
+    hitParts.push(pp2[1] + ' ' + o.k + '/' + o.n
+      + (o.fill ? '（其中 ' + o.fill + ' 条为缺源顶替，实采 ' + nReal + ' 条）' : ''));
     if(rt > bestRate){ secondRate = bestRate; bestRate = rt; bestSrc = pp2[1]; }
     else if(rt > secondRate){ secondRate = rt; }
   });
@@ -8217,15 +8221,24 @@ function renderSkyCal(){
   }
   if(hitParts.length){
     var hitNote = '';
-    if(bestSrc && hit[({ '和风':'q','华风':'h','彩云':'y' })[bestSrc]].n >= SKYCAL_MIN && (bestRate - secondRate) >= 0.10){
+    var _bo = bestSrc ? hit[({ '和风':'q','华风':'h','彩云':'y' })[bestSrc]] : null;
+    
+
+    var _bReal = _bo ? (_bo.n - _bo.fill) : 0;
+    var _bFillRate = (_bo && _bo.n) ? (_bo.fill / _bo.n) : 0;
+    if(bestSrc && _bo.n >= SKYCAL_MIN && _bReal >= 4 && _bFillRate <= 0.34 && (bestRate - secondRate) >= 0.10){
       hitNote = ' · 暂以<b>' + bestSrc + '</b>为准';
-    }else if(bestSrc && hit[({ '和风':'q','华风':'h','彩云':'y' })[bestSrc]].n > 0){
-      hitNote = ' · 还差 ' + (SKYCAL_MIN - hit[({ '和风':'q','华风':'h','彩云':'y' })[bestSrc]].n)
+    }else if(bestSrc && _bo.n > 0 && _bFillRate > 0.34 && _bo.n >= SKYCAL_MIN){
+      hitNote = ' · <b>' + bestSrc + '</b> 命中率里顶替占比 ' + Math.round(_bFillRate * 100)
+        + '%，样本不够硬，暂不据此切换';
+    }else if(bestSrc && _bo.n > 0){
+      hitNote = ' · 还差 ' + Math.max(0, SKYCAL_MIN - _bo.n)
         + ' 条，暂按现有优先级';
     }else{
       hitNote = ' · 仍按现有优先级';
     }
-    if(nFill) hitNote += '（缺源已用最近值顶替 ' + nFill + ' 次）';
+    
+    if(!hitParts.length && nFill) hitNote = '（缺源已用最近值顶替 ' + nFill + ' 次）';
     h += '<div class="cal-hit">云量与肉眼一致：' + hitParts.join(' · ') + hitNote + '</div>';
   }
   h += '<div class="cal-a"><b class="cal-btn" data-calact="export">导出 JSON</b>'
@@ -11116,11 +11129,18 @@ function fitMergeUnion(local, imp){
       if(!cur){
         out[k] = { lo: lo, hi: hi, loT: loT, hiT: hiT, n: num(v.n, 0), src: 'fit' };
       }else{
-        cur.lo  = mergeMin(cur.lo, lo);
-        cur.hi  = mergeMax(cur.hi, hi);
-        cur.loT = mergeMin(cur.loT, loT);
-        cur.hiT = mergeMax(cur.hiT, hiT);
-        cur.n   = Math.max(cur.n, num(v.n, 0));
+        var cn = cur.n || 0, vn = num(v.n, 0);
+        
+
+
+        var oneSided = (cn <= 1 && vn >= 3) || (vn <= 1 && cn >= 3);
+        if(!oneSided){
+          cur.lo  = mergeMin(cur.lo, lo);
+          cur.hi  = mergeMax(cur.hi, hi);
+          cur.loT = mergeMin(cur.loT, loT);
+          cur.hiT = mergeMax(cur.hiT, hiT);
+        }
+        cur.n   = Math.max(cn, vn);
         cur.src = 'fit';
       }
       out[k].unit = (out[k].lo !== null && out[k].hi !== null) ? 'teff' : 'T';
@@ -11247,8 +11267,18 @@ function fitRebuild(){
         nCarryExpired++;
       }
       
-      if(eff !== 0) continue;
-      var b = buckets[k] || (buckets[k] = { te: [], t: [], real: 0 });
+
+
+
+
+      var b = buckets[k] || (buckets[k] = { te: [], t: [], cold: [], hot: [], real: 0 });
+      if(eff !== 0){
+        if(TE !== null){
+          if(eff === -1) b.cold.push({ te: TE, t: T });
+          else if(eff === 1 || eff === 2) b.hot.push({ te: TE, t: T });
+        }
+        continue;
+      }
       if(TE !== null) b.te.push(TE);
       if(T !== null) b.t.push(T);
       
@@ -11279,6 +11309,7 @@ function fitRebuild(){
       lo = +(mid0 - 1.5).toFixed(1);
       hi = +(mid0 + 1.5).toFixed(1);
     }
+    var loP = lo, hiP = hi;   
     var loT = tt.length ? Math.min.apply(null, tt) : null;
     var hiT = tt.length ? Math.max.apply(null, tt) : null;
     
@@ -11287,6 +11318,26 @@ function fitRebuild(){
       loT = +(midT - 1.5).toFixed(1);
       hiT = +(midT + 1.5).toFixed(1);
     }
+    
+
+
+    var loPos = loP, hiPos = hiP, loTPos = loT, hiTPos = hiT;
+    function _shiftLo(d){ lo = +(lo + d).toFixed(1); if(loT !== null) loT = +(loT + d).toFixed(1); }
+    function _shiftHi(d){ hi = +(hi + d).toFixed(1); if(hiT !== null) hiT = +(hiT + d).toFixed(1); }
+    
+    if(lo !== null && b2.cold && b2.cold.length >= 2){
+      var cMax = -Infinity;
+      for(var ci = 0; ci < b2.cold.length; ci++){ var cv = +b2.cold[ci].te; if(isFinite(cv) && cv > cMax) cMax = cv; }
+      if(isFinite(cMax) && cMax + 0.3 > lo) _shiftLo(+((cMax + 0.3) - lo).toFixed(1));
+    }
+    if(hi !== null && b2.hot && b2.hot.length >= 2){
+      var hMin = Infinity;
+      for(var hi2 = 0; hi2 < b2.hot.length; hi2++){ var hv = +b2.hot[hi2].te; if(isFinite(hv) && hv < hMin) hMin = hv; }
+      if(isFinite(hMin) && hMin - 0.3 < hi) _shiftHi(+((hMin - 0.3) - hi).toFixed(1));
+    }
+    
+    if((lo !== null && hi !== null && lo >= hi)
+       || (loT !== null && hiT !== null && loT >= hiT)){ lo = loPos; hi = hiPos; loT = loTPos; hiT = hiTPos; }
     out[k2] = {
       lo: lo, hi: hi,
       loT: loT, hiT: hiT,
