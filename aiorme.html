@@ -3663,7 +3663,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_2045';
+var BUILD_VER = '1224_2052';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -18225,6 +18225,9 @@ function wardPackBody(){
     day: wardDb.day || {}, base: wardDb.base || {},
     custom: wardDb.custom || {}, del: wardDb.del || {}, note: wardDb.note || {},
     fit: wardDb.fit || {},
+    
+
+    sockAdd: wardDb.sockAdd || {},
     season: (typeof wardSeason === 'string' ? wardSeason : '')
   };
 }
@@ -18589,6 +18592,20 @@ function wardApplyRemote(o){
   if(o.del){ for(var k in o.del){ if(Object.prototype.hasOwnProperty.call(o.del, k)) wardDb.del[k] = o.del[k]; } }
   if(o.note){ for(var n in o.note){ if(Object.prototype.hasOwnProperty.call(o.note, n)) wardDb.note[n] = o.note[n]; } }
   if(o.fit && typeof o.fit === 'object'){ for(var f in o.fit){ if(Object.prototype.hasOwnProperty.call(o.fit, f)) wardDb.fit[f] = o.fit[f]; } }
+  
+
+  if(o.sockAdd && typeof o.sockAdd === 'object'){
+    if(!wardDb.sockAdd) wardDb.sockAdd = {};
+    for(var sa in o.sockAdd){
+      if(!Object.prototype.hasOwnProperty.call(o.sockAdd, sa)) continue;
+      if(!sockById(sa)) continue;
+      var av = +o.sockAdd[sa];
+      if(!isFinite(av)) continue;
+      if(av > SOCK_ADJ_MAX) av = SOCK_ADJ_MAX;
+      if(av < -SOCK_ADJ_MAX) av = -SOCK_ADJ_MAX;
+      wardDb.sockAdd[sa] = Math.round(av * 10) / 10;
+    }
+  }
   if(o.custom){
     for(var r in o.custom){
       if(!Object.prototype.hasOwnProperty.call(o.custom, r)) continue;
