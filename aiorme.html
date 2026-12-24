@@ -3663,7 +3663,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_1923';
+var BUILD_VER = '1224_1926';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -17570,7 +17570,7 @@ var WARD_SEED = {
   },
   custom: {
     low: [{"id":"cu_mxtru1k9","season":"cold","kw":"龙牙寒峰加绒考杜","name":"龙牙寒峰加绒考杜拉","ok":{},"custom":true}],
-    socks: [{"id":"cu_mxtrwsxb","season":"cold","kw":"21式作战靴＋美","name":"21式作战靴＋美利奴厚袜","ok":{},"custom":true}]
+    socks: [{"id":"cu_mxtrwsxb","season":"cold","kw":"21式作战靴＋美","name":"21式作战靴（不加绒）","ok":{"minT":3,"maxT":15},"custom":true}]
   },
   del: { "socks|boot_arctic": 1 }
 };
@@ -17888,6 +17888,7 @@ function wardLoad(){
     wardDb.base = o.base || o.count || wardDb.base;
     if(o.sockAdd && typeof o.sockAdd === 'object') wardDb.sockAdd = o.sockAdd;
     if(o._sockMig) wardDb._sockMig = 1;
+    if(o._mig21) wardDb._mig21 = 1;
     if(o.custom){
       for(var r in o.custom){
         if(!wardDb.custom[r]) wardDb.custom[r] = [];
@@ -18612,6 +18613,26 @@ function sockMigrateNames(){
 }
 
 
+
+
+function mig21Boot(){
+  if(wardDb._mig21) return 0;
+  wardDb._mig21 = 1;
+  var cu = (wardDb.custom && wardDb.custom.socks) || [], ch = 0;
+  for(var i = 0; i < cu.length; i++){
+    if(cu[i].id !== 'cu_mxtrwsxb') continue;
+    var o = cu[i].ok || {};
+    var bad = !isFinite(o.minT) || !isFinite(o.maxT) || o.maxT <= 2;
+    if(bad){ cu[i].ok = { minT: 3, maxT: 15 }; ch++; }
+    if(String(cu[i].name || '').indexOf('不加绒') < 0){
+      cu[i].name = '21式作战靴（不加绒）'; ch++;
+    }
+  }
+  if(ch) wardSave();
+  return ch;
+}
+
+
 function sockFitStat(id){
   var out = { cold: 0, hot: 0, ok: 0, n: 0 };
   var day = (wardDb && wardDb.day) ? wardDb.day : {};
@@ -19109,6 +19130,7 @@ function renderWardPanel(){
   if(!box) return;
   wardLoad();
   try{ sockMigrateNames(); }catch(e){}
+  try{ mig21Boot(); }catch(e){}
   var today = ymd(new Date());
   var tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
   var tomKey = ymd(tomorrow);
