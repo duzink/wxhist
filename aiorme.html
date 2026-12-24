@@ -1268,6 +1268,16 @@
         background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.25);color:inherit;}
   .fe-b:active{background:rgba(128,128,128,.22);}
   .fe-b.on{background:rgba(80,150,220,.22);border-color:rgba(80,150,220,.5);color:#8bbfe8;}
+  
+  .fe-ptog{display:inline-block;font-size:10px;font-weight:400;opacity:.62;margin-top:3px;cursor:pointer;
+    border-bottom:1px dashed rgba(128,128,128,.45);padding-bottom:1px}
+  .fe-part{margin:2px 0 0}
+  .fe-prow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:4px 0 0}
+  .fe-plab{flex:0 0 44px;font-size:10px;opacity:.7}
+  .fe-pb{display:inline-block;padding:2px 7px;border-radius:5px;font-size:10px;cursor:pointer;
+    border:1px solid rgba(128,128,128,.3);opacity:.85}
+  .fe-pb.on{background:rgba(80,150,220,.22);border-color:rgba(80,150,220,.5);color:#8bbfe8;opacity:1}
+  .fe-pb.clr{border-style:dashed;opacity:.6}
   .fe-skin{width:104px;background:transparent;border:1px solid rgba(128,128,128,.35);border-radius:5px;
            color:inherit;font:inherit;font-size:11px;padding:2px 5px;}
   .ward-fit{display:block; font-size:11px; line-height:1.6; color:var(--mute); margin-top:1px;}
@@ -3642,7 +3652,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_1852';
+var BUILD_VER = '1224_1902';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -11289,6 +11299,10 @@ function fitClampToPrior(key, rec){
   }
   return rec;
 }
+
+
+var FEEL_PART = { base:'u', mid:'u', shell:'u', lowin:'d', low:'d', socks:'f' };
+
 function fitRebuild(){
   wardLoad();
   var roles = ['base', 'mid', 'shell', 'low', 'lowin', 'socks'];
@@ -11347,9 +11361,14 @@ function fitRebuild(){
       var id = rec[roles[j]];
       if(!id) continue;
       var k = roles[j] + '|' + id;
-      var eff = null, carried = 0;
-      if(hasOwn){
-        eff = +fv;
+      var eff = null, carried = 0, effSrc = 'all';
+      
+      var pk = FEEL_PART[roles[j]];
+      var pv = (rec._fp && pk) ? rec._fp[pk] : undefined;
+      var hasPv = (pv === -1 || pv === 0 || pv === 1 || pv === 2);
+      if(hasOwn || hasPv){
+        eff = hasPv ? +pv : +fv;
+        if(hasPv) effSrc = 'part';
         lastFeel[k] = { feel: eff, date: dk, e: TE };
       }else if(lastFeel[k] && carryDays(lastFeel[k].date, dk) <= FIT_CARRY_DAYS
                && (TE === null || lastFeel[k].e === null || lastFeel[k].e === undefined
@@ -11369,8 +11388,8 @@ function fitRebuild(){
       var b = buckets[k] || (buckets[k] = { te: [], t: [], cold: [], hot: [], real: 0 });
       if(eff !== 0){
         if(TE !== null){
-          if(eff === -1) b.cold.push({ te: TE, t: T });
-          else if(eff === 1 || eff === 2) b.hot.push({ te: TE, t: T });
+          if(eff === -1) b.cold.push({ te: TE, t: T, s: effSrc });
+          else if(eff === 1 || eff === 2) b.hot.push({ te: TE, t: T, s: effSrc });
         }
         continue;
       }
@@ -18803,6 +18822,8 @@ function renderWardBakAsk(){
 
 
 
+var fePartOpen = false;
+
 function wardFeelBlock(dk){
   var rec = wardDb.day[dk] || {};
   var f = rec._feel;
@@ -18821,6 +18842,28 @@ function wardFeelBlock(dk){
   h += '<input class="fe-skin" type="number" step="0.1" inputmode="decimal" placeholder="袖下皮肤 ℃"'
      + ' value="' + (isFinite(rec._skin) ? rec._skin : '') + '" data-feelskin="1">'
      + '</div>';
+  
+
+  var fp = (rec._fp && typeof rec._fp === 'object') ? rec._fp : {};
+  h += '<div class="fe-part"><b class="fe-ptog" data-fptog="1">'
+     + (fePartOpen ? '收起分部位' : '分部位（上身 / 下身 / 脚）') + '</b>';
+  if(fePartOpen){
+    var pdefs = [['u', '上身'], ['d', '下身'], ['f', '脚']];
+    for(var pi = 0; pi < pdefs.length; pi++){
+      var pk = pdefs[pi][0], pv = fp[pk];
+      var hasPv = (pv === -1 || pv === 0 || pv === 1 || pv === 2);
+      h += '<div class="fe-prow"><span class="fe-plab">' + pdefs[pi][1] + '</span>';
+      for(var qi = 0; qi < defs.length; qi++){
+        h += '<b class="fe-pb' + (hasPv && pv === defs[qi][0] ? ' on' : '') + '" data-fpart="' + pk
+           + '" data-fval="' + defs[qi][0] + '">' + defs[qi][1] + '</b>';
+      }
+      if(hasPv) h += '<b class="fe-pb clr" data-fpart="' + pk + '" data-fval="x">清</b>';
+      h += '</div>';
+    }
+    h += '<div class="fe-prow" style="opacity:.6;font-size:10px;line-height:1.5">'
+       + '不点的部位沿用上面的整体判定；点了的部位只作用于它自己那几层。</div>';
+  }
+  h += '</div>';
   return h;
 }
 
@@ -18856,15 +18899,33 @@ function wardFeelArchive(dk, newSel){
   if(!changed) return 0;
   var n = 0;
   try{ n = wardDaySampleToImp(rec); }catch(e0){ n = 0; }
-  delete rec._feel; delete rec._fT; delete rec._fE; delete rec._fat; delete rec._skin; delete rec._fNoT;
+  delete rec._feel; delete rec._fT; delete rec._fE; delete rec._fat; delete rec._skin; delete rec._fNoT; delete rec._fp;
   return n;
 }
+
+
+function wardFeelPartSet(pk, v){
+  wardLoad();
+  var dk = wardViewDate || ymd(new Date());
+  var cur = wardDb.day[dk];
+  if(!cur){ return; }
+  if(!cur._fp || typeof cur._fp !== 'object') cur._fp = {};
+  var nv = (v === 'x') ? null : +v;
+  if(nv === null || !(nv === -1 || nv === 0 || nv === 1 || nv === 2)) delete cur._fp[pk];
+  else if(cur._fp[pk] === nv) delete cur._fp[pk];      
+  else cur._fp[pk] = nv;
+  if(!Object.keys(cur._fp).length) delete cur._fp;
+  wardSave();
+  try{ fitRebuild(); }catch(e0){}
+  renderWardPanel();
+}
+
 
 function wardFeelSet(v){
   wardLoad();
   var dk = wardViewDate || ymd(new Date());
   var cur = wardDb.day[dk] || (wardDb.day[dk] = {});
-  if(cur._feel === v){ delete cur._feel; delete cur._fT; delete cur._fE; delete cur._fat; delete cur._fNoT; }
+  if(cur._feel === v){ delete cur._feel; delete cur._fT; delete cur._fE; delete cur._fat; delete cur._fNoT; delete cur._fp; }
   else{
     cur._feel = v;
     var e = window.LAST_ENV;
@@ -19065,6 +19126,10 @@ function renderWardPanel(){
   box.onclick = function(e){
     var t = e.target;
     if(!t) return;
+    var nFeTog = wardClimb(t, box, 'data-fptog');
+    if(nFeTog){ fePartOpen = !fePartOpen; renderWardPanel(); return; }
+    var nFePart = wardClimb(t, box, 'data-fpart');
+    if(nFePart){ wardFeelPartSet(nFePart.getAttribute('data-fpart'), nFePart.getAttribute('data-fval')); return; }
     var nFeel = wardClimb(t, box, 'data-feel');
     if(nFeel){ wardFeelSet(+nFeel.getAttribute('data-feel')); return; }
     var nAct = wardClimb(t, box, 'data-act');
