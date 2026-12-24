@@ -3632,7 +3632,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_1549';
+var BUILD_VER = '1224_1551';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -5091,17 +5091,6 @@ function silentRelocate(){
         GEO.lastGeoAt = Date.now();
         saveGeo();
         log('自动定位：' + sig1(dkm) + ' km，同城，保持 ' + GEO.city);
-        return;
-      }
-      
-
-
-
-      if(dkm < 35){
-        var fromCity = GEO.city;
-        applyGeo({ lat: pos.lat, lon: pos.lon, city: GEO.city, parent: GEO.parent || '',
-                   prov: GEO.prov, manual: false, source: 'gps' });
-        log('自动定位：同城位移 ' + sig1(dkm) + ' km，按当前位置取数（' + fromCity + '，未换城）');
         return;
       }
       return geoReverse(pos.lat, pos.lon).then(function(g){
