@@ -3652,7 +3652,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_2131';
+var BUILD_VER = '1224_2154';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -5103,7 +5103,26 @@ function silentRelocate(){
       log('自动定位：权限已被拒绝，沿用 ' + GEO.city + '（需在系统里重新允许）');
       return;
     }
+    
+
+
+
+
+    if(st !== 'granted'){
+      log('自动定位：等第一次触碰页面后再定位（无手势请求会被浏览器静默拒绝）');
+      var once = function(){
+        document.removeEventListener('pointerdown', once, true);
+        setTimeout(function(){ beginAutoLocate(); }, 0);
+      };
+      document.addEventListener('pointerdown', once, true);
+      return;
+    }
     log('自动定位：开始（权限 ' + st + '）');
+    return beginAutoLocate();
+  });
+
+  
+  function beginAutoLocate(){
     return geoLocateNative(8000).then(function(pos){
       if(!(pos.acc <= 500)){
         log('自动定位：精度 ' + Math.round(pos.acc) + 'm 不足，保持 ' + GEO.city);
@@ -5153,8 +5172,7 @@ function silentRelocate(){
           startApp(true);
         }
       });
-    });
-  }).catch(function(e){
+    }).catch(function(e){
     var why = geoErrText(e);
     log('自动定位未完成（' + why + '），沿用 ' + GEO.city);
     
@@ -5164,6 +5182,7 @@ function silentRelocate(){
       setGeoNote('定位已成功但认不出所在城市，仍按 <b>' + esc(GEO.city) + '</b> 取数 · 可点 ⌖ 手动选城市');
     }
   });
+  }
 }
 
 
