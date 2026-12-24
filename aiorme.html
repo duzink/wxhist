@@ -3632,7 +3632,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_1551';
+var BUILD_VER = '1224_1557';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -4709,8 +4709,12 @@ function geoLocateNative(ms){
   return new Promise(function(res, rej){
     if(!navigator.geolocation) return rej({ code: 2, message: '设备不支持定位' });
     navigator.geolocation.getCurrentPosition(function(pos){
+      
+
+
+      var accRaw = +pos.coords.accuracy;
       res({ lat: +geoFmt(pos.coords.latitude), lon: +geoFmt(pos.coords.longitude),
-            acc: (+pos.coords.accuracy) || 99999 });
+            acc: (isFinite(accRaw) && accRaw > 0) ? accRaw : 99999 });
     }, function(err){
       rej(err || { code: 3, message: '定位失败' });
     }, { enableHighAccuracy: true, timeout: ms || 8000, maximumAge: 0 });
@@ -5131,7 +5135,14 @@ function silentRelocate(){
       });
     });
   }).catch(function(e){
-    log('自动定位未完成（' + geoErrText(e) + '），沿用 ' + GEO.city);
+    var why = geoErrText(e);
+    log('自动定位未完成（' + why + '），沿用 ' + GEO.city);
+    
+
+
+    if(/反查/.test(String((e && e.message) || ''))){
+      setGeoNote('定位已成功但认不出所在城市，仍按 <b>' + esc(GEO.city) + '</b> 取数 · 可点 ⌖ 手动选城市');
+    }
   });
 }
 
