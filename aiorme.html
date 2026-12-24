@@ -3652,7 +3652,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_2111';
+var BUILD_VER = '1224_2122';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -18540,6 +18540,15 @@ function wardApplyRemote(o){
   }
   return true;
 }
+
+
+function wardAtTS(s){
+  s = String(s == null ? '' : s).trim();
+  if(!s) return 0;
+  if(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?$/.test(s)) s += 'Z';
+  var t = Date.parse(s);
+  return isFinite(t) ? t : 0;
+}
 function wardFromGithub(){
   wardLoad();
   if(!window.fetch) return;
@@ -18552,8 +18561,17 @@ function wardFromGithub(){
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(o){
         if(!o || o.kind !== 'ward'){ tryNext(); return; }
+        
+
+
+
+
+
         var remoteAt = String(o.at || ''), localAt = String(wardDb.at || '');
-        if(!remoteAt || remoteAt <= localAt) return;   
+        var rTS = wardAtTS(remoteAt), lTS = wardAtTS(localAt);
+        if(!rTS){ tryNext(); return; }
+        if(lTS > Date.now() + 600000) lTS = 0;
+        if(rTS <= lTS) return;   
         if(!wardApplyRemote(o)) return;
         wardDb.at = remoteAt;
         wardSave(true);   
