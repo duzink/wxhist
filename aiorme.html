@@ -1880,12 +1880,11 @@ html,body{overflow-anchor:none;}
         </style>
         <div class="sk-in">
           <input type="date" id="sk-date">
-          <input type="number" step="0.1" inputmode="decimal" id="sk-lo" placeholder="皮温低">
-          <input type="number" step="0.1" inputmode="decimal" id="sk-hi" placeholder="皮温高">
-          <input type="number" step="0.1" inputmode="decimal" id="sk-core" placeholder="核心体温">
+          <input type="number" step="0.1" inputmode="decimal" id="sk-skin" placeholder="袖下皮温 ℃">
+          <input type="number" step="0.1" inputmode="decimal" id="sk-core" placeholder="体温 ℃">
           <b class="sk-add" onclick="skinAdd()">录入</b>
         </div>
-        <div class="sk-msg" id="sk-msg">填日期和袖内皮温即可：气温按 08–20 时逐时均值自动取，穿搭按日期从衣库自动关联。</div>
+        <div class="sk-msg" id="sk-msg">填日期、袖下皮温、体温：气温按 08–20 时逐时均值自动取，穿搭按日期从衣库自动关联。骑行回来量一次，固定袖内位置。</div>
         <div class="sk-in" style="margin:-2px 0 6px">
           <b class="sk-add" onclick="skinToGithub()">同步到仓库</b>
           <span style="flex:1 1 auto;font-size:11px;line-height:1.45">数据只在这台手机，同步后换机/清缓存才不丢</span>
@@ -3632,7 +3631,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1224_1623';
+var BUILD_VER = '1224_1845';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -7212,13 +7211,11 @@ function skinAdd(){
   var nd = new Date();
   var today = nd.getFullYear() + '-' + ('0' + (nd.getMonth() + 1)).slice(-2) + '-' + ('0' + nd.getDate()).slice(-2);
   if(d > today) return say('日期不能晚于今天', true);   
-  var lo = num($('sk-lo') && $('sk-lo').value, NaN);
-  var hi = num($('sk-hi') && $('sk-hi').value, NaN);
+  
+
+  var skin = num($('sk-skin') && $('sk-skin').value, NaN);
   var core = num($('sk-core') && $('sk-core').value, NaN);
-  if(!isFinite(lo) && !isFinite(hi)) return say('至少填一个袖内皮温', true);
-  if(!isFinite(lo)) lo = hi;
-  if(!isFinite(hi)) hi = lo;
-  if(lo > hi){ var tmp = lo; lo = hi; hi = tmp; }
+  if(!isFinite(skin)) return say('先填袖下皮温', true);
   say('正在取 ' + d + ' 的日均温…');
   var url = 'https://archive-api.open-meteo.com/v1/archive?latitude=30.57&longitude=104.07'
           + '&start_date=' + d + '&end_date=' + d
@@ -7233,7 +7230,7 @@ function skinAdd(){
     }
     var env = cnt ? Math.round(sum / cnt * 10) / 10 : null;
     var outfit = outfitOfDate(d);
-    var rec = { date: d, skin: [lo, hi],
+    var rec = { date: d, skin: [skin, skin],
                 core: isFinite(core) ? [core, core] : [NaN, NaN],
                 season: skinSeasonOf(d), env: env, outfit: outfit || null };
     var hit = -1;
@@ -7452,7 +7449,7 @@ function renderSkin(){
 
   box.innerHTML = vdLine + '<div class="sk-scroll"><div class="sk-tbl">'
     + '<div class="sk-row sk-head"><span class="sk-d">日期</span><span class="sk-s">皮肤</span>'
-    + '<span class="sk-c">核心</span><span class="sk-tag">季节 / 气温</span><span class="sk-vd">判定</span></div>' + rows
+    + '<span class="sk-c">体温</span><span class="sk-tag">季节 / 气温</span><span class="sk-vd">判定</span></div>' + rows
     + '</div></div>'
     + '<div class="cor-chips" style="margin-top:8px;">'
     +   '<span class="cf c-b">皮肤 <b>' + (nStat ? (sig1(lo) + '–' + sig1(hi) + '℃') : '--') + '</b>'
@@ -19418,7 +19415,7 @@ function toTopGo(){
     cmp:{t:'今明对照',b:'今天和明天的<b>出门时段最冷体感</b>，同一口径并排比。<br><br>只在你可能在路上的时间窗口里找最冷，不看凌晨极值——那时候你不在路上，看了只会让你多穿一件。'},
     idx:{t:'穿衣指数',b:'国标 QX/T 385-2017，按服装厚薄度算保暖等级。<b>只作外部标尺，不参与定档。</b><br><br>三个原因：<br>· 按<b>最高气温</b>定档，而你在清晨和傍晚骑车<br>· 基准是<b>步行静止</b>，完全没算迎面风——那是这里最大的一笔扣分<br>· 单值静态，不随湿度、降水、云实时调整'},
     obs4:{t:'四源原始观测',b:'四个源各自报的原始读数，<b>不做任何加工</b>。<br><br>上面任何一个合成数字你觉得可疑，就下来对这里。<br><br>也能看到数据清洗的痕迹：风速单位怎么换算的、气压有没有被过滤（有些源会回 9999 这种占位值）。'},
-    skin:{t:'皮肤温度样本',b:'你手动填的袖内皮温，用来标定这套模型<b>对你个人</b>的偏差。<br><br>模型是给「一般人 + 55 km/h」标定的，但每个人的冷感不一样。有了你的反馈，它才知道该往哪边修。'}
+    skin:{t:'皮肤温度样本',b:'你手动填的袖下皮温和体温，用来标定这套模型<b>对你个人</b>的偏差。<br><br>一天各一次就够：骑行回来、同一位置量。不同时间的读数不可比，多条混在一起只会变成噪声。<br><br>模型是给「一般人 + 55 km/h」标定的，但每个人的冷感不一样。有了你的反馈，它才知道该往哪边修。'}
   };
 
   var OPEN = null;
