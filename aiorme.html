@@ -2122,6 +2122,8 @@ if(typeof Promise.allSettled !== 'function'){
 
 var HOST = 'https://mh4qbnhec4.re.qweatherapi.com/v7';
 
+var HOST1 = 'https://mh4qbnhec4.re.qweatherapi.com';
+
 var GEO_LOOKUP = HOST.replace(/\/v7$/, '') + '/geo/v2/city/lookup';
 
 
@@ -3748,7 +3750,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1557';
+var BUILD_VER = '1225_1654';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -5258,6 +5260,58 @@ function ghAutoSyncAll(){
       });
     })(names[i][0], names[i][1]);
   }
+}
+
+
+
+
+
+
+function qhV1Local(s){
+  var t = Date.parse(s);
+  if(!isFinite(t)) return String(s || '');
+  var d = new Date(t);
+  return pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' '
+       + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function qhV1Probe(){
+  try{
+    var k = $('apiKey') ? $('apiKey').value.trim() : '';
+    if(!k) return;
+    var la = +GEO.lat, lo = +GEO.lon;
+    if(!isFinite(la) || !isFinite(lo)) return;
+    var pos = '/' + la.toFixed(2) + '/' + lo.toFixed(2);
+    var hd = { 'X-QW-Api-Key': k };
+    var T = '和风v1对照 · ';
+    function g(p){ return xhrJSON(HOST1 + p, hd, 9000); }
+    g('/weather/v1/current' + pos + '?lang=zh').then(function(d){
+      if(!d || !d.temperature){ log(T + '实况：无数据'); return; }
+      log(T + '实况 ' + sig1(num(d.temperature.value, NaN)) + '℃ · 湿度 '
+        + Math.round(num(d.humidity, NaN) * 100) + '% · 风 '
+        + sig1(d.wind && d.wind.speed ? num(d.wind.speed.value, NaN) : NaN) + ' m/s · '
+        + (d.condition ? d.condition.text : '') + ' · validTime ' + (d.validTime || '?'));
+    }).catch(function(e){ log(T + '实况：失败（' + ((e && e.message) || e) + '）'); });
+    g('/weather/v1/daily' + pos + '?lang=zh&days=3').then(function(d){
+      if(!d || !d.days || !d.days.length){ log(T + '日预报：无数据'); return; }
+      var a = [];
+      for(var i = 0; i < Math.min(d.days.length, 3); i++){
+        var x = d.days[i] || {};
+        a.push((x.forecastStartTime || '?') + ' → ' + qhV1Local(x.forecastStartTime)
+          + ' ' + sig1(x.temperatureMax ? num(x.temperatureMax.value, NaN) : NaN)
+          + '~' + sig1(x.temperatureMin ? num(x.temperatureMin.value, NaN) : NaN) + '℃ '
+          + (x.daytime && x.daytime.condition ? x.daytime.condition.text : ''));
+      }
+      log(T + '日预报 ' + d.days.length + ' 条：' + a.join(' ｜ '));
+    }).catch(function(e){ log(T + '日预报：失败（' + ((e && e.message) || e) + '）'); });
+    g('/weather/v1/hourly' + pos + '?lang=zh&hours=24').then(function(d){
+      if(!d || !d.hours || !d.hours.length){ log(T + '逐时：无数据'); return; }
+      var f = d.hours[0] || {};
+      log(T + '逐时 ' + d.hours.length + ' 条：首 ' + (f.forecastTime || '?') + ' → '
+        + qhV1Local(f.forecastTime) + ' '
+        + sig1(f.temperature ? num(f.temperature.value, NaN) : NaN) + '℃ '
+        + (f.condition ? f.condition.text : ''));
+    }).catch(function(e){ log(T + '逐时：失败（' + ((e && e.message) || e) + '）'); });
+  }catch(e){}
 }
 function cyTokenNow(){
   var el = $('cyToken');
@@ -20509,6 +20563,8 @@ try{ setTimeout(function(){ try{ syncHealthRun(); }catch(e){} }, 9000); }catch(e
 try{ setTimeout(function(){ try{ syncHealthRun(); }catch(e){} }, 16000); }catch(e){}
 
 try{ setTimeout(function(){ try{ ghAutoSyncAll(); }catch(e){} }, 13000); }catch(e){}
+
+try{ setTimeout(function(){ try{ qhV1Probe(); }catch(e){} }, 22000); }catch(e){}
 try{ setTimeout(function(){ try{ ghBtnSync(); }catch(e){}; try{ ghExpRender(); }catch(e2){} }, 600); }catch(e){}
 
 
