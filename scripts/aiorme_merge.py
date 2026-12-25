@@ -127,5 +127,8 @@ def merge_skin(old, new):
             by[x['date']] = x
     res = dict(old)
     res.update({k: v for k, v in new.items() if k not in ('rec', 'items')})
-    res['rec'] = [by[k] for k in sorted(by.keys())]
+    merged = [by[k] for k in sorted(by.keys())]
+    # 前端只读 items，历史上这里只写 rec，导致新样本永远进不了 items（12-25 卡了两小时）
+    res['rec'] = merged
+    res['items'] = merged
     return res
