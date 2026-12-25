@@ -1310,8 +1310,6 @@
   .sock-pick.on small{color:#8db6da}
   .sock-adj{margin:-2px 0 8px;font-size:10.5px;color:#9db2c6;line-height:1.5}
   .sock-adj b{color:#cfa05a;cursor:pointer;font-weight:500}
-  .fe-skin{width:104px;background:transparent;border:1px solid rgba(128,128,128,.35);border-radius:5px;
-           color:inherit;font:inherit;font-size:11px;padding:2px 5px;}
   
 
   .ward-fit{display:block; flex:1 1 100%; font-size:11px; line-height:1.6; color:var(--mute);
@@ -1533,6 +1531,8 @@ html,body{overflow-anchor:none;}
 </head>
 <body>
 <div class="wrap">
+  
+
   <div id="boot4"><span class="b4-t">取数中</span><span class="b4-s"></span><span class="b4-n">0/4</span></div>
 
   <div class="top">
@@ -3793,7 +3793,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_2241';
+var BUILD_VER = '1225_2310';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -6876,7 +6876,7 @@ function finish(){
 
         var _d = new Date();
         var _hh = ('0' + _d.getHours()).slice(-2) + ':' + ('0' + _d.getMinutes()).slice(-2);
-        _h.innerHTML += '　<span style="opacity:.7">· ' + _hh + ' 自动 ' + _av + '/4</span>';
+        _h.innerHTML += '　<span style="opacity:.7">· ' + _hh + ' 自动 ' + _av + '/' + SRC_SLOTS + '</span>';
       }
     }catch(e){}
   }
@@ -7062,11 +7062,13 @@ function debounceRepaint(){
       finally{ __lateQuiet = false; }
       if(_okPaint){
         log('晚到数据已回填 · 整页重绘一次（可用源 '
-            + ((window.__srcMiss && isFinite(window.__srcMiss.avail)) ? window.__srcMiss.avail : '?') + '/4）');
+            + ((window.__srcMiss && isFinite(window.__srcMiss.avail)) ? window.__srcMiss.avail : '?') + '/' + SRC_SLOTS + '）');
         
+
+
         var _h = $('hint');
         if(_h && window.__srcMiss && isFinite(window.__srcMiss.avail)){
-          _h.innerHTML = _h.innerHTML.replace(/自动\s*\d\/4/,
+          _h.innerHTML = _h.innerHTML.replace(new RegExp('自动\\s*\\d+/' + SRC_SLOTS),
             '自动 ' + window.__srcMiss.avail + '/' + SRC_SLOTS);
         }
       } else {
@@ -18479,7 +18481,8 @@ function renderFuse(fuT, fuH, fuW, fuRain, qwT, cyT, omT, omRainNow, hfT, fuMain
       b.title = '华风本轮失败' + (window.__hfErr ? ('（' + window.__hfErr + '）') : '')
               + '，温度由 met.no 代位补上，五源结构不塌；恢复后自动换回华风';
     } else if(b && fm.status.hf === 'miss'){
-      b.title = window.__hfErr ? ('华风本轮失败：' + window.__hfErr + '（不影响三源融合，恢复后自动回到 4/4）')
+      b.title = window.__hfErr ? ('华风本轮失败：' + window.__hfErr + '（不影响融合，恢复后自动回到 '
+        + (window.__srcMiss && isFinite(window.__srcMiss.avail) ? '(' + window.__srcMiss.avail + '/' : '(') + SRC_SLOTS + '）')
                                : '华风本轮无数据';
     }
   })();
@@ -20388,6 +20391,8 @@ function renderWardBakAsk(){
 
 
 
+
+
 var fePartOpen = false;
 
 function wardFeelBlock(dk){
@@ -20405,9 +20410,7 @@ function wardFeelBlock(dk){
     h += '<b class="fe-b' + (f === defs[i][0] ? ' on' : '') + '" data-feel="' + defs[i][0] + '">'
        + defs[i][1] + '</b>';
   }
-  h += '<input class="fe-skin" type="number" step="0.1" inputmode="decimal" placeholder="袖下皮肤 ℃"'
-     + ' value="' + (isFinite(rec._skin) ? rec._skin : '') + '" data-feelskin="1">'
-     + '</div>';
+  h += '</div>';
   
 
   var fp = (rec._fp && typeof rec._fp === 'object') ? rec._fp : {};
@@ -20513,14 +20516,6 @@ function wardFeelSet(v){
   wardSave();
   try{ fitRebuild(); }catch(e2){}
   renderWardPanel();
-}
-function wardSkinSet(v){
-  wardLoad();
-  var dk = wardViewDate || ymd(new Date());
-  var cur = wardDb.day[dk] || (wardDb.day[dk] = {});
-  var n = parseFloat(v);
-  if(isFinite(n)) cur._skin = n; else delete cur._skin;
-  wardSave();
 }
 
 function renderWardPanel(){
@@ -20779,11 +20774,6 @@ function renderWardPanel(){
       if(!r0 || !i0) return;
       if(nBtn.getAttribute('data-d') === '1') wardChoose(r0, i0); else wardClear(r0);
     }
-  };
-  
-  box.onchange = function(e){
-    var t = e.target;
-    if(t && t.getAttribute && t.getAttribute('data-feelskin')) wardSkinSet(t.value);
   };
 }
 
