@@ -1984,8 +1984,8 @@ html,body{overflow-anchor:none;}
         </div>
         <div class="sk-msg" id="sk-msg">填日期、袖下皮温、体温：气温按 08–20 时逐时均值自动取，穿搭按日期从衣库自动关联。同一天再录一次会合并成当日区间，不覆盖。</div>
         <div class="sk-in" style="margin:-2px 0 6px">
-          <b class="sk-add" onclick="skinToGithub()">同步到仓库</b>
-          <span style="flex:1 1 auto;font-size:11px;line-height:1.45">数据只在这台手机，同步后换机/清缓存才不丢</span>
+          <b class="sk-add" onclick="skinToGithub()">生成提交页</b>
+          <span style="flex:1 1 auto;font-size:11px;line-height:1.45">点开只是打开提交页，还要在 GitHub 上点 <b style="color:#8fe0b4">Create issue</b> 才真的传上去</span>
         </div>
         <div class="fold-body" style="padding-top:0;" id="skin-body">--</div>
       </details>
@@ -3729,7 +3729,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1320';
+var BUILD_VER = '1225_1343';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -7434,7 +7434,7 @@ function skinToGithub(){
     var ok = false;
     try{ ok = !!window.open(full, '_blank'); }catch(e){ ok = false; }
     if(msg) msg.textContent = ok
-      ? '已打开提交页，标题正文都填好了：点 Create issue，约 1 分钟后写进仓库并自动关单。'
+      ? '提交页已打开，但还没提交——到那个页面点绿色 Create issue，约 1 分钟后才写进仓库。只开页不点，云端不会变。'
       : '弹窗被拦了；允许弹窗后重试，或手动开 issues/new，标题填 ' + title;
     return;
   }
