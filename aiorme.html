@@ -3750,7 +3750,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1654';
+var BUILD_VER = '1225_1714';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -5313,6 +5313,133 @@ function qhV1Probe(){
     }).catch(function(e){ log(T + '逐时：失败（' + ((e && e.message) || e) + '）'); });
   }catch(e){}
 }
+
+
+
+
+
+
+
+
+var QH_CMP = { n:'北风', nne:'北风', ne:'东北风', ene:'东北风', e:'东风', ese:'东风',
+  se:'东南风', sse:'东南风', s:'南风', ssw:'南风', sw:'西南风', wsw:'西南风',
+  w:'西风', wnw:'西风', nw:'西北风', nnw:'西北风' };
+function qh1WindDir(o){
+  var c = o && o.direction && o.direction.compass;
+  return QH_CMP[String(c || '').toLowerCase()] || '';
+}
+function qh1Num(o){ return (o && isFinite(+o.value)) ? +o.value : NaN; }
+function qh1Str(v, d){ return isFinite(v) ? String(Math.round(v * 10) / 10) : (d === undefined ? '' : d); }
+function qh1Cloud(v){                 
+  if(!isFinite(v)) return '';
+  return String(Math.round(Math.round(v * 100) / 25) * 25);
+}
+function qh1L(loc){
+  var m = String(loc || '').match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  var la, lo;
+  if(m){ lo = +m[1]; la = +m[2]; }            
+  else { la = +GEO.lat; lo = +GEO.lon; }      
+  if(!isFinite(la) || !isFinite(lo)) return null;
+  return { lat: la.toFixed(2), lon: lo.toFixed(2) };
+}
+function qh1ISO(s){                    
+  var t = Date.parse(s);
+  if(!isFinite(t)) return '';
+  return new Date(t + 28800000).toISOString().slice(0, 19) + '+08:00';
+}
+function qh1Day(s){                    
+  var t = Date.parse(s);
+  if(!isFinite(t)) return '';
+  return new Date(t + 28800000).toISOString().slice(0, 10);
+}
+function qh1HHMM(s){                   
+  var t = Date.parse(s);
+  if(!isFinite(t)) return '';
+  return new Date(t + 28800000).toISOString().slice(11, 16);
+}
+
+function qh1Now(d){
+  if(!d || !d.temperature) return null;
+  return { obsTime: qh1ISO(d.validTime), temp: qh1Str(qh1Num(d.temperature)),
+    feelsLike: qh1Str(qh1Num(d.feelsLike)), icon: (d.condition && d.condition.code) || '',
+    text: (d.condition && d.condition.text) || '',
+    wind360: (d.wind && d.wind.direction && isFinite(+d.wind.direction.degree)) ? String(d.wind.direction.degree) : '',
+    windDir: qh1WindDir(d.wind),
+    windScale: (d.wind && d.wind.scale !== undefined && d.wind.scale !== null) ? String(d.wind.scale) : '',
+    windSpeed: qh1Str(isFinite(qh1Num(d.wind && d.wind.speed)) ? qh1Num(d.wind.speed) * 3.6 : NaN),
+    humidity: isFinite(+d.humidity) ? String(Math.round(+d.humidity * 100)) : '',
+    precip: qh1Str(qh1Num(d.precipitation && d.precipitation.amount), '0'),
+    pressure: qh1Str(qh1Num(d.pressure)),
+    vis: qh1Str(isFinite(qh1Num(d.visibility)) ? qh1Num(d.visibility) / 1000 : NaN),
+    cloud: qh1Cloud(+d.cloudCover),
+    dew: qh1Str(qh1Num(d.dewPoint)) };
+}
+
+function qh1Daily(d){
+  if(!d || !Array.isArray(d.days) || !d.days.length) return null;
+  var out = [];
+  for(var i = 0; i < d.days.length; i++){
+    var x = d.days[i] || {}, dy = x.daytime || {}, nt = x.nighttime || {}, as = x.astro || {};
+    var fx = qh1Day(x.forecastStartTime);
+    if(!fx) continue;
+    out.push({
+      fxDate: fx,
+      sunrise: qh1HHMM(as.sunrise), sunset: qh1HHMM(as.sunset),
+      tempMax: qh1Str(qh1Num(x.temperatureMax)), tempMin: qh1Str(qh1Num(x.temperatureMin)),
+      iconDay: (dy.condition && dy.condition.code) || '', textDay: (dy.condition && dy.condition.text) || '',
+      iconNight: (nt.condition && nt.condition.code) || '', textNight: (nt.condition && nt.condition.text) || '',
+      wind360Day: (dy.wind && dy.wind.direction && isFinite(+dy.wind.direction.degree)) ? String(dy.wind.direction.degree) : '',
+      windDirDay: qh1WindDir(dy.wind),
+      windScaleDay: (dy.wind && dy.wind.scale !== undefined && dy.wind.scale !== null) ? String(dy.wind.scale) : '',
+      windSpeedDay: qh1Str(isFinite(qh1Num(dy.wind && dy.wind.speed)) ? qh1Num(dy.wind.speed) * 3.6 : NaN),
+      wind360Night: (nt.wind && nt.wind.direction && isFinite(+nt.wind.direction.degree)) ? String(nt.wind.direction.degree) : '',
+      windDirNight: qh1WindDir(nt.wind),
+      windScaleNight: (nt.wind && nt.wind.scale !== undefined && nt.wind.scale !== null) ? String(nt.wind.scale) : '',
+      windSpeedNight: qh1Str(isFinite(qh1Num(nt.wind && nt.wind.speed)) ? qh1Num(nt.wind.speed) * 3.6 : NaN),
+      humidity: isFinite(+dy.humidity) ? String(Math.round(+dy.humidity * 100)) : '',
+      precip: qh1Str(qh1Num(dy.precipitation && dy.precipitation.amount), '0'),
+      cloud: qh1Cloud(+dy.cloudCover),
+      uvIndex: (x.uvIndexMax !== undefined && x.uvIndexMax !== null) ? String(x.uvIndexMax) : ''
+    });
+  }
+  return out.length ? out : null;
+}
+
+function qh1Hourly(d){
+  if(!d || !Array.isArray(d.hours) || !d.hours.length) return null;
+  var out = [];
+  for(var i = 0; i < d.hours.length; i++){
+    var x = d.hours[i] || {};
+    var ft = qh1ISO(x.forecastTime);
+    if(!ft) continue;
+    out.push({ fxTime: ft, temp: qh1Str(qh1Num(x.temperature)), icon: (x.condition && x.condition.code) || '',
+      text: (x.condition && x.condition.text) || '',
+      wind360: (x.wind && x.wind.direction && isFinite(+x.wind.direction.degree)) ? String(x.wind.direction.degree) : '',
+      windDir: qh1WindDir(x.wind),
+      windScale: (x.wind && x.wind.scale !== undefined && x.wind.scale !== null) ? String(x.wind.scale) : '',
+      windSpeed: qh1Str(isFinite(qh1Num(x.wind && x.wind.speed)) ? qh1Num(x.wind.speed) * 3.6 : NaN),
+      humidity: isFinite(+x.humidity) ? String(Math.round(+x.humidity * 100)) : '',
+      pop: (x.precipitation && isFinite(+x.precipitation.probability)) ? String(Math.round(+x.precipitation.probability * 100)) : '',
+      precip: qh1Str(qh1Num(x.precipitation && x.precipitation.amount), '0'),
+      pressure: qh1Str(qh1Num(x.pressure)),
+      cloud: qh1Cloud(+x.cloudCover),
+      dew: qh1Str(qh1Num(x.dewPoint)) });
+  }
+  return out.length ? out : null;
+}
+
+function qh1Get(kind, loc, key, timeout){
+  var p = qh1L(loc);
+  if(!p) return Promise.reject(new Error('无坐标'));
+  var u = HOST1 + '/weather/v1/' + kind + '/' + p.lat + '/' + p.lon + '?lang=zh'
+        + (kind === 'daily' ? '&days=3' : (kind === 'hourly' ? '&hours=24' : ''));
+  return xhrJSON(u, { 'X-QW-Api-Key': key }, timeout).then(function(d){
+    if(!d) throw new Error('空响应');
+    if(kind === 'current'){ var n = qh1Now(d); if(!n) throw new Error('无温度字段'); return { code: '200', now: n }; }
+    if(kind === 'daily'){ var a = qh1Daily(d); if(!a) throw new Error('无日预报'); return { code: '200', daily: a }; }
+    var h = qh1Hourly(d); if(!h) throw new Error('无逐时'); return { code: '200', hourly: h };
+  });
+}
 function cyTokenNow(){
   var el = $('cyToken');
   return el ? (el.value || '').trim() : keyGet('cy');
@@ -6331,13 +6458,13 @@ function startApp(force){
   }
 
   Promise.allSettled([
-    (key ? timedNet('和风实况', xhrJSON(HOST + '/weather/now?location=' + encodeURIComponent(loc), qhHeaders, REQ_TIMEOUT))
+    (key ? timedNet('和风实况', qh1Get('current', loc, key, REQ_TIMEOUT))
          : noKeyReject('和风')),
-    (key ? timedNet('和风3日', xhrJSON(HOST + '/weather/3d?location=' + encodeURIComponent(loc), qhHeaders, REQ_TIMEOUT))
+    (key ? timedNet('和风3日', qh1Get('daily', loc, key, REQ_TIMEOUT))
          : noKeyReject('和风')),
     Promise.resolve(OM_PENDING),   
     Promise.resolve(OM_PENDING),   
-    (key ? timedNet('和风24h', xhrJSON(HOST + '/weather/24h?location=' + encodeURIComponent(loc), qhHeaders, REQ_TIMEOUT))
+    (key ? timedNet('和风24h', qh1Get('hourly', loc, key, REQ_TIMEOUT))
          : noKeyReject('和风')),
     Promise.resolve(OM_PENDING),   
     HF_KEY ? timedNet('华风', loadHuaFeng(roundGen)) : Promise.resolve(null),
@@ -20564,7 +20691,7 @@ try{ setTimeout(function(){ try{ syncHealthRun(); }catch(e){} }, 16000); }catch(
 
 try{ setTimeout(function(){ try{ ghAutoSyncAll(); }catch(e){} }, 13000); }catch(e){}
 
-try{ setTimeout(function(){ try{ qhV1Probe(); }catch(e){} }, 22000); }catch(e){}
+
 try{ setTimeout(function(){ try{ ghBtnSync(); }catch(e){}; try{ ghExpRender(); }catch(e2){} }, 600); }catch(e){}
 
 
