@@ -3794,7 +3794,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_2143';
+var BUILD_VER = '1225_2202';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -9550,10 +9550,10 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
                arc: !!window.__arcNowFilled,
                arcT: '4 源均值',
                arcH: (window.__arcNowHSrc || '档案') + '单列',
-               arcR: '和风列',
-               wSrc: window.__arcNowFilled ? ((window.__arcNowWSrc || '档案') + '存档') : '' };
+               arcR: '档案单列',
+               wSrc: window.__arcNowFilled ? (window.__arcNowWSrc ? ('档案（' + window.__arcNowWSrc + '）') : '档案') : '' };
   var fuW = fuseWindRobust(wFuse, cyW, omW, hfW, nmcW, metW,
-    window.__arcNowFilled ? ((window.__arcNowWSrc || '档案') + '存档') : '',
+    window.__arcNowFilled ? (window.__arcNowWSrc ? ('档案（' + window.__arcNowWSrc + '）') : '档案') : '',
     window.__arcNowFilled);
   
   var omRainNow = (omDaily && omDaily.current) ? num(omDaily.current.precipitation, NaN) : NaN;
@@ -9565,7 +9565,12 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   
 
   if(siteHum && isFinite(siteHum.v)){
-    fuH.v = siteHum.v; fuH.mode = '站点实测 · ' + siteHum.note; fuH.level = 'ok';
+    
+    fuH.v = siteHum.v;
+    fuH.mode = window.__arcNowFilled
+      ? ('档案回填 · ' + String(siteHum.note || '').replace(/仅和风/g, '仅回填').replace(/和风/g, '回填'))
+      : ('站点实测 · ' + siteHum.note);
+    fuH.level = 'ok';
   }
   
   var skyN = skyNowOf(now, cy, hf);
