@@ -1566,7 +1566,7 @@ html,body{overflow-anchor:none;}
     
     <section class="card hero">
       
-      <div class="livebar" id="livebar" title="四源融合当前气温，未做任何体感修正；中央气象台站网实况在下方校核卡，两者口径不同，差 1–2℃ 属正常">
+      <div class="livebar" id="livebar" title="五源融合当前气温（国家站锚 + 和风/彩云/华风格点 + OM 偏移），未做任何体感修正；中央气象台站网实况在下方校核卡，两者口径不同，差 1–2℃ 属正常">
         <div class="lb-row">
           <span class="lb-k">实况</span>
           <span class="lb-v"><b id="live-t">--</b><small>℃</small></span>
@@ -1731,7 +1731,7 @@ html,body{overflow-anchor:none;}
       </div>
       <div class="hero-hour">
         <details class="fold">
-          <summary><span class="hh-t" style="display:inline-flex;"><svg class="ic o" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 4.2a7.8 7.8 0 0 1 7.8 7.8"/><path d="M12 8.2a3.8 3.8 0 0 1 3.8 3.8"/></svg>四源综合研判 · 取值与分项</span></summary>
+          <summary><span class="hh-t" style="display:inline-flex;"><svg class="ic o" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 4.2a7.8 7.8 0 0 1 7.8 7.8"/><path d="M12 8.2a3.8 3.8 0 0 1 3.8 3.8"/></svg>五源综合研判 · 取值与分项</span></summary>
           <div class="fold-body" style="margin-top:8px;">
             <div class="note" id="fu-mode">--</div>
             <div class="vfy-grid">
@@ -1857,8 +1857,8 @@ html,body{overflow-anchor:none;}
 
     <section class="card">
       <div class="card-h">
-        <div class="t"><svg class="ic o" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 4.2a7.8 7.8 0 0 1 7.8 7.8"/><path d="M12 8.2a3.8 3.8 0 0 1 3.8 3.8"/></svg>四源综合研判</div>
-        <div class="badges"><span class="badge" id="fuse-badge">四源融合</span><span class="badge omdev" id="qw-flag" style="display:none">核心源存疑</span><span class="badge" id="cor-badge">--</span></div>
+        <div class="t"><svg class="ic o" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 4.2a7.8 7.8 0 0 1 7.8 7.8"/><path d="M12 8.2a3.8 3.8 0 0 1 3.8 3.8"/></svg>五源综合研判</div>
+        <div class="badges"><span class="badge" id="fuse-badge">五源融合</span><span class="badge omdev" id="qw-flag" style="display:none">核心源存疑</span><span class="badge" id="cor-badge">--</span></div>
       </div>
       <details class="fold">
         <summary>展开四家来源 · 实况与明日</summary>
@@ -2009,13 +2009,13 @@ html,body{overflow-anchor:none;}
     
     <section class="card" id="card-obs4">
       <details class="fold">
-        <summary><svg class="ic g" viewBox="0 0 24 24"><path d="M4 18V9M10 18V5M16 18v-6M21 18V3"/></svg>实况 · 四源原始观测（点开）</summary>
+        <summary><svg class="ic g" viewBox="0 0 24 24"><path d="M4 18V9M10 18V5M16 18v-6M21 18V3"/></svg>实况 · 五源原始观测（点开）</summary>
       
       <div class="obs4" id="obs4">
         
         <div id="o4-main" style="display:none;">
         <div class="o4-h">
-          <span class="k">四源实况</span>
+          <span class="k">五源实况</span>
           <span class="o4-src" id="o4-n">--</span>
           <span class="o4-t" id="o4-t">--</span>
         </div>
@@ -2629,7 +2629,7 @@ function boot4Paint(){
     parts.push('<i class="' + (ok ? 'on' : '') + '">' + B4_ORDER[i][1] + '</i>');
   }
   el.querySelector('.b4-s').innerHTML = parts.join('');
-  el.querySelector('.b4-n').textContent = n + '/4 · '
+  el.querySelector('.b4-n').textContent = n + '/' + B4_ORDER.length + ' · '
     + Math.floor((Date.now() - B4.t0) / 1000) + ' 秒';
   if(n >= 4) boot4Close('ok');
 }
@@ -2658,8 +2658,8 @@ function boot4Close(kind){
   for(k in B4.got){ if(B4.got[k]) n++; }
   var sec = ((Date.now() - B4.t0) / 1000).toFixed(1);
   el.className = 'on ' + (kind === 'ok' ? 'done' : 'warn');
-  el.querySelector('.b4-t').textContent = (kind === 'ok') ? '四源齐' : '有源未回';
-  el.querySelector('.b4-n').textContent = n + '/4 · ' + sec + ' 秒';
+  el.querySelector('.b4-t').textContent = (kind === 'ok') ? '请求齐' : '有源未回';
+  el.querySelector('.b4-n').textContent = n + '/' + B4_ORDER.length + ' · ' + sec + ' 秒';
   B4.hideT = setTimeout(function(){
     el.className = '';
     B4.on = false;
@@ -3797,7 +3797,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_2219';
+var BUILD_VER = '1225_2225';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -6101,16 +6101,16 @@ function refreshConf(){
   var dir = Math.abs(shown) < 0.05 ? '基本一致'
           : (shown > 0 ? '偏暖 ' : '偏冷 ') + Math.abs(shown).toFixed(1) + '℃';
   if(fe){
-    fe.innerHTML = '<span class="fl">明日日均</span> 四源 <b>' + r.four.toFixed(1) + '</b> vs 模型 <b>'
+    fe.innerHTML = '<span class="fl">明日日均</span> 五源 <b>' + r.four.toFixed(1) + '</b> vs 模型 <b>'
       + r.mdl.toFixed(1) + '</b>'
       + '<span class="fd">ECMWF ' + r.e.toFixed(1) + ' / GRAPES ' + r.g.toFixed(1) + ' · ' + dir
-      + (r.n < 4 ? ' · 四源 ' + r.n + ' 家' : '') + '</span>'
+      + (r.n < 5 ? ' · 五源 ' + r.n + ' 家' : '') + '</span>'
       + '<span class="' + cls + '">' + CONF_TEXT[r.level] + '</span>';
     fe.title = CONF_TIP[r.level];
     fe.style.display = '';
   }
   if(ne){
-    ne.innerHTML = '<span class="fl">明日日均</span> 四源 <b>' + r.four.toFixed(1) + '</b>℃ / 模型 <b>'
+    ne.innerHTML = '<span class="fl">明日日均</span> 五源 <b>' + r.four.toFixed(1) + '</b>℃ / 模型 <b>'
       + r.mdl.toFixed(1) + '</b>℃<span class="fd">' + dir + '</span>'
       + '<span class="' + cls + '">' + CONF_TEXT[r.level] + '</span>';
     ne.title = CONF_TIP[r.level];
@@ -6824,7 +6824,10 @@ function healthCheck(){
     if(!SRC_FAIL.cy.main) wOk++;
     if(!SRC_FAIL.hf.main) wOk++;
   }
-  ok.push(wOk >= 2); if(wOk < 4) warn.push('权重源 ' + wOk + '/4'
+  
+
+
+  ok.push(wOk >= 2); if(wOk < 4) warn.push('投票源 ' + wOk + '/4（OM 只给偏差）'
     + ((window.__srcMiss && window.__srcMiss.hfSub) ? '（met.no 代华风）' : ''));
   
   var c4 = !!($('result') && $('result').style.display === 'block') && !!(lastDaily || lastStack);
@@ -7346,7 +7349,7 @@ function refreshFuseCard(){
   if($('live-t')) $('live-t').textContent = isFinite(fuT.v) ? sig1(fuT.v) : '--';
   if($('live-h')) $('live-h').textContent = isFinite(fuH.v) ? sig0(fuH.v) : '--';
   if($('live-w')) $('live-w').textContent = isFinite(fuW.v) ? sig1(fuW.v) : '--';
-  log('OM 迟到重算：融合卡与实况值已按四源更新（体感/穿搭按首帧冻结）');
+  log('OM 迟到重算：融合卡与实况值已按五源更新（体感/穿搭按首帧冻结）');
   return true;
 }
 
@@ -8731,7 +8734,7 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
       dEl.innerHTML = '';
     }
   }
-  if(nLb) nLb.textContent = realSrcs.length + ' / 4 源' + (anyCached ? ' · 含缓存' : '')
+  if(nLb) nLb.textContent = realSrcs.length + ' / ' + SRC_SLOTS + ' 源' + (anyCached ? ' · 含缓存' : '')
       + (refName ? (refIn ? ' · 含补位' : ' · 参考') : ((nmcFresh || metFresh) ? '' : ' · 参考未接'));
   if(tLb){
     var tt = (now && now.obsTime) ? fmtFull(now.obsTime).replace(/^\d{4}-/, '').replace(/\+\d{2}:\d{2}$/, '') : '';
@@ -8760,7 +8763,7 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
                  : '，只在非参考源不足 2 个时启用')
         + '</div>'
       : '<div class="r note">参考位未接入：' + esc((window.__refErr || []).join('；') || '原因未记录')
-        + '。不影响上面四源，只是少一条外部对照</div>')
+        + '。不影响上面五源，只是少一条外部对照</div>')
     + '<div class="r note">气压这一列只认本站实测：和风只给海平面气压，不进这一列；华风、彩云给的都是本站气压'
     + '（2026-12-25 实打对表：华风 977 对 OM 本站 978、海平面 1037.5）。'
     + 'Open-Meteo 不带本站气压字段（实况 URL 参数冻结不动）· 彩云压力已由 Pa 折成 hPa</div>';
@@ -9675,7 +9678,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   catch(e){
     
     var at = ((e && e.stack) || '').split('\n')[1] || '';
-    log('四源实况渲染失败：' + (e && e.message) + (at ? ' @' + at.trim() : ''));
+    log('五源实况渲染失败：' + (e && e.message) + (at ? ' @' + at.trim() : ''));
     if(window.console && console.warn) console.warn('[obs4] 渲染失败', e);
   }
   try{ renderTrendWarn(omDaily); }catch(e){ log('趋势提示渲染失败：' + (e && e.message)); }
@@ -10380,7 +10383,7 @@ function fillDay(dom, d, label, omDaily, omDailyCached, cyDaily, hf, fuIn){
 
   dom.weather.textContent = wx;
   dom.hum.textContent = (isFinite(fuHum.v) ? '湿度 ' + sig0(fuHum.v) + ' %（日均）' : '湿度 --');
-  if(dom.weather) dom.weather.title = '天气现象取四源文本多数，与云量不是同一指标';
+  if(dom.weather) dom.weather.title = '天气现象取五源文本多数，与云量不是同一指标';
 
   if(dom.wind){
     if(isFinite(fu.qWind)){
@@ -10925,7 +10928,7 @@ function renderCompare(ctx){
   var tWxOk = !!(text && SKY5[text]);
   $('cmp-t-wx').textContent   = tWxOk ? text : ((today && today.textDay) ? today.textDay : '--');
   $('cmp-t-wx').title = tWxOk ? '实况 · 云量裁决（与首屏同一来源）'
-                              : '日级预报 · 四源文本多数（此刻云量不可用）';
+                              : '日级预报 · 五源文本多数（此刻云量不可用）';
   $('cmp-t-air').textContent  = tc ? (sig0(tc.min) + '–' + sig0(tc.max) + '℃') : '--';
   
 
@@ -10936,7 +10939,7 @@ function renderCompare(ctx){
       + '20:30 之后的降温不计入；风速为逐时小时均值，短时阵风未计入'
                                 : '明天日均体感（逐时不足，退回日均）';
   $('cmp-m-wx').textContent   = (tom && tom.textDay) ? tom.textDay : '--';
-  $('cmp-m-wx').title = '日级预报 · 四源文本多数（明日没有此刻实况可用）';
+  $('cmp-m-wx').title = '日级预报 · 五源文本多数（明日没有此刻实况可用）';
   $('cmp-m-air').textContent  = mc ? (sig0(mc.min) + '–' + sig0(mc.max) + '℃') : '--';
 
   
@@ -11689,7 +11692,7 @@ function coldDayList(daily, omDaily, cyDaily, hf){
       
       ride: dayRide({ min: f.fuMin.v, max: f.fuMax.v, hum: hum, text: d.textDay,
                       wind: f.qWind, cloud: f.qCloud }),
-      trend: false, src: '四源融合'
+      trend: false, src: '五源融合'
     });
   }
   
@@ -13145,7 +13148,7 @@ function runSelfCheckInner(){
   t('重绘入口统一静默：衣库合入等重渲染不刷诊断', (function(){
     var oP = lastPayload, n0 = LOG_LINES.length, calls = 0, orig = renderAll, ok = false;
     try{
-      renderAll = function(){ calls++; log('四源实测：静默重复测试'); log('衣库：已从云端合入（测试）'); };
+      renderAll = function(){ calls++; log('五源实测：静默重复测试'); log('衣库：已从云端合入（测试）'); };
       lastPayload = { ts: 1, loc: 'x', args: [1] };
       ok = repaintFromCache() === true && calls === 1 && LOG_LINES.length === n0;
     }catch(e){ ok = false; }
@@ -13166,7 +13169,7 @@ function runSelfCheckInner(){
     var n0 = LOG_LINES.length, ok = false;
     try{
       __lateQuiet = true;
-      log('四源实测：静默测试');
+      log('五源实测：静默测试');
       log('──── 安全日志 ────');
       log('和风实况：失败（超时）');
       log('晚到数据已回填 · 静默测试');
@@ -18484,7 +18487,7 @@ function renderFuse(fuT, fuH, fuW, fuRain, qwT, cyT, omT, omRainNow, hfT, fuMain
     var b = $('hw-badge');
     if(b && fm.hfSub){
       b.title = '华风本轮失败' + (window.__hfErr ? ('（' + window.__hfErr + '）') : '')
-              + '，温度由 met.no 代位补上，四源结构不塌；恢复后自动换回华风';
+              + '，温度由 met.no 代位补上，五源结构不塌；恢复后自动换回华风';
     } else if(b && fm.status.hf === 'miss'){
       b.title = window.__hfErr ? ('华风本轮失败：' + window.__hfErr + '（不影响三源融合，恢复后自动回到 4/4）')
                                : '华风本轮无数据';
@@ -18498,7 +18501,7 @@ function renderFuse(fuT, fuH, fuW, fuRain, qwT, cyT, omT, omRainNow, hfT, fuMain
   $('fu-avail').className = 'vv' + (_avB >= 3 ? '' : ' low');
   $('fu-avail').title = window.__arcNowFilled
     ? ('实况取自 Actions 档案（' + (window.__arcLabel || '') + '），和风本轮失败，不计入源数')
-    : (_avB >= 3 ? '四源中可用 ' + _avB + ' 个' : ('可用源 ' + _avB + ' 个（少于 3 个，按降级看，仍出值）'));
+    : (_avB >= 3 ? '五源中可用 ' + _avB + ' 个' : ('可用源 ' + _avB + ' 个（少于 3 个，按降级看，仍出值）'));
   var bi = biasInfo(), bparts = [], totN = 0, totLow = 0;
   for(var bk in bi){
     if(!Object.prototype.hasOwnProperty.call(bi, bk)) continue;
@@ -18565,7 +18568,7 @@ function renderFuse(fuT, fuH, fuW, fuRain, qwT, cyT, omT, omRainNow, hfT, fuMain
   else if(fm.level === 'excluded' || fm.level === 'adopted'){ badge.textContent = '已剔离群'; badge.className = 'badge warn'; }
   else if(window.__arcNowFilled){ badge.textContent = '档案回填'; badge.className = 'badge'; }
   else if(fm.level === 'single'){ badge.textContent = '单一来源取值'; badge.className = 'badge warn'; }
-  else { badge.textContent = '四源融合'; badge.className = 'badge'; }
+  else { badge.textContent = '五源融合'; badge.className = 'badge'; }
 
   var _avShow = Math.max(0, fm.avail - (window.__arcNowFilled ? 1 : 0));
   log('融合实测：气温' + sig1(fuT.v) + '℃（' + fuT.mode + '）；可用 ' + _avShow + '/' + SRC_SLOTS
@@ -21182,11 +21185,11 @@ function toTopGo(){
     dry:{t:'晾晒',b:'今天适不适合晾衣服：日照时长、连续晴窗、蒸发条件三档。<br><br>和穿搭没有直接关系，但湿冷天衣服晾不干，第二天就没有干爽的打底可穿。<br><br>数据走独立的第三条请求，它挂了只影响这张卡，上面任何东西都不动。'},
     tom:{t:'明日穿什么',b:'明天的早晚和日间<b>分开给</b>，因为你可能早出晚归，两个时段的体感不是一回事。<br><br>底下「取值依据」交代结论是哪几个数推出来的——觉得结论不对，先看依据，多半能看出是哪一项拖偏了。<br><br>明日恒定按骑行口径，不会因为「明天可能不骑」换成步行。'},
     hour8:{t:'明早出门前 8 小时',b:'未来八小时的走势，配今日最高/最低。<br><br>用来判断「现在出门，回来的时候会不会变天」。比全天逐时更聚焦眼前这半天有没有拐点。'},
-    four:{t:'四源综合研判',b:'四个源不是并列投票：<br>· 和风 <b>准</b> — 定基调（基准权重 2）<br>· 彩云 <b>校</b> — 雷达实况校验（1）<br>· 华风 <b>校</b> — 体感/云量/日照校验（1）<br>· Open-Meteo <b>偏移</b> — 只算 Δ，<b>不投票</b><br><br>实际权重是动态的，按各源历史误差调整，夹在基准的 0.7–1.3 倍，保证和风永远高于次源。<br><br>Δ 在两张卡里方向相反（融合卡是「模型 − 观测」，明日对比卡反过来），读之前先看它在哪张卡。'},
+    four:{t:'五源综合研判',b:'五个源位不是并列投票，排序按「站多 + 离定位近」排他，不按厂商：<br>· 中央气象台国家站 <b>锚</b> — 真站点实测，基准权重 2.5，负责定锚<br>· 华风 <b>校</b> — 城市/区级站，1.5，可与国家站一起定锚<br>· 和风 <b>准</b> — 1 km 融合格点，1.2，定基调<br>· 彩云 <b>校</b> — 雷达+站同化格点，1.0<br>· Open-Meteo <b>偏移</b> — 纯模式，只算 Δ，<b>不投票</b><br><br>计票的只有前四个（国家站/华风/和风/彩云），OM 不进票，所以「可用源」按五位算、「投票源」按四位算。实际权重再按各源历史误差在基准 ×0.7–1.3 之间浮动。<br><br>Δ 在两张卡里方向相反（融合卡是「模型 − 观测」，明日对比卡反过来），读之前先看它在哪张卡。'},
     cold:{t:'降温过程',b:'未来五天的冷空气有多强：24h 最大降幅、峰谷摆幅、过程最低、锋面最大风。<br><br>寒潮按国标：<b>48h 内最低气温降 ≥8℃ 且最低 ≤4℃</b>，两条同时满足。还要 850hPa 冷平流 ≤ −3℃/24h 作旁证——地面降温可能只是本地辐射，冷空气真正的信号在高空。<br><br>数据不够整块不出，不给你半真的数。'},
     cmp:{t:'今明对照',b:'今天和明天的<b>出门时段最冷体感</b>，同一口径并排比。<br><br>只在你可能在路上的时间窗口里找最冷，不看凌晨极值——那时候你不在路上，看了只会让你多穿一件。'},
     idx:{t:'穿衣指数',b:'国标 QX/T 385-2017，按服装厚薄度算保暖等级。<b>只作外部标尺，不参与定档。</b><br><br>三个原因：<br>· 按<b>最高气温</b>定档，而你在清晨和傍晚骑车<br>· 基准是<b>步行静止</b>，完全没算迎面风——那是这里最大的一笔扣分<br>· 单值静态，不随湿度、降水、云实时调整'},
-    obs4:{t:'四源原始观测',b:'四个源各自报的原始读数，<b>不做任何加工</b>。<br><br>上面任何一个合成数字你觉得可疑，就下来对这里。<br><br>也能看到数据清洗的痕迹：风速单位怎么换算的、气压有没有被过滤（有些源会回 9999 这种占位值）。'},
+    obs4:{t:'五源原始观测',b:'五个源位各自报的原始读数，<b>不做任何加工</b>：和风、彩云、华风、国家站，加 Open-Meteo 与 met.no 两个参考位。<br><br>上面任何一个合成数字你觉得可疑，就下来对这里。<br><br>也能看到数据清洗的痕迹：风速单位怎么换算的、气压有没有被过滤（有些源会回 9999 这种占位值）。'},
     skin:{t:'皮肤温度样本',b:'你手动填的袖下皮温和体温，用来标定这套模型<b>对你个人</b>的偏差。<br><br>一天可以量几次就录几次：同一天的读数自动并成区间并记次数，不会互相覆盖。<br><br>模型是给「一般人 + 55 km/h」标定的，但每个人的冷感不一样。有了你的反馈，它才知道该往哪边修。'}
   };
 
@@ -21257,7 +21260,7 @@ function toTopGo(){
   mount(document.querySelector('#idx-card .card-h'), 'idx', true);
   mount(document.querySelector('#d1a-card .card-h'), 'safe', true);
   mount(document.querySelector('#nmc-off-card .card-h'), 'nmc', true);
-  var fourH = byText('.card-h .t', '四源综合研判');
+  var fourH = byText('.card-h .t', '五源综合研判');
   mount(fourH && fourH.parentNode ? fourH.parentNode : null, 'four', true);
 
   
