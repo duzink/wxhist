@@ -3750,7 +3750,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1951';
+var BUILD_VER = '1225_1957';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -5283,58 +5283,6 @@ function ghAutoSyncAll(){
 
 
 
-function qhV1Local(s){
-  var t = Date.parse(s);
-  if(!isFinite(t)) return String(s || '');
-  var d = new Date(t);
-  return pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' '
-       + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-}
-function qhV1Probe(){
-  try{
-    var k = $('apiKey') ? $('apiKey').value.trim() : '';
-    if(!k) return;
-    var la = +GEO.lat, lo = +GEO.lon;
-    if(!isFinite(la) || !isFinite(lo)) return;
-    var pos = '/' + la.toFixed(2) + '/' + lo.toFixed(2);
-    var hd = { 'X-QW-Api-Key': k };
-    var T = '和风v1对照 · ';
-    function g(p){ return xhrJSON(HOST1 + p, hd, 9000); }
-    g('/weather/v1/current' + pos + '?lang=zh').then(function(d){
-      if(!d || !d.temperature){ log(T + '实况：无数据'); return; }
-      log(T + '实况 ' + sig1(num(d.temperature.value, NaN)) + '℃ · 湿度 '
-        + Math.round(num(d.humidity, NaN) * 100) + '% · 风 '
-        + sig1(d.wind && d.wind.speed ? num(d.wind.speed.value, NaN) : NaN) + ' m/s · '
-        + (d.condition ? d.condition.text : '') + ' · validTime ' + (d.validTime || '?'));
-    }).catch(function(e){ log(T + '实况：失败（' + ((e && e.message) || e) + '）'); });
-    g('/weather/v1/daily' + pos + '?lang=zh&days=3').then(function(d){
-      if(!d || !d.days || !d.days.length){ log(T + '日预报：无数据'); return; }
-      var a = [];
-      for(var i = 0; i < Math.min(d.days.length, 3); i++){
-        var x = d.days[i] || {};
-        a.push((x.forecastStartTime || '?') + ' → ' + qhV1Local(x.forecastStartTime)
-          + ' ' + sig1(x.temperatureMax ? num(x.temperatureMax.value, NaN) : NaN)
-          + '~' + sig1(x.temperatureMin ? num(x.temperatureMin.value, NaN) : NaN) + '℃ '
-          + (x.daytime && x.daytime.condition ? x.daytime.condition.text : ''));
-      }
-      log(T + '日预报 ' + d.days.length + ' 条：' + a.join(' ｜ '));
-    }).catch(function(e){ log(T + '日预报：失败（' + ((e && e.message) || e) + '）'); });
-    g('/weather/v1/hourly' + pos + '?lang=zh&hours=24').then(function(d){
-      if(!d || !d.hours || !d.hours.length){ log(T + '逐时：无数据'); return; }
-      var f = d.hours[0] || {};
-      log(T + '逐时 ' + d.hours.length + ' 条：首 ' + (f.forecastTime || '?') + ' → '
-        + qhV1Local(f.forecastTime) + ' '
-        + sig1(f.temperature ? num(f.temperature.value, NaN) : NaN) + '℃ '
-        + (f.condition ? f.condition.text : ''));
-    }).catch(function(e){ log(T + '逐时：失败（' + ((e && e.message) || e) + '）'); });
-  }catch(e){}
-}
-
-
-
-
-
-
 
 
 
@@ -5368,6 +5316,21 @@ function qh1Pct(v){
   if(v === null || v === undefined || v === '' || !isFinite(+v)) return '';
   var n = +v;
   return String(Math.round(n <= 1 ? n * 100 : n));
+}
+
+
+
+function qh1Sum2(a, b){                    
+  var x = qh1Num(a), y = qh1Num(b);
+  if(!isFinite(x) && !isFinite(y)) return NaN;
+  return (isFinite(x) ? x : 0) + (isFinite(y) ? y : 0);
+}
+function qh1Avg2(a, b){                    
+  var x = qh1Pct(a), y = qh1Pct(b);
+  if(x === '' && y === '') return '';
+  if(x === '') return y;
+  if(y === '') return x;
+  return String(Math.round((+x + +y) / 2));
 }
 function qh1Cloud(v){                     
   if(v === null || v === undefined || v === '' || !isFinite(+v)) return '';
@@ -5451,8 +5414,12 @@ function qh1Daily(d){
       windDirNight: qh1WindDir(nt.wind),
       windScaleNight: (nt.wind && nt.wind.scale !== undefined && nt.wind.scale !== null) ? String(nt.wind.scale) : '',
       windSpeedNight: qh1Str(qh1Kmh(nt.wind && nt.wind.speed)),
-      humidity: qh1Pct(dy.humidity),
-      precip: qh1Str(qh1Num(dy.precipitation && dy.precipitation.amount)),
+      
+
+
+      humidity: qh1Avg2(dy.humidity, nt.humidity),
+      precip: qh1Str(qh1Sum2(dy.precipitation && dy.precipitation.amount,
+                             nt.precipitation && nt.precipitation.amount)),
       cloud: qh1Cloud(dy.cloudCover),
       uvIndex: (x.uvIndexMax !== undefined && x.uvIndexMax !== null) ? String(x.uvIndexMax) : ''
     });
