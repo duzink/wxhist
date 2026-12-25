@@ -3798,7 +3798,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_0043';
+var BUILD_VER = '1226_0056';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -5298,6 +5298,19 @@ function ghPushNow(which, cb){
         }
       }catch(e){}
       try{ syncHealthRun(); }catch(e2){}
+    }else if(r && r.error && !r.skip){
+      
+
+
+      try{
+        GH_LAST_ERR = (GH_LABEL[which] || which) + ' ' + ({
+          401: '令牌无效或已过期', 404: '令牌没授权这个仓库', 403: '令牌缺 Contents 读写权限',
+          422: '云端文件已被别处改写（下次打开会重取）', read: '这次没读到云端（网络或限流）',
+          pack: '本地打包失败', timeout: '15 秒没回应（网络太慢或接口限流）'
+        }[r.error] || ('写入失败（' + r.error + '）'));
+        try{ ghBtnSync(); }catch(e5){}
+        try{ syncHealthRun(); }catch(e6){}
+      }catch(e7){}
     }
     if(cb) cb(r);
   }
@@ -19922,7 +19935,13 @@ function syncHealthRun(){
 
 
 
-    okSeg = '<span class="sn-ok">已同步 ' + hh + ' · 三份数据都齐'
+    
+
+
+
+
+    okSeg = '<span class="sn-ok">' + (GH_SYNC_RESULT.wrote.length ? '已同步 ' : '已核对 ') + hh
+          + ' · 三份数据都齐'
           + (GH_SYNC_RESULT.wrote.length ? ('（这次传了 ' + GH_SYNC_RESULT.wrote.join('、') + '）') : '（本次无变化）')
           + '</span>';
   }
