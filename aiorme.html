@@ -1907,7 +1907,7 @@ html,body{overflow-anchor:none;}
             <div id="ward-bak-ask"></div>
             <div class="wb-h">衣库与选择备份 <span>换链接打开会读不到上次的本地记录</span></div>
             <div class="wb-btn">
-              <b class="pri" data-bak="gh">同步到 GitHub</b>
+              <b class="pri" data-bak="gh" id="ward-gh-btn">同步到 GitHub</b>
               <b data-bak="cleardel">恢复已删衣件</b>
             </div>
             <div class="wb-ts" id="ward-snap-ts">尚未自动保存</div>
@@ -1969,6 +1969,9 @@ html,body{overflow-anchor:none;}
 .sync-hint.hot{background:rgba(232,142,92,.09); border-color:rgba(232,142,92,.32); color:#e6b79c;}
 .sync-hint.hot b{color:#f2c3a4;}
 
+.sync-hint.ok{background:rgba(120,200,150,.055); border-color:rgba(120,200,150,.22);}
+.sync-hint .sn-ok{color:#8fe0b4; white-space:nowrap;}
+
 
 .duo-sum .ds-row{padding:6px 12px !important;}
 .duo-sum .ds-warn{padding:6px 12px !important;}
@@ -1983,7 +1986,7 @@ html,body{overflow-anchor:none;}
           <b class="sk-add" onclick="skinAdd()">录入</b>
         </div>
         <div class="sk-msg" id="sk-msg">填日期、袖下皮温、体温：气温按 08–20 时逐时均值自动取，穿搭按日期从衣库自动关联。同一天再录一次会合并成当日区间，不覆盖。</div>
-        <div class="sk-in" style="margin:-2px 0 6px">
+        <div class="sk-in" id="sk-gh-row" style="margin:-2px 0 6px">
           <b class="sk-add" onclick="skinToGithub()">生成提交页</b>
           <span style="flex:1 1 auto;font-size:11px;line-height:1.45">点开只是打开提交页，还要在 GitHub 上点 <b style="color:#8fe0b4">Create issue</b> 才真的传上去</span>
         </div>
@@ -3733,7 +3736,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1447';
+var BUILD_VER = '1225_1454';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -4895,6 +4898,15 @@ function keySet(k, v){ try{ localStorage.setItem('aiorme.key.' + k, (v || '').tr
 var GH_REPO = 'duzink/wxhist', GH_BRANCH = 'main', GH_DIR = 'data/x7q2m9vk/';
 var GH_ONCE = {};
 var GH_LAST_ERR = '';
+
+var GH_WROTE = {};
+var GH_SYNC_RESULT = { t: 0, wrote: [] };
+var GH_LABEL = { ward: '衣库', skin: '皮温', sky: '标定' };
+function ghMarkSynced(){
+  var w = [], k;
+  for(k in GH_WROTE){ if(Object.prototype.hasOwnProperty.call(GH_WROTE, k)) w.push(GH_LABEL[k] || k); }
+  GH_SYNC_RESULT = { t: Date.now(), wrote: w };
+}
 function ghTok(){ return keyGet('gh'); }
 function ghHas(){ return !!ghTok(); }
 function _b64e(str){
@@ -5046,11 +5058,23 @@ function ghSyncOne(name, packFn, mergeFn, cb){
       .then(function(r){ if(cb) cb(r || {}); });
   });
 }
+
+
+function ghBtnSync(){
+  var keep = !ghHas() || !!GH_LAST_ERR;
+  var ids = ['sk-gh-row', 'ward-gh-btn', 'cal-gh-btn'];
+  for(var i = 0; i < ids.length; i++){
+    var el = document.getElementById(ids[i]);
+    if(el) el.style.display = keep ? '' : 'none';
+  }
+}
 function ghPushNow(which, cb){
   
 
   function wrap(r){
     if(r && r.ok === 1){
+      GH_WROTE[which] = 1;
+      try{ ghMarkSynced(); }catch(e9){}
       try{
         var L = syncLocalDays();
         if(SYNC_SEEN[which]){
@@ -5077,11 +5101,13 @@ function ghAutoSyncAll(){
   if(!ghHas()) return;
   var names = [['ward', '衣库'], ['skin', '皮温'], ['sky', '标定']];
   var bad = [];
+  GH_WROTE = {};
   var left = names.length;
   function done(){
     left--;
     if(left > 0) return;
     GH_LAST_ERR = bad.length ? bad.join('；') : '';
+    try{ ghBtnSync(); }catch(e0){}
     try{ syncHealthRun(); }catch(e){}
   }
   for(var i = 0; i < names.length; i++){
@@ -5117,6 +5143,7 @@ function saveKeys(){
   keySet('wcn', $('hfKey')   ? $('hfKey').value   : '');
   keySet('gh',  $('ghToken') ? $('ghToken').value : '');
   HF_KEY = keyGet('wcn');
+  try{ ghBtnSync(); }catch(e0){}
   window.__keyBad = 0;                 
   rebuildGeoUrls();
   setHint('密钥已保存到本机 · 正在刷新');
@@ -8682,7 +8709,7 @@ function renderSkyCal(){
     h += '<div class="cal-hit">云量与肉眼一致：' + hitParts.join(' · ') + hitNote + '</div>';
   }
   h += '<div class="cal-a"><b class="cal-btn" data-calact="export">导出 JSON</b>'
-    + '<b class="cal-btn" data-calact="github">存到 GitHub</b>'
+    + '<b class="cal-btn" id="cal-gh-btn" data-calact="github">存到 GitHub</b>'
     + '<b class="cal-btn" data-calact="pull">从云端取回</b>'
     + '<b class="cal-btn" data-calact="clear">清空</b></div>'
     + '<textarea id="cal-bak-tx" readonly style="display:none;width:100%;height:76px;margin:6px 0 0;'
@@ -8694,6 +8721,7 @@ function renderSkyCal(){
     + '点当时窗外的样子 → 绑到这条，再点取消；不足则留空。</div>';
   el.style.display = '';
   el.innerHTML = h;
+  try{ ghBtnSync(); }catch(e0){}   
   if(!el.getAttribute('data-bound')){
     el.setAttribute('data-bound', '1');
     el.addEventListener('click', function(e){
@@ -19272,6 +19300,14 @@ function syncHealthRun(){
   
 
   var segs = [];
+  var okSeg = '';
+  if(GH_SYNC_RESULT.t){
+    var tr = new Date(GH_SYNC_RESULT.t);
+    var hh = ('0' + tr.getHours()).slice(-2) + ':' + ('0' + tr.getMinutes()).slice(-2);
+    okSeg = '<span class="sn-ok">已同步 ' + hh + ' · '
+          + (GH_SYNC_RESULT.wrote.length ? ('写入 ' + GH_SYNC_RESULT.wrote.join(' ')) : '三方一致')
+          + '</span>';
+  }
   if(soft.length) segs.push('<b>已提交，等生效</b>' + soft.join('、'));
   if(ahead.length) segs.push('<b>待上传</b>' + ahead.join('、'));
   if(stale.length){
@@ -19284,6 +19320,8 @@ function syncHealthRun(){
     segs.push('<b>' + (worst >= 2 ? '已 ' + worst + ' 天没记' : '今天还没记') + '</b>' + parts.join('、'));
   }
   var html = segs.join('　');
+  if(okSeg && !ahead.length) html = okSeg + (html ? '　' + html : '');
+  else if(okSeg && ahead.length) html = html;   
   if(GH_LAST_ERR){
     box.className = 'sync-hint hot';
     box.style.display = 'flex';
@@ -19295,7 +19333,7 @@ function syncHealthRun(){
   }else if(html && !ahead.length && off.length){
     html += '（' + off.join('、') + ' 未核对）';
   }
-  box.className = 'sync-hint' + (ahead.length ? ' hot' : '');
+  box.className = 'sync-hint' + (ahead.length ? ' hot' : (okSeg ? ' ok' : ''));
   if(!html){ box.style.display = 'none'; box.innerHTML = ''; return; }
   box.style.display = 'flex';
   box.innerHTML = html;
@@ -20323,6 +20361,7 @@ try{ setTimeout(function(){ try{ syncHealthRun(); }catch(e){} }, 9000); }catch(e
 try{ setTimeout(function(){ try{ syncHealthRun(); }catch(e){} }, 16000); }catch(e){}
 
 try{ setTimeout(function(){ try{ ghAutoSyncAll(); }catch(e){} }, 13000); }catch(e){}
+try{ setTimeout(function(){ try{ ghBtnSync(); }catch(e){} }, 600); }catch(e){}
 
 
 
