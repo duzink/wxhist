@@ -3750,7 +3750,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1714';
+var BUILD_VER = '1225_1806';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -3892,8 +3892,24 @@ function parseNmcAlarm(json){
       type: type,
       local: title.indexOf(NMC_CITY_KW) >= 0,
       
-      citywide: (title.indexOf(NMC_CITY_KW) < 0)
-        && !!NMC_PARENT_KW && NMC_PARENT_KW !== NMC_CITY_KW && title.indexOf(NMC_PARENT_KW) >= 0,
+
+
+
+
+
+      citywide: (function(){
+        if(title.indexOf(NMC_CITY_KW) >= 0) return false;
+        if(!NMC_PARENT_KW || NMC_PARENT_KW === NMC_CITY_KW) return false;
+        var at = title.indexOf(NMC_PARENT_KW);
+        if(at < 0) return false;
+        var tail = title.slice(at + NMC_PARENT_KW.length).replace(/^市/, '');
+        var sub = /^([\u4e00-\u9fa5]{2,4}?(?:市|区|县|旗))/.exec(tail);
+        if(sub){
+          var nm = sub[1], cur = NMC_CITY_KW;
+          if(nm !== cur && nm !== cur + '区' && nm !== cur + '县' && nm !== cur + '市') return false;
+        }
+        return true;
+      })(),
       alertid: it.alertid || '',
       url: it.url ? ('https://www.nmc.cn' + it.url) : ''
     });
@@ -4915,7 +4931,7 @@ var GH_LAST_ERR = '';
 
 var GH_WROTE = {};
 var GH_SYNC_RESULT = { t: 0, wrote: [] };
-var GH_LABEL = { ward: '衣库', skin: '皮温', sky: '标定' };
+var GH_LABEL = { ward: '衣库', skin: '皮温', sky: '阴晴' };
 function ghMarkSynced(){
   var w = [], k;
   for(k in GH_WROTE){ if(Object.prototype.hasOwnProperty.call(GH_WROTE, k)) w.push(GH_LABEL[k] || k); }
@@ -5235,7 +5251,7 @@ function ghPushNow(which, cb){
 
 function ghAutoSyncAll(){
   if(!ghHas()) return;
-  var names = [['ward', '衣库'], ['skin', '皮温'], ['sky', '标定']];
+  var names = [['ward', '衣库'], ['skin', '皮温'], ['sky', '阴晴']];
   var bad = [];
   GH_WROTE = {};
   var left = names.length;
@@ -8628,7 +8644,7 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
 
   
   renderSkyVote(now, cy, hf);
-  try{ renderSkyCal(); }catch(e){ try{ log('标定面板失败：' + e.message); }catch(e2){} }
+  try{ renderSkyCal(); }catch(e){ try{ log('阴晴面板失败：' + e.message); }catch(e2){} }
 }
 
 
@@ -8744,7 +8760,7 @@ function calPush(now, cy, hf, skyN){
            lab:null });
   if(a.length > 300) a = a.slice(a.length - 300);
   calSave(a);
-  }catch(e){ try{ log('标定写入失败：' + e.message); }catch(e2){} }
+  }catch(e){ try{ log('阴晴写入失败：' + e.message); }catch(e2){} }
 }
 function calExport(){
   var a = calLoad();
@@ -8756,7 +8772,7 @@ function calExport(){
     ae.href = url; ae.download = 'aiorme_skycal_' + BUILD_VER + '.json';
     document.body.appendChild(ae); ae.click();
     setTimeout(function(){ URL.revokeObjectURL(url); if(ae.parentNode) ae.parentNode.removeChild(ae); }, 400);
-  }catch(e){ log('标定导出失败：' + e); }
+  }catch(e){ log('阴晴导出失败：' + e); }
 }
 
 
@@ -8827,7 +8843,7 @@ function calPullRemote(){
       syncMark('sky', mx);
     }catch(e0){}
     var add = calMergeRemote(rec);
-    if(add){ try{ log('标定：云端并入 ' + add + ' 条'); }catch(e){} try{ renderSkyCal(); }catch(e2){} }
+    if(add){ try{ log('阴晴：云端并入 ' + add + ' 条'); }catch(e){} try{ renderSkyCal(); }catch(e2){} }
   });
 }
 
@@ -8835,7 +8851,7 @@ function calPullRemote(){
 
 function calToGithub(){
   var a = calLoad();
-  if(!a.length){ alert('本机没有标定记录可存。'); return; }
+  if(!a.length){ alert('本机没有阴晴记录可存。'); return; }
   var btn = document.querySelector('[data-calact="github"]');
   var oldTxt = btn ? btn.textContent : '';
   if(btn) btn.textContent = '正在查云端…';
@@ -8887,8 +8903,8 @@ function calChunkByChars(list, budget){
 function calSend(send, localN, cloudN, restN, forceClip){
   if(ghHas()){
     ghPushNow('sky', function(r){
-      if(r && r.same){ alert('标定云端已包含本机全部记录，没有新增。'); return; }
-      if(r && r.ok === 1){ sentMark('sky'); alert('标定已直接写入 GitHub，不用再去点 Create issue。'); return; }
+      if(r && r.same){ alert('阴晴云端已包含本机全部记录，没有新增。'); return; }
+      if(r && r.ok === 1){ sentMark('sky'); alert('阴晴已直接写入 GitHub，不用再去点 Create issue。'); return; }
       alert('写入失败（' + ((r && r.error) || '未知') + '）。令牌是否还有该仓库 Contents 读写权限？');
     });
     return;
@@ -8985,7 +9001,7 @@ function renderSkyCal(){
     else if(rt > secondRate){ secondRate = rt; }
   });
   var rows = a.slice(-6);
-  var h = '<div class="sv-h"><span class="k">现象标定 · 你看到的</span>'
+  var h = '<div class="sv-h"><span class="k">现象阴晴 · 你看到的</span>'
     + '<span class="badge' + ((nBad || a.length >= 270) ? ' warn' : '') + '">' + a.length + ' 条 · 标 ' + nLab
     + (nLab ? (nBad ? ' · 不符 ' + nBad : ' · 全符') : '')
     + (a.length >= 270 ? ' · 近上限 ' + a.length + '/300，先导出' : '') + '</span></div>';
@@ -9057,7 +9073,7 @@ function renderSkyCal(){
         return;
       }
       if(act === 'clear'){
-        if(window.confirm('清空本机标定记录？\n\n云端 data/x7q2m9vk/skycal.json 里的不受影响，重新打开或点「从云端取回」会并回来。')){ calSave([]); renderSkyCal(); }
+        if(window.confirm('清空本机阴晴记录？\n\n云端 data/x7q2m9vk/skycal.json 里的不受影响，重新打开或点「从云端取回」会并回来。')){ calSave([]); renderSkyCal(); }
         return;
       }
       var i2 = +tg.getAttribute('data-cal'), lab = tg.getAttribute('data-lab');
@@ -19503,7 +19519,7 @@ function wardFromGithub(){
 
 
 var SYNC_SEEN = {};
-var SYNC_SRC = [['ward', '衣库'], ['skin', '皮温'], ['sky', '标定']];
+var SYNC_SRC = [['ward', '衣库'], ['skin', '皮温'], ['sky', '阴晴']];
 
 
 var SYNC_JUDGE = { ward: 1, skin: 1 };
@@ -19590,7 +19606,7 @@ function syncHealthRun(){
       if(m.l && m.r && m.l > m.r){
         var lagD = (Date.parse(m.l + 'T00:00:00+08:00') - Date.parse(m.r + 'T00:00:00+08:00')) / 86400000;
         if(lagD >= SYNC_SKY_LAG){
-          ahead.push('标定（云端停在 ' + m.r.slice(5) + '，落后 ' + Math.round(lagD) + ' 天）');
+          ahead.push('阴晴（云端停在 ' + m.r.slice(5) + '，落后 ' + Math.round(lagD) + ' 天）');
         }
       }
       continue;
@@ -21157,8 +21173,13 @@ function toTopGo(){
         var p1=ab.querySelector('.pre-warn')||ab.querySelector('.ta-item');
         if(p1){
           var t0=String(p1.textContent||'').replace(/\s+/g,' ').trim();
-          var cut=t0.search(/[，。]/);
-          w=cut>0?t0.slice(0,cut):t0;
+          
+
+
+          if(!/官方预警/.test(t0)){
+            var cut=t0.search(/[，。]/);
+            w=cut>0?t0.slice(0,cut):t0;
+          }
         }
       }
       if(w.length>40) w=w.slice(0,40)+'…';
