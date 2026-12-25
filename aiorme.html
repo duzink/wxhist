@@ -1566,6 +1566,17 @@ html,body{overflow-anchor:none;}
     
     <section class="card hero">
       
+      
+
+      <div class="today-fit" id="card-today">
+        <div class="today-fit-h"><span class="k">今日穿搭<em class="kn">骑行动态决策</em></span><span class="fit-band" id="today-fit-band">--</span></div>
+        <div class="of-items" id="today-fit-items"><span class="of-item">--</span></div>
+        <details class="fold" id="fitstatic-fold" style="display:none;">
+          <summary>静止档与骑行档差在哪（点开）</summary>
+          <div class="fit-static" id="today-fit-static" style="display:none;"></div>
+        </details>
+        <div class="note fit-note" id="fit-note" style="display:none;"></div>
+      </div>
       <div class="livebar" id="livebar" title="五源融合当前气温（国家站锚 + 和风/彩云/华风格点 + OM 偏移），未做任何体感修正；中央气象台站网实况在下方校核卡，两者口径不同，差 1–2℃ 属正常">
         <div class="lb-row">
           <span class="lb-k">实况</span>
@@ -1611,15 +1622,6 @@ html,body{overflow-anchor:none;}
             <span class="chip" id="daily-tom-delta" data-base="较今天日均" title="对比今天全天平均静止体感；基准是日均，不是上面此刻的大字。↓ 更冷，↑ 更暖">较今天日均 <b>--</b></span>
           </div>
         </div>
-      </div>
-      <div class="today-fit" id="card-today">
-        <div class="today-fit-h"><span class="k">今日穿搭<em class="kn">骑行动态决策</em></span><span class="fit-band" id="today-fit-band">--</span></div>
-        <div class="of-items" id="today-fit-items"><span class="of-item">--</span></div>
-        <details class="fold" id="fitstatic-fold" style="display:none;">
-          <summary>静止档与骑行档差在哪（点开）</summary>
-          <div class="fit-static" id="today-fit-static" style="display:none;"></div>
-        </details>
-        <div class="note fit-note" id="fit-note" style="display:none;"></div>
       </div>
       
       
@@ -3796,7 +3798,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_0009';
+var BUILD_VER = '1226_0043';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -4973,6 +4975,7 @@ function keySet(k, v){ try{ localStorage.setItem('aiorme.key.' + k, (v || '').tr
 
 var GH_REPO = 'duzink/wxhist', GH_BRANCH = 'main', GH_DIR = 'data/x7q2m9vk/';
 var GH_ONCE = {};
+var __wardSig = '';   
 var GH_LAST_ERR = '';
 
 var GH_WROTE = {};
@@ -5127,13 +5130,19 @@ function ghGet(name){
         if(ex){ ghExpSet(ex); }
         try{ ghExpRender(); }catch(e4){}
       }catch(e3){}
+      
+
+
+
+      if(!r.ok && r.status !== 404) return { fail: r.status };
       return r.ok ? r.json() : null;
     })
     .then(function(j){
+      if(j && j.fail) return j;
       if(!j || typeof j.content !== 'string') return null;
       return { data: JSON.parse(_b64d(j.content)), sha: j.sha };
     })
-    .catch(function(){ return null; });
+    .catch(function(){ return { fail: 'net' }; });
 }
 function ghPut(name, obj, sha, msg){
   var t = ghTok();
@@ -5249,6 +5258,9 @@ function ghSyncOne(name, packFn, mergeFn, cb){
   var pack;
   try{ pack = packFn(); }catch(e){ if(cb) cb({ error: 'pack' }); return; }
   ghGet(name).then(function(c){
+    
+
+    if(c && c.fail){ if(cb) cb({ error: 'read' }); return; }
     var base = c && c.data ? c.data : null;
     var merged = mergeFn(base, pack);
     if(base && _noMeta(base) === _noMeta(merged)){ if(cb) cb({ same: 1 }); return; }
@@ -5276,8 +5288,13 @@ function ghPushNow(which, cb){
       try{
         var L = syncLocalDays();
         if(SYNC_SEEN[which]){
-          SYNC_SEEN[which].l = String(L[which] || '');
-          SYNC_SEEN[which].r = String(L[which] || '');
+          var _l = String(L[which] || ''), _old = String(SYNC_SEEN[which].r || '');
+          SYNC_SEEN[which].l = _l;
+          
+
+
+
+          SYNC_SEEN[which].r = (_old > _l) ? _old : _l;
         }
       }catch(e){}
       try{ syncHealthRun(); }catch(e2){}
@@ -5305,6 +5322,10 @@ function ghAutoSyncAll(){
     left--;
     if(left > 0) return;
     GH_LAST_ERR = bad.length ? bad.join('；') : '';
+    
+
+
+    try{ if(!GH_LAST_ERR) ghMarkSynced(); }catch(e9){}
     try{ ghBtnSync(); }catch(e0){}
     try{ syncHealthRun(); }catch(e){}
   }
@@ -5312,14 +5333,30 @@ function ghAutoSyncAll(){
     (function(k, lb){
       if(GH_ONCE[k]){ done(); return; }
       GH_ONCE[k] = 1;
-      ghPushNow(k, function(r){
+      var settled = false;
+      function once(r){
+        if(settled) return;
+        settled = true;
         if(r && r.error){
-          if(r.error === 401) bad.push(lb + ' 令牌无效或已过期');
-          else if(r.error === 404) bad.push(lb + ' 令牌没授权这个仓库');
-          else if(r.error === 403) bad.push(lb + ' 令牌缺 Contents 读写权限');
+          
+
+
+          var ec = r.error;
+          if(ec === 401) bad.push(lb + ' 令牌无效或已过期');
+          else if(ec === 404) bad.push(lb + ' 令牌没授权这个仓库');
+          else if(ec === 403) bad.push(lb + ' 令牌缺 Contents 读写权限');
+          else if(ec === 422) bad.push(lb + ' 云端文件已被别处改写（下次打开会重取）');
+          else if(ec === 'pack') bad.push(lb + ' 本地打包失败');
+          else if(ec === 'read') bad.push(lb + ' 这次没读到云端（网络或限流）');
+          else if(ec === 'timeout') bad.push(lb + ' 15 秒没回应（网络太慢或接口限流）');
+          else bad.push(lb + ' 写入失败（' + ec + '）');
         }
         done();
-      });
+      }
+      
+
+      setTimeout(function(){ once({ error: 'timeout' }); }, 15000);
+      ghPushNow(k, once);
     })(names[i][0], names[i][1]);
   }
 }
@@ -19886,7 +19923,7 @@ function syncHealthRun(){
 
 
     okSeg = '<span class="sn-ok">已同步 ' + hh + ' · 三份数据都齐'
-          + (GH_SYNC_RESULT.wrote.length ? ('（这次传了 ' + GH_SYNC_RESULT.wrote.join('、') + '）') : '')
+          + (GH_SYNC_RESULT.wrote.length ? ('（这次传了 ' + GH_SYNC_RESULT.wrote.join('、') + '）') : '（本次无变化）')
           + '</span>';
   }
   if(soft.length) segs.push('<b>已提交，等生效</b>' + soft.join('、'));
@@ -19906,7 +19943,7 @@ function syncHealthRun(){
   if(GH_LAST_ERR){
     box.className = 'sync-hint hot';
     box.style.display = 'block';
-    box.innerHTML = '<b>同步失败</b>' + GH_LAST_ERR + '　（本机数据没动，改好令牌再刷新）';
+    box.innerHTML = '<b>同步没走完</b>' + GH_LAST_ERR + '　（本机数据没动，下次打开会重试）';
     return;
   }
   if(!html && !anyOk){
@@ -20529,6 +20566,17 @@ function renderWardPanel(){
   wardLoad();
   try{ sockMigrateNames(); }catch(e){}
   try{ mig21Boot(); }catch(e){}
+  
+
+
+
+
+  try{
+    var __ws = JSON.stringify([wardDb.day, wardDb.custom, wardDb.fit, wardDb.sockAdd,
+      wardDb.del, wardSeason, wardViewDate, (wardDraft && wardDraft.sel) || null]);
+    if(__ws === __wardSig) return;
+    __wardSig = __ws;
+  }catch(e0){}
   var today = ymd(new Date());
   var tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
   var tomKey = ymd(tomorrow);
