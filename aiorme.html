@@ -3748,7 +3748,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1537';
+var BUILD_VER = '1225_1557';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -19450,7 +19450,9 @@ function syncHealthRun(){
     var hh = ('0' + tr.getHours()).slice(-2) + ':' + ('0' + tr.getMinutes()).slice(-2);
     
 
-    okSeg = '<span class="sn-ok">已同步 ' + hh + ' · 三个源都齐'
+
+
+    okSeg = '<span class="sn-ok">已同步 ' + hh + ' · 三份数据都齐'
           + (GH_SYNC_RESULT.wrote.length ? ('（这次传了 ' + GH_SYNC_RESULT.wrote.join('、') + '）') : '')
           + '</span>';
   }
@@ -19475,7 +19477,7 @@ function syncHealthRun(){
     return;
   }
   if(!html && !anyOk){
-    html = '<b>同步</b>云端这次没连上，三个源都没核对（不影响已有数据）。';
+    html = '<b>同步</b>云端这次没连上，三份数据都没核对（不影响已有数据）。';
   }else if(html && !ahead.length && off.length){
     html += '（' + off.join('、') + ' 未核对）';
   }
