@@ -1962,10 +1962,13 @@ html,body{overflow-anchor:none;}
 .lb-note{margin-top:6px !important;}
 
 
-.sync-hint{display:none; align-items:flex-start; gap:7px; margin:8px 0 0; padding:7px 12px;
+
+
+
+.sync-hint{display:none; margin:8px 0 0; padding:7px 12px;
   border-radius:10px; background:rgba(230,180,90,.07); border:1px solid rgba(230,180,90,.26);
-  color:#d9c08c; font-size:11.5px; line-height:1.55;}
-.sync-hint b{color:#f0d9a8; font-weight:600; margin-right:4px; white-space:nowrap;}
+  color:#d9c08c; font-size:11.5px; line-height:1.55; overflow-wrap:anywhere;}
+.sync-hint b{color:#f0d9a8; font-weight:600; margin-right:4px;}
 .sync-hint.hot{background:rgba(232,142,92,.09); border-color:rgba(232,142,92,.32); color:#e6b79c;}
 .sync-hint.hot b{color:#f2c3a4;}
 
@@ -1978,7 +1981,7 @@ html,body{overflow-anchor:none;}
   background:rgba(120,200,150,.13); color:#8fe0b4; border:1px solid rgba(120,200,150,.28);}
 
 .sync-hint.ok{background:rgba(120,200,150,.055); border-color:rgba(120,200,150,.22);}
-.sync-hint .sn-ok{color:#8fe0b4; white-space:nowrap;}
+.sync-hint .sn-ok{color:#8fe0b4;}
 
 
 .duo-sum .ds-row{padding:6px 12px !important;}
@@ -3793,7 +3796,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_2350';
+var BUILD_VER = '1226_0009';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -19902,7 +19905,7 @@ function syncHealthRun(){
   else if(okSeg && ahead.length) html = html;   
   if(GH_LAST_ERR){
     box.className = 'sync-hint hot';
-    box.style.display = 'flex';
+    box.style.display = 'block';
     box.innerHTML = '<b>同步失败</b>' + GH_LAST_ERR + '　（本机数据没动，改好令牌再刷新）';
     return;
   }
@@ -19913,7 +19916,7 @@ function syncHealthRun(){
   }
   box.className = 'sync-hint' + (ahead.length ? ' hot' : (okSeg ? ' ok' : ''));
   if(!html){ box.style.display = 'none'; box.innerHTML = ''; return; }
-  box.style.display = 'flex';
+  box.style.display = 'block';
   box.innerHTML = html;
 }
 
