@@ -3748,7 +3748,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1514';
+var BUILD_VER = '1225_1537';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -19448,8 +19448,10 @@ function syncHealthRun(){
   if(GH_SYNC_RESULT.t){
     var tr = new Date(GH_SYNC_RESULT.t);
     var hh = ('0' + tr.getHours()).slice(-2) + ':' + ('0' + tr.getMinutes()).slice(-2);
-    okSeg = '<span class="sn-ok">已同步 ' + hh + ' · '
-          + (GH_SYNC_RESULT.wrote.length ? ('写入 ' + GH_SYNC_RESULT.wrote.join(' ')) : '三方一致')
+    
+
+    okSeg = '<span class="sn-ok">已同步 ' + hh + ' · 三个源都齐'
+          + (GH_SYNC_RESULT.wrote.length ? ('（这次传了 ' + GH_SYNC_RESULT.wrote.join('、') + '）') : '')
           + '</span>';
   }
   if(soft.length) segs.push('<b>已提交，等生效</b>' + soft.join('、'));
