@@ -2049,6 +2049,10 @@ html,body{overflow-anchor:none;}
             <label for="hfKey">华风 Key</label>
             <input type="text" id="hfKey" placeholder="留空则不启用华风校核源" autocomplete="off" spellcheck="false">
           </div>
+          <div class="field" style="margin-top:9px;">
+            <label for="ghToken">GitHub 令牌（同步用）</label>
+            <input type="text" id="ghToken" placeholder="只勾 wxhist 仓库 Contents 读写；留空则仍走手动提交页" autocomplete="off" spellcheck="false">
+          </div>
           <div class="key-bad" id="key-bad" style="display:none;"></div>
           <button class="dbtn ok" style="margin:9px 0 0;" onclick="saveKeys()">保存密钥并刷新</button>
           <div class="note" style="margin-top:6px;">密钥只存在本机浏览器，不写进文件、不上传。换浏览器或清缓存需重填。</div>
@@ -3729,7 +3733,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1400';
+var BUILD_VER = '1225_1423';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -4883,12 +4887,204 @@ function geoReverse(lat, lon){
 
 function keyGet(k){ try{ return (localStorage.getItem('aiorme.key.' + k) || '').trim(); }catch(e){ return ''; } }
 function keySet(k, v){ try{ localStorage.setItem('aiorme.key.' + k, (v || '').trim()); }catch(e){} }
+
+
+
+
+
+var GH_REPO = 'duzink/wxhist', GH_BRANCH = 'main', GH_DIR = 'data/x7q2m9vk/';
+var GH_ONCE = {};
+function ghTok(){ return keyGet('gh'); }
+function ghHas(){ return !!ghTok(); }
+function _b64e(str){
+  try{
+    var bytes = new TextEncoder().encode(str), out = '';
+    for(var i = 0; i < bytes.length; i++) out += String.fromCharCode(bytes[i]);
+    return btoa(out);
+  }catch(e){ return btoa(unescape(encodeURIComponent(str))); }
+}
+function _b64d(b64){
+  var bin = atob(String(b64 || '').replace(/[\r\n\s]/g, ''));
+  try{
+    var arr = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(arr);
+  }catch(e){ return decodeURIComponent(escape(bin)); }
+}
+function ghGet(name){
+  var t = ghTok();
+  if(!t) return Promise.resolve(null);
+  var u = 'https://api.github.com/repos/' + GH_REPO + '/contents/' + GH_DIR + name
+        + '?ref=' + GH_BRANCH + '&t=' + Date.now();
+  return fetch(u, { cache: 'no-store', headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json' } })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      if(!j || typeof j.content !== 'string') return null;
+      return { data: JSON.parse(_b64d(j.content)), sha: j.sha };
+    })
+    .catch(function(){ return null; });
+}
+function ghPut(name, obj, sha, msg){
+  var t = ghTok();
+  if(!t) return Promise.resolve({ error: 'no-token' });
+  var u = 'https://api.github.com/repos/' + GH_REPO + '/contents/' + GH_DIR + name;
+  var body = { message: msg || ('auto: ' + name), content: _b64e(JSON.stringify(obj)), branch: GH_BRANCH };
+  if(sha) body.sha = sha;
+  return fetch(u, {
+    method: 'PUT',
+    headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  }).then(function(r){
+    return r.ok ? { ok: 1 } : { error: r.status };
+  }).catch(function(e){ return { error: String((e && e.message) || e) }; });
+}
+
+function _noMeta(o){
+  if(!o) return '';
+  var c = JSON.parse(JSON.stringify(o));
+  delete c.at; delete c.updated; delete c.pushed;
+  return JSON.stringify(c);
+}
+function _wdLayers(d){
+  if(!d || typeof d !== 'object') return 0;
+  var n = 0;
+  for(var k in d){ if(Object.prototype.hasOwnProperty.call(d, k) && k.charAt(0) !== '_') n++; }
+  return n;
+}
+function ghMergeSkin(old, neu){
+  old = old || null; neu = neu || {};
+  var by = {}, k;
+  var oi = (old && (old.rec || old.items)) || [];
+  var ni = (neu.rec || neu.items) || [];
+  for(var i = 0; i < oi.length; i++){ k = oi[i] && oi[i].date; if(k) by[k] = oi[i]; }
+  for(var j = 0; j < ni.length; j++){ k = ni[j] && ni[j].date; if(k) by[k] = ni[j]; }
+  var all = [];
+  for(k in by){ if(Object.prototype.hasOwnProperty.call(by, k)) all.push(by[k]); }
+  all.sort(function(a, b){ return String(a.date).localeCompare(String(b.date)); });
+  var res = {};
+  if(old) for(var q in old){ if(Object.prototype.hasOwnProperty.call(old, q)) res[q] = old[q]; }
+  for(var w in neu){ if(Object.prototype.hasOwnProperty.call(neu, w) && w !== 'rec' && w !== 'items') res[w] = neu[w]; }
+  res.items = all;
+  res.rec = all;
+  return res;
+}
+function ghMergeWard(old, neu){
+  old = old || {}; neu = neu || {};
+  var res = {}, k;
+  for(k in old){ if(Object.prototype.hasOwnProperty.call(old, k)) res[k] = old[k]; }
+  for(k in neu){ if(Object.prototype.hasOwnProperty.call(neu, k) && k !== 'day' && k !== 'custom') res[k] = neu[k]; }
+  var od = old.day || {}, nd = neu.day || {}, day = {};
+  for(k in od){ if(Object.prototype.hasOwnProperty.call(od, k)) day[k] = od[k]; }
+  for(k in nd){
+    if(!Object.prototype.hasOwnProperty.call(nd, k)) continue;
+    var nv = nd[k], ov = day[k];
+    if(!ov){ day[k] = nv; continue; }
+    if(_wdLayers(nv) >= _wdLayers(ov)){ day[k] = nv; continue; }
+    var m = {}, a, b;
+    for(a in ov){ if(Object.prototype.hasOwnProperty.call(ov, a)) m[a] = ov[a]; }
+    for(b in nv){ if(Object.prototype.hasOwnProperty.call(nv, b)) m[b] = nv[b]; }
+    day[k] = m;
+  }
+  res.day = day;
+  var oc = old.custom || {}, nc = neu.custom || {}, custom = {}, r;
+  for(r in oc){ if(Object.prototype.hasOwnProperty.call(oc, r)) custom[r] = (oc[r] || []).slice(); }
+  for(r in nc){
+    if(!Object.prototype.hasOwnProperty.call(nc, r)) continue;
+    var arr = custom[r] || [], nIn = nc[r] || [];
+    for(var i2 = 0; i2 < nIn.length; i2++){
+      var hit = -1;
+      for(var j2 = 0; j2 < arr.length; j2++){ if(arr[j2] && nIn[i2] && arr[j2].id === nIn[i2].id){ hit = j2; break; } }
+      if(hit >= 0) arr[hit] = nIn[i2]; else arr.push(nIn[i2]);
+    }
+    custom[r] = arr;
+  }
+  if(Object.keys(custom).length) res.custom = custom;
+  var flat = ['base', 'note', 'fit', 'sockAdd', 'del'];
+  for(var f = 0; f < flat.length; f++){
+    var fk = flat[f], o2 = old[fk] || {}, n2 = neu[fk] || {}, mm = {}, p;
+    for(p in o2){ if(Object.prototype.hasOwnProperty.call(o2, p)) mm[p] = o2[p]; }
+    for(p in n2){ if(Object.prototype.hasOwnProperty.call(n2, p)) mm[p] = n2[p]; }
+    if(Object.keys(mm).length) res[fk] = mm;
+  }
+  return res;
+}
+function ghMergeSky(old, neu){
+  old = old || {}; neu = neu || {};
+  var have = {}, rec = [], add = 0, i;
+  var o = old.rec || [], n = neu.rec || [];
+  for(i = 0; i < o.length; i++){ if(o[i] && o[i].t && !have[o[i].t]){ have[o[i].t] = 1; rec.push(o[i]); } }
+  for(i = 0; i < n.length; i++){
+    if(n[i] && n[i].t && !have[n[i].t]){ have[n[i].t] = 1; rec.push(n[i]); add++; }
+  }
+  return { app: 'aiorme', kind: 'skycal', v: 1, rec: rec, updated: (neu && neu.at) || old.updated || '', pushed: add };
+}
+
+function ghSyncOne(name, packFn, mergeFn, cb){
+  if(!ghHas()){ if(cb) cb({ skip: 1 }); return; }
+  var pack;
+  try{ pack = packFn(); }catch(e){ if(cb) cb({ error: 'pack' }); return; }
+  ghGet(name).then(function(c){
+    var base = c && c.data ? c.data : null;
+    var merged = mergeFn(base, pack);
+    if(base && _noMeta(base) === _noMeta(merged)){ if(cb) cb({ same: 1 }); return; }
+    ghPut(name, merged, c && c.sha, 'auto: ' + name + ' ' + new Date().toISOString().slice(0, 16))
+      .then(function(r){ if(cb) cb(r || {}); });
+  });
+}
+function ghPushNow(which, cb){
+  
+
+  function wrap(r){
+    if(r && r.ok === 1){
+      try{
+        var L = syncLocalDays();
+        if(SYNC_SEEN[which]){
+          SYNC_SEEN[which].l = String(L[which] || '');
+          SYNC_SEEN[which].r = String(L[which] || '');
+        }
+      }catch(e){}
+      try{ syncHealthRun(); }catch(e2){}
+    }
+    if(cb) cb(r);
+  }
+  if(which === 'skin') ghSyncOne('skin.json', function(){
+    return { app: 'aiorme', kind: 'skin', at: skinNowStr(), items: SKIN_SAMPLES };
+  }, ghMergeSkin, wrap);
+  else if(which === 'ward') ghSyncOne('wardrobe.json', function(){
+    return wardPackBody();
+  }, ghMergeWard, wrap);
+  else if(which === 'sky') ghSyncOne('skycal.json', function(){
+    return { app: 'aiorme', kind: 'skycal', v: 1, at: humanStamp(), rec: calLoad() };
+  }, ghMergeSky, wrap);
+}
+
+function ghAutoSyncAll(){
+  if(!ghHas()) return;
+  var names = [['ward', '衣库'], ['skin', '皮温'], ['sky', '标定']];
+  var bad = [];
+  var left = names.length;
+  function done(){
+    left--;
+    if(left > 0) return;
+    try{ syncHealthRun(); }catch(e){}
+  }
+  for(var i = 0; i < names.length; i++){
+    (function(k, lb){
+      if(GH_ONCE[k]){ done(); return; }
+      GH_ONCE[k] = 1;
+      ghPushNow(k, function(r){
+        if(r && (r.error === 401 || r.error === 403)) bad.push(lb);
+        done();
+      });
+    })(names[i][0], names[i][1]);
+  }
+}
 function cyTokenNow(){
   var el = $('cyToken');
   return el ? (el.value || '').trim() : keyGet('cy');
 }
 function loadKeysFromStore(){
-  var m = [['apiKey','hf'], ['cyToken','cy'], ['hfKey','wcn']];
+  var m = [['apiKey','hf'], ['cyToken','cy'], ['hfKey','wcn'], ['ghToken','gh']];
   for(var i = 0; i < m.length; i++){
     var el = $(m[i][0]);
     if(el) el.value = keyGet(m[i][1]);
@@ -4899,6 +5095,7 @@ function saveKeys(){
   keySet('hf',  $('apiKey')  ? $('apiKey').value  : '');
   keySet('cy',  $('cyToken') ? $('cyToken').value : '');
   keySet('wcn', $('hfKey')   ? $('hfKey').value   : '');
+  keySet('gh',  $('ghToken') ? $('ghToken').value : '');
   HF_KEY = keyGet('wcn');
   window.__keyBad = 0;                 
   rebuildGeoUrls();
@@ -7424,6 +7621,16 @@ function skinNowStr(){
 }
 function skinToGithub(){
   var msg = $('sk-msg');
+  if(ghHas()){
+    if(msg) msg.textContent = '正在写入 GitHub…';
+    ghPushNow('skin', function(r){
+      if(!msg) return;
+      if(r && r.same){ msg.textContent = '云端已经是最新的，没有要写的。'; return; }
+      if(r && r.ok === 1){ sentMark('skin'); msg.textContent = '已直接写入 GitHub，不用再去点 Create issue。'; return; }
+      msg.textContent = '写入失败（' + ((r && r.error) || '未知') + '）。令牌是否还有该仓库 Contents 读写权限？';
+    });
+    return;
+  }
   var pack = { app: 'aiorme', kind: 'skin', at: skinNowStr(), items: SKIN_SAMPLES };
   var txt = JSON.stringify(pack);
   var title = 'skin ' + skinNowStr().replace(/\D/g, '').slice(0, 14);
@@ -7470,6 +7677,21 @@ function skinApplyRemote(o){
   return n;
 }
 function skinPullRemote(){
+  if(ghHas()){
+    
+    ghGet('skin.json').then(function(c){
+      if(!c || !c.data) return;
+      var o = c.data;
+      var n = skinApplyRemote(o);
+      if(n){ try{ renderSkin(); }catch(e){} }
+      try{
+        var it = (o.items || o.rec || []), mx = '';
+        for(var q = 0; q < it.length; q++){ var dq = String((it[q] && it[q].date) || ''); if(/^\d{4}-\d{2}-\d{2}$/.test(dq) && dq > mx) mx = dq; }
+        syncMark('skin', mx);
+      }catch(e2){}
+    });
+    return;
+  }
   var i = 0;
   function next(){
     if(i >= SKIN_GH_LIST.length) return;
@@ -8222,6 +8444,14 @@ function calPullOnce(){
         })
         .catch(function(){ next(); });
     }
+    if(ghHas()){
+      ghGet('skycal.json').then(function(c){
+        var rec = (c && c.data && Array.isArray(c.data.rec)) ? c.data.rec : null;
+        if(rec){ resolve(rec); return; }
+        next();
+      });
+      return;
+    }
     next();
   });
 }
@@ -8292,6 +8522,14 @@ function calChunkByChars(list, budget){
   return out;
 }
 function calSend(send, localN, cloudN, restN, forceClip){
+  if(ghHas()){
+    ghPushNow('sky', function(r){
+      if(r && r.same){ alert('标定云端已包含本机全部记录，没有新增。'); return; }
+      if(r && r.ok === 1){ sentMark('sky'); alert('标定已直接写入 GitHub，不用再去点 Create issue。'); return; }
+      alert('写入失败（' + ((r && r.error) || '未知') + '）。令牌是否还有该仓库 Contents 读写权限？');
+    });
+    return;
+  }
   var pack = { app: 'aiorme', kind: 'skycal', v: 1, at: humanStamp(), rec: send };
   var txt = JSON.stringify(pack);
   var title = 'skycal ' + String(pack.at || '').replace(/[-:\sT]/g, '').slice(0, 14);
@@ -18750,6 +18988,14 @@ var WARD_GH_LIST = [
 ];
 function wardToGithub(){
   wardLoad();
+  if(ghHas()){
+    ghPushNow('ward', function(r){
+      if(r && r.same){ alert('衣库云端已是最新，没有要写的。'); return; }
+      if(r && r.ok === 1){ sentMark('ward'); alert('衣库已直接写入 GitHub，不用再去点 Create issue。'); return; }
+      alert('写入失败（' + ((r && r.error) || '未知') + '）。令牌是否还有该仓库 Contents 读写权限？');
+    });
+    return;
+  }
   var pack = wardPackBody();
   var txt = JSON.stringify(pack);
   
@@ -18836,6 +19082,22 @@ function wardAtTS(s){
 function wardFromGithub(){
   wardLoad();
   if(!window.fetch) return;
+  if(ghHas()){
+    ghGet('wardrobe.json').then(function(c){
+      if(!c || !c.data || c.data.kind !== 'ward') return;
+      var o = c.data, remoteAt = String(o.at || '');
+      var rTS = wardAtTS(remoteAt), lTS = wardAtTS(String(wardDb.at || ''));
+      if(lTS > Date.now() + 600000) lTS = 0;
+      if(rTS && rTS <= lTS){ try{ syncMark('ward', syncMaxDay(o.day)); }catch(e){} return; }
+      if(!wardApplyRemote(o)) return;
+      wardDb.at = remoteAt;
+      wardSave(true);
+      try{ syncMark('ward', syncMaxDay(o.day)); }catch(e){}
+      try{ renderWardPanel(); }catch(e){}
+      try{ wardRefresh(); }catch(e){}
+    });
+    return;
+  }
   var idx = 0;
   function tryNext(){
     if(idx >= WARD_GH_LIST.length) return;
@@ -20033,6 +20295,8 @@ try{ setTimeout(function(){ try{ calPullRemote(); }catch(e){} }, 2600); }catch(e
 try{ setTimeout(function(){ try{ syncHealthRun(); }catch(e){} }, 9000); }catch(e){}
 
 try{ setTimeout(function(){ try{ syncHealthRun(); }catch(e){} }, 16000); }catch(e){}
+
+try{ setTimeout(function(){ try{ ghAutoSyncAll(); }catch(e){} }, 13000); }catch(e){}
 
 
 
