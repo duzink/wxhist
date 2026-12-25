@@ -3733,7 +3733,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1423';
+var BUILD_VER = '1225_1447';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -4894,6 +4894,7 @@ function keySet(k, v){ try{ localStorage.setItem('aiorme.key.' + k, (v || '').tr
 
 var GH_REPO = 'duzink/wxhist', GH_BRANCH = 'main', GH_DIR = 'data/x7q2m9vk/';
 var GH_ONCE = {};
+var GH_LAST_ERR = '';
 function ghTok(){ return keyGet('gh'); }
 function ghHas(){ return !!ghTok(); }
 function _b64e(str){
@@ -4939,11 +4940,25 @@ function ghPut(name, obj, sha, msg){
   }).catch(function(e){ return { error: String((e && e.message) || e) }; });
 }
 
+
+
+function _canon(v){
+  if(v === null || typeof v !== 'object') return v;
+  if(Object.prototype.toString.call(v) === '[object Array]'){
+    var arr = [];
+    for(var i = 0; i < v.length; i++) arr.push(_canon(v[i]));
+    return arr;
+  }
+  var ks = Object.keys(v).sort(), out = {};
+  for(var j = 0; j < ks.length; j++){
+    if(ks[j] === 'at' || ks[j] === 'updated' || ks[j] === 'pushed') continue;
+    out[ks[j]] = _canon(v[ks[j]]);
+  }
+  return out;
+}
 function _noMeta(o){
   if(!o) return '';
-  var c = JSON.parse(JSON.stringify(o));
-  delete c.at; delete c.updated; delete c.pushed;
-  return JSON.stringify(c);
+  return JSON.stringify(_canon(o));
 }
 function _wdLayers(d){
   if(!d || typeof d !== 'object') return 0;
@@ -5066,6 +5081,7 @@ function ghAutoSyncAll(){
   function done(){
     left--;
     if(left > 0) return;
+    GH_LAST_ERR = bad.length ? bad.join('；') : '';
     try{ syncHealthRun(); }catch(e){}
   }
   for(var i = 0; i < names.length; i++){
@@ -5073,7 +5089,11 @@ function ghAutoSyncAll(){
       if(GH_ONCE[k]){ done(); return; }
       GH_ONCE[k] = 1;
       ghPushNow(k, function(r){
-        if(r && (r.error === 401 || r.error === 403)) bad.push(lb);
+        if(r && r.error){
+          if(r.error === 401) bad.push(lb + ' 令牌无效或已过期');
+          else if(r.error === 404) bad.push(lb + ' 令牌没授权这个仓库');
+          else if(r.error === 403) bad.push(lb + ' 令牌缺 Contents 读写权限');
+        }
         done();
       });
     })(names[i][0], names[i][1]);
@@ -19264,6 +19284,12 @@ function syncHealthRun(){
     segs.push('<b>' + (worst >= 2 ? '已 ' + worst + ' 天没记' : '今天还没记') + '</b>' + parts.join('、'));
   }
   var html = segs.join('　');
+  if(GH_LAST_ERR){
+    box.className = 'sync-hint hot';
+    box.style.display = 'flex';
+    box.innerHTML = '<b>同步失败</b>' + GH_LAST_ERR + '　（本机数据没动，改好令牌再刷新）';
+    return;
+  }
   if(!html && !anyOk){
     html = '<b>同步</b>云端这次没连上，三个源都没核对（不影响已有数据）。';
   }else if(html && !ahead.length && off.length){
