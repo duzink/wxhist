@@ -3729,7 +3729,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1255';
+var BUILD_VER = '1225_1320';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -18922,7 +18922,13 @@ function syncLocalDays(){
 
 function syncMark(src, remoteDay){
   var L = syncLocalDays();
-  SYNC_SEEN[src] = { r: String(remoteDay || ''), l: String(L[src] || ''), ok: 1 };
+  var rec = { r: String(remoteDay || ''), l: String(L[src] || ''), ok: 1 };
+  
+
+  if(src === 'skin'){
+    try{ rec.ln = (JSON.parse(localStorage.getItem('AIORME_SKIN_SAMPLES') || '[]') || []).length; }catch(e){ rec.ln = 0; }
+  }
+  SYNC_SEEN[src] = rec;
 }
 function syncHealthRun(){
   var box = document.getElementById('sync-hint');
@@ -18952,7 +18958,7 @@ function syncHealthRun(){
 
     if(isFinite(t0) && now - t0 > 86400000){
       var dd = Math.floor((now - t0) / 86400000);
-      stale.push({ label: label, day: base, d: dd });
+      stale.push({ label: label, day: base, d: dd, ln: (k === 'skin' ? m.ln : undefined) });
     }
   }
   
@@ -18963,7 +18969,8 @@ function syncHealthRun(){
     var worst = 0, parts = [];
     for(var z = 0; z < stale.length; z++){
       if(stale[z].d > worst) worst = stale[z].d;
-      parts.push(stale[z].label + ' ' + stale[z].day.slice(5));
+      parts.push(stale[z].label + ' ' + stale[z].day.slice(5)
+        + (stale[z].ln !== undefined ? '（本机 ' + stale[z].ln + ' 条）' : ''));
     }
     segs.push('<b>' + (worst >= 2 ? '已 ' + worst + ' 天没记' : '今天还没记') + '</b>' + parts.join('、'));
   }
