@@ -3748,7 +3748,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1504';
+var BUILD_VER = '1225_1514';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -4979,9 +4979,14 @@ function ghExpText(){
   var left = ghExpLeft();
   var ymd = new Date(t);
   var md = ymd.getFullYear() + '年' + (ymd.getMonth() + 1) + '月' + ymd.getDate() + '日';
-  if(left <= 0) return { txt: '令牌已于 ' + md + ' 过期，请重新生成', cls: 'bad' };
-  if(left <= 14) return { txt: md + ' 到期 · 只剩 ' + left + ' 天，该换了', cls: 'warn' };
-  return { txt: md + ' 到期 · 还剩 ' + left + ' 天', cls: '' };
+  
+
+  var exact = 0;
+  try{ exact = +window.localStorage.getItem(GH_EXP_KEY) || 0; }catch(e3){ exact = 0; }
+  var q = exact ? '' : '约 ';
+  if(left <= 0) return { txt: q + md + ' 左右就过期了，请重新生成', cls: 'bad' };
+  if(left <= 14) return { txt: q + md + ' 到期 · 只剩 ' + left + ' 天，该换了', cls: 'warn' };
+  return { txt: q + md + ' 到期 · 还剩 ' + left + ' 天', cls: '' };
 }
 
 
@@ -5016,10 +5021,13 @@ function ghCheckToken(){
     try{
       if(!window.localStorage.getItem('aiorme.gh.ring')) ghExpReset();
     }catch(e1){}
-    var r2 = ghExpText();
+    var left2 = ghExpLeft(), exact2 = 0;
+    try{ exact2 = +window.localStorage.getItem(GH_EXP_KEY) || 0; }catch(e9){ exact2 = 0; }
     if(el){
-      el.textContent = '有效 · ' + (r2.txt || 'GitHub 没回过期时间，按一年算');
-      el.className = 'gh-exp' + (r2.cls ? ' ' + r2.cls : '');
+      el.textContent = left2 > 0
+        ? ('有效 · 还剩 ' + left2 + ' 天' + (exact2 ? '' : '（粗略按一年算）'))
+        : '有效 · 到期日没读到，按一年算';
+      el.className = 'gh-exp' + (left2 > 0 && left2 <= 14 ? ' warn' : '');
     }
     try{ ghBtnSync(); }catch(e2){}
   }).catch(function(){
@@ -5029,9 +5037,9 @@ function ghCheckToken(){
 function ghExpRender(){
   var el = document.getElementById('gh-exp-txt');
   if(!el) return;
-  if(!ghHas()){ el.textContent = ''; el.className = 'gh-exp'; return; }
+  if(!ghHas()){ el.textContent = '还没填令牌；填好后点右边「检查」'; el.className = 'gh-exp'; return; }
   var r = ghExpText();
-  el.textContent = r.txt || '有效期未知（下次联网同步后自动读出来）';
+  el.textContent = r.txt || '还没核对过，点右边「检查」核实一次';
   el.className = 'gh-exp' + (r.cls ? ' ' + r.cls : '');
 }
 function ghGet(name){
@@ -5052,7 +5060,8 @@ function ghGet(name){
             try{ if(!window.localStorage.getItem('aiorme.gh.seen')) window.localStorage.setItem('aiorme.gh.seen', String(Date.now())); }catch(e5){}
           }
         }
-        if(ex){ ghExpSet(ex); try{ ghExpRender(); }catch(e4){} }
+        if(ex){ ghExpSet(ex); }
+        try{ ghExpRender(); }catch(e4){}
       }catch(e3){}
       return r.ok ? r.json() : null;
     })
