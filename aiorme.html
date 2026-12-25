@@ -3801,7 +3801,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_0130';
+var BUILD_VER = '1226_0143';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -6930,9 +6930,10 @@ function finish(){
         
 
 
+
         var _d = new Date();
         var _hh = ('0' + _d.getHours()).slice(-2) + ':' + ('0' + _d.getMinutes()).slice(-2);
-        _h.innerHTML += '　<span style="opacity:.7">· ' + _hh + ' 自动 ' + _av + '/' + SRC_SLOTS + '</span>';
+        _h.innerHTML += ' <span style="opacity:.7">· 自动 ' + _hh + '</span>';
       }
     }catch(e){}
   }
@@ -10342,11 +10343,13 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   else if(hf && oknum(hf.temp) && hf.locSrc === 'name') parts.push('华风名匹配');
   else if(hf && oknum(hf.temp) && window.__nowFallback !== '华风·最近站点') parts.push('华风校');
   
-  else if(hfSub) parts.push('met.no代');
+
+
+  else if(hfSub) parts.push('met代');
   if(om && isFinite(omT)) parts.push(omCached ? 'OM缓存' : 'OM偏');
   var _avA = (fuMain ? fuMain.avail : 0) - (window.__arcNowFilled ? 1 : 0);
   if(_avA < 0) _avA = 0;
-  var src = parts.join(' · ') + '　' + _avA + '/' + SRC_SLOTS;
+  var src = parts.join('·') + '　' + _avA + '/' + SRC_SLOTS;
   var _arcF = '';
   try{
     if(window.__arc && window.__arc.ts){
@@ -10365,9 +10368,12 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   var _n = (fuMain ? fuMain.avail : 0) - (window.__arcNowFilled ? 1 : 0);
   if(_n < 0) _n = 0;
   
-  var _nTxt = _n + '/' + SRC_SLOTS + (hfSub ? '（1 代）' : '');
-  setHint('<span class="sn ' + ((_n === SRC_SLOTS && !hfSub) ? 'ok' : 'warn') + '">' + _nTxt + '</span>　<b>'
-        + esc(parts.join(' · ')) + '</b>');
+
+  var _nTxt = _n + '/' + SRC_SLOTS;
+  
+
+  setHint('<span class="sn ' + ((_n >= SRC_SLOTS) ? 'ok' : 'warn') + '">' + _nTxt + '</span> <b>'
+        + esc(parts.join('·')) + '</b>');
   
   if(__ovfTimer) clearTimeout(__ovfTimer);
   __ovfTimer = setTimeout(function(){ __ovfTimer = null; auditOverflow(); }, 900);
