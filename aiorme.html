@@ -3729,7 +3729,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1247';
+var BUILD_VER = '1225_1255';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -18880,6 +18880,8 @@ var SYNC_SRC = [['ward', '衣库'], ['skin', '皮温'], ['sky', '标定']];
 
 var SYNC_JUDGE = { ward: 1, skin: 1 };
 
+var SYNC_SKY_LAG = 2;
+
 function syncMaxDay(obj){
   var mx = '';
   if(!obj) return mx;
@@ -18931,6 +18933,17 @@ function syncHealthRun(){
     var k = SYNC_SRC[i][0], label = SYNC_SRC[i][1], m = SYNC_SEEN[k];
     if(!m || !m.ok){ off.push(label); continue; }
     anyOk++;
+    if(k === 'sky'){
+      
+
+      if(m.l && m.r && m.l > m.r){
+        var lagD = (Date.parse(m.l + 'T00:00:00+08:00') - Date.parse(m.r + 'T00:00:00+08:00')) / 86400000;
+        if(lagD >= SYNC_SKY_LAG){
+          ahead.push('标定（云端停在 ' + m.r.slice(5) + '，落后 ' + Math.round(lagD) + ' 天）');
+        }
+      }
+      continue;
+    }
     if(!SYNC_JUDGE[k]) continue;
     if(!m.l && !m.r) continue;                 
     if(m.l && m.r && m.l > m.r){ ahead.push(label + '（本机 ' + m.l.slice(5) + ' / 线上 ' + m.r.slice(5) + '）'); }
@@ -18942,24 +18955,25 @@ function syncHealthRun(){
       stale.push({ label: label, day: base, d: dd });
     }
   }
-  var html = '';
-  if(ahead.length){
-    html = '<b>待备份</b>本机有还没传到 GitHub 的记录：' + ahead.join('、') + '。点对应卡片的「存到 GitHub」补传。';
-    box.className = 'sync-hint hot';
-  }else if(!anyOk){
-    html = '<b>同步</b>云端这次没连上，三个源都没核对（不影响已有数据）。';
-    box.className = 'sync-hint';
-  }else if(stale.length){
+  
+
+  var segs = [];
+  if(ahead.length) segs.push('<b>待上传</b>' + ahead.join('、'));
+  if(stale.length){
     var worst = 0, parts = [];
     for(var z = 0; z < stale.length; z++){
       if(stale[z].d > worst) worst = stale[z].d;
       parts.push(stale[z].label + ' ' + stale[z].day.slice(5));
     }
-    html = '<b>已 ' + worst + ' 天没记</b>' + parts.join('、')
-         + '，本机与线上一致，今天还没有新记录。'
-         + (off.length ? '（' + off.join('、') + ' 未核对）' : '');
-    box.className = 'sync-hint';
+    segs.push('<b>' + (worst >= 2 ? '已 ' + worst + ' 天没记' : '今天还没记') + '</b>' + parts.join('、'));
   }
+  var html = segs.join('　');
+  if(!html && !anyOk){
+    html = '<b>同步</b>云端这次没连上，三个源都没核对（不影响已有数据）。';
+  }else if(html && !ahead.length && off.length){
+    html += '（' + off.join('、') + ' 未核对）';
+  }
+  box.className = 'sync-hint' + (ahead.length ? ' hot' : '');
   if(!html){ box.style.display = 'none'; box.innerHTML = ''; return; }
   box.style.display = 'flex';
   box.innerHTML = html;
