@@ -3794,7 +3794,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_2124';
+var BUILD_VER = '1225_2143';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -6272,13 +6272,23 @@ xchkStart();
 
 var HF_FAR_KM = 15;          
 function hfLocKey(){
-  if(HF_LOC_KEY) return Promise.resolve(HF_LOC_KEY);
+  
+
+
+  if(HF_LOC_KEY && HF_LOC_SRC === 'geo') return Promise.resolve(HF_LOC_KEY);
+  var _cached = HF_LOC_KEY, _lat0 = geoLat(), _lon0 = geoLon();   
   return xhrJSON('https://openapi.weathercn.com/locations/v1/cities/geoposition/search?apikey='
     + encodeURIComponent(HF_KEY) + '&q=' + geoLat() + ',' + geoLon() + '&language=zh-cn&details=true', null, 9000)
     .then(function(r){
       var it = (Array.isArray(r) ? r[0] : r) || {};
       var k = it && it.Key ? String(it.Key) : '';
       if(!k) throw new Error('geoposition 无 Key');
+      
+
+      if(geoLat() !== _lat0 || geoLon() !== _lon0){
+        log('华风定位：取点在途期间定位已变（' + _lat0 + ',' + _lon0 + ' → ' + geoLat() + ',' + geoLon() + '），本轮丢弃');
+        var _se = new Error('定位已变，丢弃旧城取点'); _se.__stale = true; throw _se;
+      }
       var gp = it.GeoPosition || {};
       HF_LOC_KEY = k;
       HF_LOC_SRC = 'geo';
@@ -6288,6 +6298,11 @@ function hfLocKey(){
       return k;
     })
     .then(null, function(e){
+      if(e && e.__stale) throw e;   
+      if(_cached){                  
+        log('华风定位：坐标取点失败（' + (e && e.message ? e.message : e) + '），沿用名称匹配点 ' + _cached);
+        return _cached;
+      }
       
       log('华风定位：坐标查询失败（' + (e && e.message ? e.message : e) + '），退回名称匹配');
       return xhrJSON('https://openapi.weathercn.com/locations/v1/cities/translate?apikey='
@@ -6406,6 +6421,8 @@ function loadHuaFeng(gen){
       isDay: (typeof cur.IsDayTime === 'boolean') ? cur.IsDayTime : null,
       hourly: (Array.isArray(hr) ? hr : []),
       daily: (dr && Array.isArray(dr.DailyForecasts) ? dr.DailyForecasts : []),
+      far: (isFinite(HF_LOC_DIST) && HF_LOC_DIST > HF_FAR_KM) ? HF_LOC_DIST : 0,
+      locSrc: HF_LOC_SRC || '',
       now: (function(){
         var d = nc && nc.Data ? nc.Data : null;
         if(!d) return null;
@@ -9478,7 +9495,10 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
 
   var qwFuse = window.__nowFallback ? NaN : t;
   var fuT = fuseValue(qwFuse, cyT, omT, 2.0, window.__arcNowFilled, '4 源均值');   
-  var hfT = (hf && isFinite(hf.temp)) ? hf.temp : NaN;
+  
+
+  var hfT = (hf && isFinite(hf.temp) && !hf.far) ? hf.temp : NaN;
+  if(hf && hf.far) log('华风实况：代表点距定位 ' + hf.far.toFixed(1) + ' km（> ' + HF_FAR_KM + '），只作参考位、不进融合');
   
 
 
@@ -10218,13 +10238,15 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   var _fbTag = window.__nowFallback === '华风·最近站点' ? '实况(华风站)'
              : window.__nowFallback === '中央气象台·固定站' ? '实况(站网)'
              : window.__nowFallback === 'Open-Meteo·模式格点' ? '实况(OM格点)' : '';
-  var parts = [_fbTag || (window.__arcFilled ? '和风(档)' : '和风(准)')];
+  var parts = [_fbTag || (window.__arcNowFilled ? '和风(档)' : '和风(准)')];
   if(cy && isFinite(cyT)) parts.push(cyCached ? '彩云(缓存·校)' : '彩云(校)');
-  if(hf && oknum(hf.temp) && window.__nowFallback !== '华风·最近站点') parts.push('华风(校)');
+  if(hf && oknum(hf.temp) && hf.far) parts.push('华风(远·参考)');
+  else if(hf && oknum(hf.temp) && hf.locSrc === 'name') parts.push('华风(名匹配·距未知)');
+  else if(hf && oknum(hf.temp) && window.__nowFallback !== '华风·最近站点') parts.push('华风(校)');
   
   else if(hfSub) parts.push('met.no(代)');
   if(om && isFinite(omT)) parts.push(omCached ? 'OM(缓存·偏移)' : 'OM(偏移)');
-  var _avA = (fuMain ? fuMain.avail : 0) - (window.__arcFilled ? 1 : 0);
+  var _avA = (fuMain ? fuMain.avail : 0) - (window.__arcNowFilled ? 1 : 0);
   if(_avA < 0) _avA = 0;
   var src = parts.join(' · ') + '　' + _avA + '/4';
   var _arcF = '';
@@ -10242,7 +10264,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   _fetchedAt = Date.now();
   if(!_tickTimer) _tickTimer = setInterval(tickCache, 1000);
   tickCache();
-  var _n = (fuMain ? fuMain.avail : 0) - (window.__arcFilled ? 1 : 0);
+  var _n = (fuMain ? fuMain.avail : 0) - (window.__arcNowFilled ? 1 : 0);
   if(_n < 0) _n = 0;
   
   var _nTxt = _n + '/4' + (hfSub ? '（1 代）' : '');
@@ -18420,8 +18442,8 @@ function renderFuse(fuT, fuH, fuW, fuRain, qwT, cyT, omT, omRainNow, hfT, fuMain
 
   
   setSrcSt('qw-badge',
-    window.__arcFilled ? 'warn' : (fm.status.qw === 'out' ? 'warn' : (fm.status.qw === 'miss' ? 'warn' : 'ok')),
-    window.__arcFilled ? '档案补 · 不计源'
+    window.__arcNowFilled ? 'warn' : (fm.status.qw === 'out' ? 'warn' : (fm.status.qw === 'miss' ? 'warn' : 'ok')),
+    window.__arcNowFilled ? '档案补 · 不计源'
       : (fm.status.qw === 'out' ? '离群已剔' : (fm.status.qw === 'miss' ? '缺失' : '准 · 权重 ' + wTxt(fm, 'qw'))));
   setSrcSt('om-badge', fm.status.om === 'miss' ? 'warn' : 'ok',
     fm.status.om === 'miss' ? '缺失' : '仅算 Δ');
@@ -18445,13 +18467,13 @@ function renderFuse(fuT, fuH, fuW, fuRain, qwT, cyT, omT, omRainNow, hfT, fuMain
   })();
 
   
-  var _avB = fm.avail - (window.__arcFilled ? 1 : 0);
+  var _avB = fm.avail - (window.__arcNowFilled ? 1 : 0);
   if(_avB < 0) _avB = 0;
   $('fu-avail').textContent = _avB + '/4';
   $('fu-avail').className = 'vv' + (_avB >= 3 ? '' : ' low');
-  $('fu-avail').title = window.__arcFilled
+  $('fu-avail').title = window.__arcNowFilled
     ? ('实况取自 Actions 档案（' + (window.__arcLabel || '') + '），和风本轮失败，不计入源数')
-    : (_avB >= 3 ? '四源中可用 ' + _avB + ' 个，满足推演条件' : '可用源不足 3 个，不出推演');
+    : (_avB >= 3 ? '四源中可用 ' + _avB + ' 个' : ('可用源 ' + _avB + ' 个（少于 3 个，按降级看，仍出值）'));
   var bi = biasInfo(), bparts = [], totN = 0, totLow = 0;
   for(var bk in bi){
     if(!Object.prototype.hasOwnProperty.call(bi, bk)) continue;
