@@ -3801,7 +3801,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_0143';
+var BUILD_VER = '1226_0744';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -8800,7 +8800,7 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
   }
   
 
-  var _srcCnt = realSrcs.length + (refName ? 1 : 0);
+  var _srcCnt = realSrcs.length;
   if(nLb) nLb.textContent = _srcCnt + ' / ' + SRC_SLOTS + ' 源' + (anyCached ? ' · 含缓存' : '')
       + (refName ? (refIn ? ' · 含补位' : ' · 参考') : ((nmcFresh || metFresh) ? '' : ' · 参考未接'));
   if(tLb){
@@ -9608,7 +9608,9 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
     hfErr: window.__hfErr || '',
     
 
-    avail: Math.max(0, fuMain.avail - (window.__arcNowFilled ? 1 : 0))
+    
+
+    avail: Math.max(0, fuMain.avail - (window.__arcNowFilled ? 1 : 0) - (hfSub ? 1 : 0))
   };
   if(isFinite(fuMain.v)){                          
     fuT.v = fuMain.v; fuT.mode = fuMain.mode; fuT.level = fuMain.level;
@@ -10347,7 +10349,9 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
 
   else if(hfSub) parts.push('met代');
   if(om && isFinite(omT)) parts.push(omCached ? 'OM缓存' : 'OM偏');
-  var _avA = (fuMain ? fuMain.avail : 0) - (window.__arcNowFilled ? 1 : 0);
+  
+
+  var _avA = (fuMain ? fuMain.avail : 0) - (window.__arcNowFilled ? 1 : 0) - (hfSub ? 1 : 0);
   if(_avA < 0) _avA = 0;
   var src = parts.join('·') + '　' + _avA + '/' + SRC_SLOTS;
   var _arcF = '';
@@ -10365,7 +10369,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   _fetchedAt = Date.now();
   if(!_tickTimer) _tickTimer = setInterval(tickCache, 1000);
   tickCache();
-  var _n = (fuMain ? fuMain.avail : 0) - (window.__arcNowFilled ? 1 : 0);
+  var _n = (fuMain ? fuMain.avail : 0) - (window.__arcNowFilled ? 1 : 0) - (hfSub ? 1 : 0);
   if(_n < 0) _n = 0;
   
 
@@ -10851,8 +10855,12 @@ function renderHeroSay(t, stack, o0, hf, cyDaily, obs){
     var one = lack[0];
     var how = one === '和风' ? '逐时由 Open-Meteo 补'
             : one === '彩云' ? '对照位由 Open-Meteo 顶'
-            : one === '华风' ? (ms.hfSub ? 'met.no 代位补温 · 校核改看中央气象台'
-                                         : '校核改看中央气象台')
+            
+
+            : one === '华风' ? (/熔断/.test(String(ms.hfErr || ''))
+                ? ((ms.hfSub ? 'met.no 代位补温' : '校核改看中央气象台') + ' · 连续失败本地熔断，约 5 分钟后自动重试')
+                : (ms.hfSub ? 'met.no 代位补温 · 校核改看中央气象台'
+                                         : '校核改看中央气象台'))
             : '体感校正停用，不影响加权';
     diagLine = '<b>' + esc(one) + ' 缺数</b> · ' + how;
   } else if(lack.length > 1){
@@ -18569,7 +18577,8 @@ function renderFuse(fuT, fuH, fuW, fuRain, qwT, cyT, omT, omRainNow, hfT, fuMain
   })();
 
   
-  var _avB = fm.avail - (window.__arcNowFilled ? 1 : 0);
+  
+  var _avB = fm.avail - (window.__arcNowFilled ? 1 : 0) - (fm.hfSub ? 1 : 0);
   if(_avB < 0) _avB = 0;
   $('fu-avail').textContent = _avB + '/' + SRC_SLOTS;
   $('fu-avail').className = 'vv' + (_avB >= 3 ? '' : ' low');
