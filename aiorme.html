@@ -3793,7 +3793,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_2310';
+var BUILD_VER = '1225_2350';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -10258,20 +10258,20 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
 
   
   
-  var _fbTag = window.__nowFallback === '华风·最近站点' ? '实况(华风站)'
-             : window.__nowFallback === '中央气象台·固定站' ? '实况(站网)'
-             : window.__nowFallback === 'Open-Meteo·模式格点' ? '实况(OM格点)' : '';
+  var _fbTag = window.__nowFallback === '华风·最近站点' ? '华风站实况'
+             : window.__nowFallback === '中央气象台·固定站' ? '站网实况'
+             : window.__nowFallback === 'Open-Meteo·模式格点' ? 'OM格点实况' : '';
   var parts = [];
   
-  if(isFinite(num(nmcTempForFuse(), NaN))) parts.push('国家站(锚)');
-  parts.push(_fbTag || (window.__arcNowFilled ? '和风(档)' : '和风(准)'));
-  if(cy && isFinite(cyT)) parts.push(cyCached ? '彩云(缓存·校)' : '彩云(校)');
-  if(hf && oknum(hf.temp) && hf.far) parts.push('华风(远·参考)');
-  else if(hf && oknum(hf.temp) && hf.locSrc === 'name') parts.push('华风(名匹配·距未知)');
-  else if(hf && oknum(hf.temp) && window.__nowFallback !== '华风·最近站点') parts.push('华风(校)');
+  if(isFinite(num(nmcTempForFuse(), NaN))) parts.push('国站锚');
+  parts.push(_fbTag || (window.__arcNowFilled ? '和风档' : '和风准'));
+  if(cy && isFinite(cyT)) parts.push(cyCached ? '彩云缓存' : '彩云校');
+  if(hf && oknum(hf.temp) && hf.far) parts.push('华风远');
+  else if(hf && oknum(hf.temp) && hf.locSrc === 'name') parts.push('华风名匹配');
+  else if(hf && oknum(hf.temp) && window.__nowFallback !== '华风·最近站点') parts.push('华风校');
   
-  else if(hfSub) parts.push('met.no(代)');
-  if(om && isFinite(omT)) parts.push(omCached ? 'OM(缓存·偏移)' : 'OM(偏移)');
+  else if(hfSub) parts.push('met.no代');
+  if(om && isFinite(omT)) parts.push(omCached ? 'OM缓存' : 'OM偏');
   var _avA = (fuMain ? fuMain.avail : 0) - (window.__arcNowFilled ? 1 : 0);
   if(_avA < 0) _avA = 0;
   var src = parts.join(' · ') + '　' + _avA + '/' + SRC_SLOTS;
@@ -10294,7 +10294,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   if(_n < 0) _n = 0;
   
   var _nTxt = _n + '/' + SRC_SLOTS + (hfSub ? '（1 代）' : '');
-  setHint('<span class="sn ' + ((_n === 4 && !hfSub) ? 'ok' : 'warn') + '">' + _nTxt + '</span>　<b>'
+  setHint('<span class="sn ' + ((_n === SRC_SLOTS && !hfSub) ? 'ok' : 'warn') + '">' + _nTxt + '</span>　<b>'
         + esc(parts.join(' · ')) + '</b>');
   
   if(__ovfTimer) clearTimeout(__ovfTimer);
@@ -21298,6 +21298,85 @@ function toTopGo(){
     {n:"冬至", s:"冬", h:"蚯蚓结 · 麋角解 · 水泉动", c:"白昼最短、日照最少，一年最冷的时间段从这儿开始。", y:"冬至不端饺子碗，冻掉耳朵没人管", r:"三层全上。手部最容易被忽略，也是最容易冻伤的地方。"}
   ];
   var SEA_CLR = {春:'#79d0a3', 夏:'#e9c98f', 秋:'#c98f6f', 冬:'#7fb0ff'};
+  
+
+
+
+
+
+  var LUNAR_INFO = [0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,0x06ca0,0x0b550,0x15355,0x04da0,0x0a5d0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b5a0,0x195a6,0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x05ac0,0x0ab60,0x096d5,0x092e0,0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06aa0,0x1a6c4,0x0aae0,0x092e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252];
+  var LUNAR_MON = ['正','二','三','四','五','六','七','八','九','十','冬','腊'];
+  var LUNAR_D10 = ['初','十','廿','三'];
+  var LUNAR_DIG = ['一','二','三','四','五','六','七','八','九','十'];
+  var GAN = '甲乙丙丁戊己庚辛壬癸', ZHI = '子丑寅卯辰巳午未申酉戌亥';
+  function lLeapMonth(y){ return LUNAR_INFO[y - 1900] & 0xf; }
+  function lLeapDays(y){ return lLeapMonth(y) ? ((LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29) : 0; }
+  function lMonthDays(y, m){ return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29; }
+  function lYearDays(y){
+    var sum = 348;
+    for(var i = 0x8000; i > 0x8; i >>= 1){ sum += (LUNAR_INFO[y - 1900] & i) ? 1 : 0; }
+    return sum + lLeapDays(y);
+  }
+  
+  function solar2lunar(y, m, d){
+    if(y < 1900 || y > 2099) return null;
+    var offset = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(1900, 0, 31)) / 86400000);
+    if(offset < 0) return null;
+    var i, temp = 0;
+    for(i = 1900; i < 2100 && offset > 0; i++){ temp = lYearDays(i); offset -= temp; }
+    if(offset < 0){ offset += temp; i--; }
+    var ly = i, leap = lLeapMonth(i), isLeap = false, mi;
+    for(mi = 1; mi < 13 && offset > 0; mi++){
+      if(leap > 0 && mi === (leap + 1) && !isLeap){ --mi; isLeap = true; temp = lLeapDays(i); }
+      else { temp = lMonthDays(i, mi); }
+      if(isLeap && mi === (leap + 1)) isLeap = false;
+      offset -= temp;
+    }
+    if(offset === 0 && leap > 0 && mi === leap + 1){ if(isLeap){ isLeap = false; } else { isLeap = true; --mi; } }
+    if(offset < 0){ offset += temp; --mi; }
+    return { y: ly, m: mi, d: offset + 1, leap: isLeap };
+  }
+  function lunarMonText(l){ return (l.leap ? '闰' : '') + LUNAR_MON[l.m - 1] + '月'; }
+  function lunarDayText(d){
+    if(d === 10) return '初十';
+    if(d === 20) return '二十';
+    if(d === 30) return '三十';
+    return LUNAR_D10[Math.floor(d / 10)] + LUNAR_DIG[(d % 10) - 1];
+  }
+  
+  function dayGanZhi(y, m, d){
+    var jdn = Math.floor(Date.UTC(y, m - 1, d) / 86400000) + 2440588;
+    var n = (jdn + 49) % 60;
+    return { gz: GAN.charAt(n % 10) + ZHI.charAt(n % 12), zhi: n % 12 };
+  }
+  function yearGanZhi(ly){
+    var n = (ly - 4) % 60; if(n < 0) n += 60;
+    return GAN.charAt(n % 10) + ZHI.charAt(n % 12);
+  }
+  
+  var TERM_ZHI = { 小寒:1, 大寒:1, 立春:2, 雨水:2, 惊蛰:3, 春分:3, 清明:4, 谷雨:4,
+                   立夏:5, 小满:5, 芒种:6, 夏至:6, 小暑:7, 大暑:7, 立秋:8, 处暑:8,
+                   白露:9, 秋分:9, 寒露:10, 霜降:10, 立冬:11, 小雪:11, 大雪:0, 冬至:0 };
+  var JC_NAME = ['建','除','满','平','定','执','破','危','成','收','开','闭'];
+  var JC_YI = ['出行、赴任、祈福', '扫舍、疗病、解除', '祈福、结亲、开市', '修路、平治、交易',
+               '嫁娶、订盟、安床', '造屋、捕捉、收纳', '破屋、求医、解除', '祭祀、安床、祈福',
+               '嫁娶、开市、入学', '纳财、收账、捕捉', '祈福、开市、出行', '筑堤、埋穴、收纳'];
+  var JC_JI = ['动土、开仓', '出行、嫁娶', '服药、栽种', '求医、动土',
+               '诉讼、出行', '开市、移徙', '嫁娶、开市', '登高、行船',
+               '诉讼、动土', '开市、出行', '安葬、动土', '开市、出行'];
+  
+  function dayCard(dt0){
+    var y = dt0.getFullYear(), m = dt0.getMonth() + 1, d = dt0.getDate();
+    var l = solar2lunar(y, m, d);
+    if(!l) return null;
+    var gz = dayGanZhi(y, m, d);
+    var c = curTerm(dt0);
+    var mz = (c && TERM_ZHI[c.t.n] !== undefined) ? TERM_ZHI[c.t.n] : ((m + 1) % 12);
+    var jc = (gz.zhi - mz + 12) % 12;
+    return { l: l, gz: gz, jc: jc, jn: JC_NAME[jc], yi: JC_YI[jc], ji: JC_JI[jc],
+             isTermDay: !!(c && c.t.m === m && c.t.d === d), term: c };
+  }
+
   var TD = {
     2025: '0105小寒,0120大寒,0203立春,0218雨水,0305惊蛰,0320春分,0404清明,0420谷雨,0505立夏,0521小满,0605芒种,0621夏至,0707小暑,0722大暑,0807立秋,0823处暑,0907白露,0923秋分,1008寒露,1023霜降,1107立冬,1122小雪,1207大雪,1221冬至',
     2026: '0105小寒,0120大寒,0204立春,0218雨水,0305惊蛰,0320春分,0405清明,0420谷雨,0505立夏,0521小满,0605芒种,0621夏至,0707小暑,0723大暑,0807立秋,0823处暑,0907白露,0923秋分,1008寒露,1023霜降,1107立冬,1122小雪,1207大雪,1222冬至',
@@ -21345,7 +21424,32 @@ function toTopGo(){
     return a + ' — ' + nm + '月' + nd + '日';
   }
   function openTerm(){
-    var c = curTerm(new Date());
+    var now = new Date();
+    var dc = dayCard(now);
+    var c = dc ? dc.term : curTerm(now);
+    
+    if(dc && !dc.isTermDay){
+      var l = dc.l, nx = c && c.next;
+      var ntxt = '';
+      if(nx){
+        var nDate = new Date(now.getFullYear(), nx.m - 1, nx.d);
+        if(nDate < now) nDate = new Date(now.getFullYear() + 1, nx.m - 1, nx.d);
+        var gap = Math.round((nDate - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+        ntxt = nx.n + ' ' + ('0' + nx.m).slice(-2) + '-' + ('0' + nx.d).slice(-2) + '（还有 ' + gap + ' 天）';
+      }
+      var hh = '<div style="display:flex;align-items:center;gap:7px;color:#6f777f;font-size:12px;letter-spacing:.5px">'
+        + '<span style="width:6px;height:6px;border-radius:50%;background:#7fb0ff"></span>'
+        + yearGanZhi(l.y) + '年 · ' + dc.gz.gz + '日</div>'
+        + '<div class="ts-row"><span class="ts-k">农历</span><span class="ts-v">' + lunarMonText(l) + lunarDayText(l.d) + '</span></div>'
+        + '<div class="ts-row"><span class="ts-k">建除</span><span class="ts-v">' + dc.jn + '日</span></div>'
+        + '<div class="ts-row"><span class="ts-k">宜</span><span class="ts-v">' + dc.yi + '</span></div>'
+        + '<div class="ts-row"><span class="ts-k">忌</span><span class="ts-v">' + dc.ji + '</span></div>'
+        + (ntxt ? '<div class="ts-row"><span class="ts-k">下一节气</span><span class="ts-v">' + ntxt + '</span></div>' : '')
+        + '<div style="margin-top:6px;font-size:10.5px;line-height:1.6;color:#5d646d">'
+        + '建除按日支与节气月之差排，属民俗口径，不作择日依据。</div>';
+      openSheet('农历' + lunarMonText(l) + lunarDayText(l.d) + ' · ' + dc.jn + '日', hh);
+      return;
+    }
     if(!c){ openSheet('节气', '这一年的节气表还没算进来，暂不显示。'); return; }
     var f = infoOf(c.t.n);
     if(!f){ openSheet(c.t.n, '这个节气的说明还没写。'); return; }
@@ -21362,8 +21466,18 @@ function toTopGo(){
   (function initTerm(){
     var btn = document.getElementById('term-chip');
     if(!btn) return;
-    var c = curTerm(new Date());
+    var now = new Date();
+    var dc = dayCard(now);
+    var c = dc ? dc.term : curTerm(now);
     var f = c ? infoOf(c.t.n) : null;
+    
+
+    if(dc && !dc.isTermDay){
+      btn.innerHTML = '<span class="dot" style="background:#8fa6c4"></span>' + lunarMonText(dc.l) + lunarDayText(dc.l.d)
+        + '<span style="color:#5d646d">\u00b7' + dc.jn + '</span><span class="arw">\u203a</span>';
+      btn.addEventListener('click', openTerm);
+      return;
+    }
     if(!c || !f){ btn.style.display = 'none'; return; }
     var col = SEA_CLR[f.s] || '#a2a9b2';
     btn.innerHTML = '<span class="dot" style="background:' + col + '"></span>' + c.t.n
