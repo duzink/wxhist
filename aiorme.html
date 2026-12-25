@@ -3729,7 +3729,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1343';
+var BUILD_VER = '1225_1400';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -7433,6 +7433,7 @@ function skinToGithub(){
   if(full.length <= 7000){
     var ok = false;
     try{ ok = !!window.open(full, '_blank'); }catch(e){ ok = false; }
+    if(ok) sentMark('skin');
     if(msg) msg.textContent = ok
       ? '提交页已打开，但还没提交——到那个页面点绿色 Create issue，约 1 分钟后才写进仓库。只开页不点，云端不会变。'
       : '弹窗被拦了；允许弹窗后重试，或手动开 issues/new，标题填 ' + title;
@@ -18765,6 +18766,7 @@ function wardToGithub(){
     var opened = false;
     try{ opened = !!window.open(full, '_blank'); }catch(e){ opened = false; }
     if(opened){
+      sentMark('ward');
       alert('已打开提交页，标题和正文都填好了。\n\n到页面里直接点绿色「Create issue」，不用复制、不用粘贴。\n约 1 分钟后 Actions 写进仓库并自动关掉这条 issue。');
       return;
     }
@@ -18882,6 +18884,23 @@ var SYNC_JUDGE = { ward: 1, skin: 1 };
 
 var SYNC_SKY_LAG = 2;
 
+
+var SENT_KEY = 'aiorme.sent.v1';
+var SENT_GRACE = 20 * 60000;
+function sentMark(k){
+  try{
+    var o = JSON.parse(window.localStorage.getItem(SENT_KEY) || '{}') || {};
+    o[k] = Date.now();
+    window.localStorage.setItem(SENT_KEY, JSON.stringify(o));
+  }catch(e){}
+}
+function sentAge(k){
+  try{
+    var o = JSON.parse(window.localStorage.getItem(SENT_KEY) || '{}') || {};
+    return o[k] ? (Date.now() - o[k]) : -1;
+  }catch(e){ return -1; }
+}
+
 function syncMaxDay(obj){
   var mx = '';
   if(!obj) return mx;
@@ -18934,7 +18953,7 @@ function syncHealthRun(){
   var box = document.getElementById('sync-hint');
   if(!box) return;
   var now = Date.now(), off = [], anyOk = 0;
-  var stale = [], ahead = [];
+  var stale = [], ahead = [], soft = [];
   for(var i = 0; i < SYNC_SRC.length; i++){
     var k = SYNC_SRC[i][0], label = SYNC_SRC[i][1], m = SYNC_SEEN[k];
     if(!m || !m.ok){ off.push(label); continue; }
@@ -18952,7 +18971,14 @@ function syncHealthRun(){
     }
     if(!SYNC_JUDGE[k]) continue;
     if(!m.l && !m.r) continue;                 
-    if(m.l && m.r && m.l > m.r){ ahead.push(label + '（本机 ' + m.l.slice(5) + ' / 线上 ' + m.r.slice(5) + '）'); }
+    if(m.l && m.r && m.l > m.r){
+      var sa = sentAge(k);
+      if(sa >= 0 && sa < SENT_GRACE){
+        soft.push(label + ' ' + Math.max(1, Math.round(sa / 60000)) + ' 分钟前已提交，等云端刷新');
+      }else{
+        ahead.push(label + '（本机 ' + m.l.slice(5) + ' / 线上 ' + m.r.slice(5) + '）');
+      }
+    }
     var base = m.l || m.r, t0 = Date.parse(base + 'T00:00:00+08:00');
     
 
@@ -18964,6 +18990,7 @@ function syncHealthRun(){
   
 
   var segs = [];
+  if(soft.length) segs.push('<b>已提交，等生效</b>' + soft.join('、'));
   if(ahead.length) segs.push('<b>待上传</b>' + ahead.join('、'));
   if(stale.length){
     var worst = 0, parts = [];
