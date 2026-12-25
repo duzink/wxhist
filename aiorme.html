@@ -3750,7 +3750,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1806';
+var BUILD_VER = '1225_1951';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -5337,6 +5337,13 @@ function qhV1Probe(){
 
 
 
+
+
+
+
+
+
+
 var QH_CMP = { n:'北风', nne:'北风', ne:'东北风', ene:'东北风', e:'东风', ese:'东风',
   se:'东南风', sse:'东南风', s:'南风', ssw:'南风', sw:'西南风', wsw:'西南风',
   w:'西风', wnw:'西风', nw:'西北风', nnw:'西北风' };
@@ -5345,33 +5352,65 @@ function qh1WindDir(o){
   return QH_CMP[String(c || '').toLowerCase()] || '';
 }
 function qh1Num(o){ return (o && isFinite(+o.value)) ? +o.value : NaN; }
-function qh1Str(v, d){ return isFinite(v) ? String(Math.round(v * 10) / 10) : (d === undefined ? '' : d); }
-function qh1Cloud(v){                 
-  if(!isFinite(v)) return '';
-  return String(Math.round(Math.round(v * 100) / 25) * 25);
+function qh1Str(v){ return isFinite(v) ? String(Math.round(v * 10) / 10) : ''; }
+function qh1Unit(o){ return String((o && o.unit) || '').toLowerCase(); }
+function qh1Kmh(o){                       
+  var v = qh1Num(o);
+  if(!isFinite(v)) return NaN;
+  return (qh1Unit(o) === 'km/h' || qh1Unit(o) === 'kmh') ? v : v * 3.6;
 }
-function qh1L(loc){
-  var m = String(loc || '').match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
-  var la, lo;
-  if(m){ lo = +m[1]; la = +m[2]; }            
-  else { la = +GEO.lat; lo = +GEO.lon; }      
-  if(!isFinite(la) || !isFinite(lo)) return null;
-  return { lat: la.toFixed(2), lon: lo.toFixed(2) };
+function qh1Km(o){                        
+  var v = qh1Num(o);
+  if(!isFinite(v)) return NaN;
+  return (qh1Unit(o) === 'km') ? v : v / 1000;
 }
-function qh1ISO(s){                    
+function qh1Pct(v){                       
+  if(v === null || v === undefined || v === '' || !isFinite(+v)) return '';
+  var n = +v;
+  return String(Math.round(n <= 1 ? n * 100 : n));
+}
+function qh1Cloud(v){                     
+  if(v === null || v === undefined || v === '' || !isFinite(+v)) return '';
+  var n = +v;
+  if(n <= 1) n = n * 100;
+  return String(Math.round(Math.round(n) / 25) * 25);
+}
+function qh1ISO(s){
   var t = Date.parse(s);
   if(!isFinite(t)) return '';
   return new Date(t + 28800000).toISOString().slice(0, 19) + '+08:00';
 }
-function qh1Day(s){                    
+function qh1Day(s){
   var t = Date.parse(s);
   if(!isFinite(t)) return '';
   return new Date(t + 28800000).toISOString().slice(0, 10);
 }
-function qh1HHMM(s){                   
+function qh1HHMM(s){
   var t = Date.parse(s);
   if(!isFinite(t)) return '';
   return new Date(t + 28800000).toISOString().slice(11, 16);
+}
+
+
+
+var QH_LOC_P = {};      
+
+function qh1Resolve(loc, key){
+  var s = String(loc || '').trim();
+  var m = /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/.exec(s);
+  if(m) return Promise.resolve({ lat: (+m[2]).toFixed(2), lon: (+m[1]).toFixed(2) });
+  if(!s) return Promise.resolve({ lat: (+GEO.lat).toFixed(2), lon: (+GEO.lon).toFixed(2) });
+  if(QH_LOC_P[s]) return QH_LOC_P[s];
+  QH_LOC_P[s] = xhrJSON(GEO_LOOKUP + '?location=' + encodeURIComponent(s) + '&number=1&lang=zh',
+    { 'X-QW-Api-Key': key }, 6000).then(function(r){
+    var it = r && r.location && r.location[0];
+    if(!it || !isFinite(+it.lat) || !isFinite(+it.lon)) throw new Error('「' + s + '」换不到坐标');
+    return { lat: (+it.lat).toFixed(2), lon: (+it.lon).toFixed(2) };
+  }).catch(function(e){
+    delete QH_LOC_P[s];      
+    throw e;
+  });
+  return QH_LOC_P[s];
 }
 
 function qh1Now(d){
@@ -5382,12 +5421,12 @@ function qh1Now(d){
     wind360: (d.wind && d.wind.direction && isFinite(+d.wind.direction.degree)) ? String(d.wind.direction.degree) : '',
     windDir: qh1WindDir(d.wind),
     windScale: (d.wind && d.wind.scale !== undefined && d.wind.scale !== null) ? String(d.wind.scale) : '',
-    windSpeed: qh1Str(isFinite(qh1Num(d.wind && d.wind.speed)) ? qh1Num(d.wind.speed) * 3.6 : NaN),
-    humidity: isFinite(+d.humidity) ? String(Math.round(+d.humidity * 100)) : '',
-    precip: qh1Str(qh1Num(d.precipitation && d.precipitation.amount), '0'),
+    windSpeed: qh1Str(qh1Kmh(d.wind && d.wind.speed)),
+    humidity: qh1Pct(d.humidity),
+    precip: qh1Str(qh1Num(d.precipitation && d.precipitation.amount)),
     pressure: qh1Str(qh1Num(d.pressure)),
-    vis: qh1Str(isFinite(qh1Num(d.visibility)) ? qh1Num(d.visibility) / 1000 : NaN),
-    cloud: qh1Cloud(+d.cloudCover),
+    vis: qh1Str(qh1Km(d.visibility)),
+    cloud: qh1Cloud(d.cloudCover),
     dew: qh1Str(qh1Num(d.dewPoint)) };
 }
 
@@ -5407,14 +5446,14 @@ function qh1Daily(d){
       wind360Day: (dy.wind && dy.wind.direction && isFinite(+dy.wind.direction.degree)) ? String(dy.wind.direction.degree) : '',
       windDirDay: qh1WindDir(dy.wind),
       windScaleDay: (dy.wind && dy.wind.scale !== undefined && dy.wind.scale !== null) ? String(dy.wind.scale) : '',
-      windSpeedDay: qh1Str(isFinite(qh1Num(dy.wind && dy.wind.speed)) ? qh1Num(dy.wind.speed) * 3.6 : NaN),
+      windSpeedDay: qh1Str(qh1Kmh(dy.wind && dy.wind.speed)),
       wind360Night: (nt.wind && nt.wind.direction && isFinite(+nt.wind.direction.degree)) ? String(nt.wind.direction.degree) : '',
       windDirNight: qh1WindDir(nt.wind),
       windScaleNight: (nt.wind && nt.wind.scale !== undefined && nt.wind.scale !== null) ? String(nt.wind.scale) : '',
-      windSpeedNight: qh1Str(isFinite(qh1Num(nt.wind && nt.wind.speed)) ? qh1Num(nt.wind.speed) * 3.6 : NaN),
-      humidity: isFinite(+dy.humidity) ? String(Math.round(+dy.humidity * 100)) : '',
-      precip: qh1Str(qh1Num(dy.precipitation && dy.precipitation.amount), '0'),
-      cloud: qh1Cloud(+dy.cloudCover),
+      windSpeedNight: qh1Str(qh1Kmh(nt.wind && nt.wind.speed)),
+      humidity: qh1Pct(dy.humidity),
+      precip: qh1Str(qh1Num(dy.precipitation && dy.precipitation.amount)),
+      cloud: qh1Cloud(dy.cloudCover),
       uvIndex: (x.uvIndexMax !== undefined && x.uvIndexMax !== null) ? String(x.uvIndexMax) : ''
     });
   }
@@ -5433,27 +5472,32 @@ function qh1Hourly(d){
       wind360: (x.wind && x.wind.direction && isFinite(+x.wind.direction.degree)) ? String(x.wind.direction.degree) : '',
       windDir: qh1WindDir(x.wind),
       windScale: (x.wind && x.wind.scale !== undefined && x.wind.scale !== null) ? String(x.wind.scale) : '',
-      windSpeed: qh1Str(isFinite(qh1Num(x.wind && x.wind.speed)) ? qh1Num(x.wind.speed) * 3.6 : NaN),
-      humidity: isFinite(+x.humidity) ? String(Math.round(+x.humidity * 100)) : '',
-      pop: (x.precipitation && isFinite(+x.precipitation.probability)) ? String(Math.round(+x.precipitation.probability * 100)) : '',
-      precip: qh1Str(qh1Num(x.precipitation && x.precipitation.amount), '0'),
+      windSpeed: qh1Str(qh1Kmh(x.wind && x.wind.speed)),
+      humidity: qh1Pct(x.humidity),
+      pop: qh1Pct(x.precipitation && x.precipitation.probability),
+      precip: qh1Str(qh1Num(x.precipitation && x.precipitation.amount)),
       pressure: qh1Str(qh1Num(x.pressure)),
-      cloud: qh1Cloud(+x.cloudCover),
+      cloud: qh1Cloud(x.cloudCover),
       dew: qh1Str(qh1Num(x.dewPoint)) });
   }
   return out.length ? out : null;
 }
 
+
 function qh1Get(kind, loc, key, timeout){
-  var p = qh1L(loc);
-  if(!p) return Promise.reject(new Error('无坐标'));
-  var u = HOST1 + '/weather/v1/' + kind + '/' + p.lat + '/' + p.lon + '?lang=zh'
-        + (kind === 'daily' ? '&days=3' : (kind === 'hourly' ? '&hours=24' : ''));
-  return xhrJSON(u, { 'X-QW-Api-Key': key }, timeout).then(function(d){
-    if(!d) throw new Error('空响应');
-    if(kind === 'current'){ var n = qh1Now(d); if(!n) throw new Error('无温度字段'); return { code: '200', now: n }; }
-    if(kind === 'daily'){ var a = qh1Daily(d); if(!a) throw new Error('无日预报'); return { code: '200', daily: a }; }
-    var h = qh1Hourly(d); if(!h) throw new Error('无逐时'); return { code: '200', hourly: h };
+  return qh1Resolve(loc, key).then(function(p){
+    var u = HOST1 + '/weather/v1/' + kind + '/' + p.lat + '/' + p.lon + '?lang=zh'
+          + (kind === 'daily' ? '&days=3' : (kind === 'hourly' ? '&hours=24' : ''));
+    return xhrJSON(u, { 'X-QW-Api-Key': key }, timeout).then(function(d){
+      if(!d) throw new Error('空响应');
+      
+
+      if(d.code !== undefined && d.code !== null && String(d.code) !== '200')
+        throw new Error('和风 code=' + d.code + (d.message ? '（' + d.message + '）' : ''));
+      if(kind === 'current'){ var n = qh1Now(d); if(!n) throw new Error('无温度字段'); return { code: '200', now: n }; }
+      if(kind === 'daily'){ var a = qh1Daily(d); if(!a) throw new Error('无日预报'); return { code: '200', daily: a }; }
+      var h = qh1Hourly(d); if(!h) throw new Error('无逐时'); return { code: '200', hourly: h };
+    });
   });
 }
 function cyTokenNow(){
@@ -6404,7 +6448,6 @@ function startApp(force){
       + (s0 >= 9 ? '（弱网会更久，别急着关）' : ''));
   }, 1000);
 
-  var qhHeaders = { 'X-QW-Api-Key': key };
   if(!key) noKeyWarn('和风');
   if(!HF_KEY) noKeyWarn('华风');
 
@@ -21167,22 +21210,9 @@ function toTopGo(){
     function build(){
       var tb=txt('today-fit-band'), mb=txt('tom-band');
       var tv=deg(txt('ride-feel')), mv=deg(txt('tom-ride'));
-      var w='';
-      var ab=$('top-alert');
-      if(ab && ab.style.display!=='none'){
-        var p1=ab.querySelector('.pre-warn')||ab.querySelector('.ta-item');
-        if(p1){
-          var t0=String(p1.textContent||'').replace(/\s+/g,' ').trim();
-          
+      
 
 
-          if(!/官方预警/.test(t0)){
-            var cut=t0.search(/[，。]/);
-            w=cut>0?t0.slice(0,cut):t0;
-          }
-        }
-      }
-      if(w.length>40) w=w.slice(0,40)+'…';
       
       var tmd=txt('tom-date'), d1=new Date(), d0=new Date(d1.getTime()-864e5);
       if(/\d{1,2}-\d{1,2}/.test(tmd)){
@@ -21197,8 +21227,7 @@ function toTopGo(){
         + '<span class="ds-v">'+(tv?'迎风体感 '+tv+'℃':'')+'</span></div>'
         + '<div class="ds-row"><span class="ds-d">明天 '+mmdd(d1)+'</span>'
         + '<span class="ds-b'+(/严寒/.test(mb)?' hot':'')+'">'+(mb||'待定档')+'</span>'
-        + '<span class="ds-v">'+(mv?'出门最冷 '+mv+'℃':'')+'</span></div>'
-        + '<div class="ds-warn'+(w?'':' none')+'">'+w+'</div>';
+        + '<span class="ds-v">'+(mv?'出门最冷 '+mv+'℃':'')+'</span></div>';
       if(h===last) return;
       last=h; box.innerHTML=h;
     }
