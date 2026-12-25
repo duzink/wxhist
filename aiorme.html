@@ -2345,6 +2345,7 @@ function markOffline(ts){
 }
 
 var lastOm = null;        // OM 实况内存缓存，失败时兜底
+
 var lastOmx = null;       // 晾晒数据（hourly+daily）内存缓存，失败时兜底
 
 
@@ -3753,7 +3754,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_2002';
+var BUILD_VER = '1225_2048';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -8331,14 +8332,25 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
     if(r.bad) bads.push(name + ' ' + ({ temp:'气温', wind:'风速', hum:'湿度', pressure:'气压' }[field] || field));
     return r.v;
   }
+  
+
+
+
+
+
+
+
+
   function push(name, t, w, h, p, cached){
     if(!isFinite(t) && !isFinite(w) && !isFinite(h) && !isFinite(p)) return;
     srcs.push({ n: name, t: t, w: w, h: h, p: p, c: !!cached });
   }
   
   var qwRow = window.__nowFallback ? null : now;
+  
+
   push('和风', nf('qw','和风','temp', qwRow && qwRow.temp), nf('qw','和风','wind', qwRow && qwRow.windSpeed),
-       nf('qw','和风','hum', qwRow && qwRow.humidity), nf('qw','和风','pressure', qwRow && qwRow.pressure), false);
+       nf('qw','和风','hum', qwRow && qwRow.humidity), NaN, false);
   if(cy){
     push('彩云', nf('cy','彩云','temp', cy.temperature),
          nf('cy','彩云','wind', cy.wind && cy.wind.speed),
@@ -8632,7 +8644,9 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
         + '</div>'
       : '<div class="r note">参考位未接入：' + esc((window.__refErr || []).join('；') || '原因未记录')
         + '。不影响上面四源，只是少一条外部对照</div>')
-    + '<div class="r note">Open-Meteo 不带气压字段（实况 URL 参数冻结不动）· 彩云压力已由 Pa 折成 hPa</div>';
+    + '<div class="r note">气压这一列只认本站实测：和风只给海平面气压，不进这一列；华风、彩云给的都是本站气压'
+    + '（2026-12-25 实打对表：华风 977 对 OM 本站 978、海平面 1037.5）。'
+    + 'Open-Meteo 不带本站气压字段（实况 URL 参数冻结不动）· 彩云压力已由 Pa 折成 hPa</div>';
   }
 
   
