@@ -1557,6 +1557,7 @@ html,body{overflow-anchor:none;}
     
 
     <div class="duo-sum" id="duo-sum"></div>
+    <div class="sync-hint" id="sync-hint"></div>
     <div class="top-alert" id="top-alert" style="display:none;"></div>
 
     
@@ -1959,6 +1960,14 @@ html,body{overflow-anchor:none;}
 .lb-kv{grid-template-columns:30px 1fr 34px 1fr !important; gap:3px 8px !important;}
 .lb-sub{margin-top:6px !important; padding-top:6px !important;}
 .lb-note{margin-top:6px !important;}
+
+
+.sync-hint{display:none; align-items:flex-start; gap:7px; margin:8px 0 0; padding:7px 12px;
+  border-radius:10px; background:rgba(230,180,90,.07); border:1px solid rgba(230,180,90,.26);
+  color:#d9c08c; font-size:11.5px; line-height:1.55;}
+.sync-hint b{color:#f0d9a8; font-weight:600; margin-right:4px; white-space:nowrap;}
+.sync-hint.hot{background:rgba(232,142,92,.09); border-color:rgba(232,142,92,.32); color:#e6b79c;}
+.sync-hint.hot b{color:#f2c3a4;}
 
 
 .duo-sum .ds-row{padding:6px 12px !important;}
@@ -3720,7 +3729,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_0032';
+var BUILD_VER = '1225_1247';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -7471,6 +7480,11 @@ function skinPullRemote(){
     }).then(function(o){
       var n = skinApplyRemote(o);
       if(n){ try{ renderSkin(); }catch(e){} }
+      try{
+        var it = (o && o.items) || [], mx = '';
+        for(var q = 0; q < it.length; q++){ var dq = String((it[q] && it[q].date) || ''); if(/^\d{4}-\d{2}-\d{2}$/.test(dq) && dq > mx) mx = dq; }
+        syncMark('skin', mx);
+      }catch(e2){}
     }).catch(function(){ next(); });
   }
   next();
@@ -8213,6 +8227,11 @@ function calPullOnce(){
 function calPullRemote(){
   calPullOnce().then(function(rec){
     if(!rec) return;
+    try{
+      var mx = '';
+      for(var q = 0; q < rec.length; q++){ var dq = syncSkyDay(rec[q] && rec[q].t); if(dq > mx) mx = dq; }
+      syncMark('sky', mx);
+    }catch(e0){}
     var add = calMergeRemote(rec);
     if(add){ try{ log('标定：云端并入 ' + add + ' 条'); }catch(e){} try{ renderSkyCal(); }catch(e2){} }
   });
@@ -18834,10 +18853,11 @@ function wardFromGithub(){
         var rTS = wardAtTS(remoteAt), lTS = wardAtTS(localAt);
         if(!rTS){ tryNext(); return; }
         if(lTS > Date.now() + 600000) lTS = 0;
-        if(rTS <= lTS) return;   
+        if(rTS <= lTS){ try{ syncMark('ward', syncMaxDay(o.day)); }catch(e){} return; }   
         if(!wardApplyRemote(o)) return;
         wardDb.at = remoteAt;
-        wardSave(true);   
+        wardSave(true);
+        try{ syncMark('ward', syncMaxDay(o.day)); }catch(e){}   
         try{ renderWardPanel(); }catch(e){}
         try{ wardRefresh(); }catch(e){}
         try{ log('衣库：已从云端合入（' + remoteAt + '）'); }catch(e){}
@@ -18845,6 +18865,104 @@ function wardFromGithub(){
       .catch(function(){ tryNext(); });
   }
   tryNext();
+}
+
+
+
+
+
+
+
+
+var SYNC_SEEN = {};
+var SYNC_SRC = [['ward', '衣库'], ['skin', '皮温'], ['sky', '标定']];
+
+
+var SYNC_JUDGE = { ward: 1, skin: 1 };
+
+function syncMaxDay(obj){
+  var mx = '';
+  if(!obj) return mx;
+  for(var k in obj){
+    if(!Object.prototype.hasOwnProperty.call(obj, k)) continue;
+    var v = String(k);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(v) && v > mx) mx = v;
+  }
+  return mx;
+}
+
+function syncSkyDay(t){
+  var m = String(t || '').match(/^(\d{1,2})-(\d{1,2})/);
+  if(!m) return '';
+  var now = new Date(), mo = +m[1], dd = +m[2], y = now.getFullYear();
+  if(mo > now.getMonth() + 1) y -= 1;
+  return y + '-' + pad2(mo) + '-' + pad2(dd);
+}
+function syncLocalDays(){
+  var w = '', s = '', k = '';
+  try{ w = syncMaxDay(wardDb && wardDb.day); }catch(e){}
+  try{
+    var arr = JSON.parse(localStorage.getItem('AIORME_SKIN_SAMPLES') || '[]') || [];
+    for(var i = 0; i < arr.length; i++){
+      var d = String((arr[i] && arr[i].date) || '');
+      if(/^\d{4}-\d{2}-\d{2}$/.test(d) && d > s) s = d;
+    }
+  }catch(e){}
+  try{
+    var ca = calLoad() || [];
+    for(var j = 0; j < ca.length; j++){
+      var x = syncSkyDay(ca[j] && ca[j].t);
+      if(x > k) k = x;
+    }
+  }catch(e){}
+  return { ward: w, skin: s, sky: k };
+}
+
+function syncMark(src, remoteDay){
+  var L = syncLocalDays();
+  SYNC_SEEN[src] = { r: String(remoteDay || ''), l: String(L[src] || ''), ok: 1 };
+}
+function syncHealthRun(){
+  var box = document.getElementById('sync-hint');
+  if(!box) return;
+  var now = Date.now(), off = [], anyOk = 0;
+  var stale = [], ahead = [];
+  for(var i = 0; i < SYNC_SRC.length; i++){
+    var k = SYNC_SRC[i][0], label = SYNC_SRC[i][1], m = SYNC_SEEN[k];
+    if(!m || !m.ok){ off.push(label); continue; }
+    anyOk++;
+    if(!SYNC_JUDGE[k]) continue;
+    if(!m.l && !m.r) continue;                 
+    if(m.l && m.r && m.l > m.r){ ahead.push(label + '（本机 ' + m.l.slice(5) + ' / 线上 ' + m.r.slice(5) + '）'); }
+    var base = m.l || m.r, t0 = Date.parse(base + 'T00:00:00+08:00');
+    
+
+    if(isFinite(t0) && now - t0 > 86400000){
+      var dd = Math.floor((now - t0) / 86400000);
+      stale.push({ label: label, day: base, d: dd });
+    }
+  }
+  var html = '';
+  if(ahead.length){
+    html = '<b>待备份</b>本机有还没传到 GitHub 的记录：' + ahead.join('、') + '。点对应卡片的「存到 GitHub」补传。';
+    box.className = 'sync-hint hot';
+  }else if(!anyOk){
+    html = '<b>同步</b>云端这次没连上，三个源都没核对（不影响已有数据）。';
+    box.className = 'sync-hint';
+  }else if(stale.length){
+    var worst = 0, parts = [];
+    for(var z = 0; z < stale.length; z++){
+      if(stale[z].d > worst) worst = stale[z].d;
+      parts.push(stale[z].label + ' ' + stale[z].day.slice(5));
+    }
+    html = '<b>已 ' + worst + ' 天没记</b>' + parts.join('、')
+         + '，本机与线上一致，今天还没有新记录。'
+         + (off.length ? '（' + off.join('、') + ' 未核对）' : '');
+    box.className = 'sync-hint';
+  }
+  if(!html){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = 'flex';
+  box.innerHTML = html;
 }
 
 
@@ -19863,6 +19981,10 @@ try{ wardFromGithub(); }catch(e){}
 
 
 try{ setTimeout(function(){ try{ calPullRemote(); }catch(e){} }, 2600); }catch(e){}
+
+try{ setTimeout(function(){ try{ syncHealthRun(); }catch(e){} }, 9000); }catch(e){}
+
+try{ setTimeout(function(){ try{ syncHealthRun(); }catch(e){} }, 16000); }catch(e){}
 
 
 
