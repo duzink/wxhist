@@ -2404,10 +2404,19 @@ function degReasonNow(){
 }
 
 
+
+
+
+
+
 function anchorState(){
   if(!SRC_FAIL) return 'site_avg';
-  if(SRC_FAIL.qw.now || SRC_FAIL.qw.day) return 'n/a';
-  return SRC_FAIL.hf.main ? 'site_single' : 'site_avg';
+  var nmcOk = isFinite(nmcTempForFuse());
+  var hfOk  = !(SRC_FAIL.hf && SRC_FAIL.hf.main);
+  if(nmcOk && hfOk) return 'site_avg';
+  if(nmcOk) return 'site_nmc';
+  if(hfOk) return 'site_single';
+  return 'site_grid';
 }
 
 function omFailNow(){
@@ -2425,7 +2434,9 @@ var NMC_URL = 'https://www.nmc.cn/rest/findAlarm?pageNo=1&pageSize=100&signaltyp
 var lastNmcMeta = null;   
 
 var HF_KEY = '';   
-var HF_LOC_KEY = GEO.hfKey;  // 华风 Location Key：成都已实测固定，换城市后置 null 走 translate 重解析
+var HF_LOC_KEY = GEO.hfKey;  // 华风 Location Key：初值仍是成都硬编码，applyGeo 置 null 后按坐标重解析
+var HF_LOC_DIST = NaN;       // 华风代表点与定位的直线距离（km）；NaN = 未知（名称匹配兜底时不知道）
+var HF_LOC_SRC  = '';        // 'geo' = 按坐标取到最近点；'name' = 坐标失败退回名称匹配
 var DAY_WET = false;   
 var RIDE_SPEED = 55;      // 骑行速度：单一档位，不再按 50/60/70 分档
 var RIDE_COMP  = 19.5;    // 55 km/h 的迎面等效风速增量，由原 50→17 / 60→22 线性插值得来
@@ -3365,6 +3376,35 @@ function loadNmcStation(){
 
 
 
+var NMC_MAX_LAG_MIN = 60;
+function nmcAgeMin(){
+  if(!lastNmc || !lastNmc.time) return NaN;
+  var tt = Date.parse(String(lastNmc.time).replace(/-/g, '/'));
+  if(!isFinite(tt)) return NaN;
+  return (Date.now() - tt) / 60000;
+}
+
+function nmcTempForFuse(){
+  if(!lastNmc || !isFinite(num(lastNmc.temp, NaN))) return NaN;
+  if(!(lastNmcTs > 0) || (Date.now() - lastNmcTs) > 30 * 60000) return NaN;
+  var a = nmcAgeMin();
+  if(!isFinite(a) || a > NMC_MAX_LAG_MIN || a < -10) return NaN;   
+  return num(lastNmc.temp, NaN);
+}
+
+function nmcHumForFuse(){
+  if(!lastNmc || !isFinite(num(lastNmc.hum, NaN))) return NaN;
+  if(!(lastNmcTs > 0) || (Date.now() - lastNmcTs) > 30 * 60000) return NaN;
+  var a = nmcAgeMin();
+  if(!isFinite(a) || a > NMC_MAX_LAG_MIN || a < -10) return NaN;
+  return num(lastNmc.hum, NaN);
+}
+
+
+
+
+
+
 
 
 
@@ -3754,7 +3794,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_2048';
+var BUILD_VER = '1225_2124';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -5612,6 +5652,8 @@ function applyGeo(p){
   GEO.lastGeoAt = (typeof p.lastGeoAt === 'number') ? p.lastGeoAt : Date.now();
   GEO.qwLoc = geoLon() + ',' + geoLat();
   HF_LOC_KEY = null;              
+  HF_LOC_DIST = NaN;              
+  HF_LOC_SRC = '';
   saveGeo();
   rebuildGeoUrls();
   var li = $('location'); if(li) li.value = GEO.qwLoc;
@@ -5725,6 +5767,10 @@ function geoShouldRelocate(src, at, nowMs){
   return (nowMs - (at || 0)) > GEO_RETRY_MS;
 }
 function geoDistKm(lat1, lon1, lat2, lon2){
+  
+
+
+  lat1 = +lat1; lon1 = +lon1; lat2 = +lat2; lon2 = +lon2;
   var dy = (lat2 - lat1) * 110.57;
   var dx = (lon2 - lon1) * 111.32 * Math.cos((lat1 + lat2) / 2 * Math.PI / 180);
   return Math.sqrt(dx * dx + dy * dy);
@@ -6217,14 +6263,40 @@ xchkStart();
 
 
 
+
+
+
+
+
+
+
+var HF_FAR_KM = 15;          
 function hfLocKey(){
   if(HF_LOC_KEY) return Promise.resolve(HF_LOC_KEY);
-  return xhrJSON('https://openapi.weathercn.com/locations/v1/cities/translate?apikey='
-    + encodeURIComponent(HF_KEY) + '&q=' + encodeURIComponent(GEO.city) + '&language=zh-cn&details=false', null, 9000)
+  return xhrJSON('https://openapi.weathercn.com/locations/v1/cities/geoposition/search?apikey='
+    + encodeURIComponent(HF_KEY) + '&q=' + geoLat() + ',' + geoLon() + '&language=zh-cn&details=true', null, 9000)
     .then(function(r){
-      var k = Array.isArray(r) && r.length && r[0] && r[0].Key ? String(r[0].Key) : '';
-      if(k) HF_LOC_KEY = k;
+      var it = (Array.isArray(r) ? r[0] : r) || {};
+      var k = it && it.Key ? String(it.Key) : '';
+      if(!k) throw new Error('geoposition 无 Key');
+      var gp = it.GeoPosition || {};
+      HF_LOC_KEY = k;
+      HF_LOC_SRC = 'geo';
+      HF_LOC_DIST = geoDistKm(geoLat(), geoLon(), num(gp.Latitude, NaN), num(gp.Longitude, NaN));
+      log('华风定位：按坐标取到 ' + (it.LocalizedName || '') + '（' + k + '），距定位 '
+        + (isFinite(HF_LOC_DIST) ? HF_LOC_DIST.toFixed(1) + ' km' : '未知'));
       return k;
+    })
+    .then(null, function(e){
+      
+      log('华风定位：坐标查询失败（' + (e && e.message ? e.message : e) + '），退回名称匹配');
+      return xhrJSON('https://openapi.weathercn.com/locations/v1/cities/translate?apikey='
+        + encodeURIComponent(HF_KEY) + '&q=' + encodeURIComponent(GEO.city) + '&language=zh-cn&details=false', null, 9000)
+      .then(function(r){
+        var k = Array.isArray(r) && r.length && r[0] && r[0].Key ? String(r[0].Key) : '';
+        if(k){ HF_LOC_KEY = k; HF_LOC_SRC = 'name'; HF_LOC_DIST = NaN; }
+        return k;
+      });
     });
 }
 
@@ -6721,14 +6793,17 @@ function healthCheck(){
   var c2 = !!(SRC_FAIL && !SRC_FAIL.qw.now);
   ok.push(c2); if(!c2) warn.push('和风实况缺');
   
+
+
   var wOk = 0;
   if(SRC_FAIL){
     
+    if(isFinite(nmcTempForFuse())) wOk++;
     if(!SRC_FAIL.qw.now && !SRC_FAIL.qw.day && !window.__arcNowFilled) wOk++;
     if(!SRC_FAIL.cy.main) wOk++;
     if(!SRC_FAIL.hf.main) wOk++;
   }
-  ok.push(wOk >= 2); if(wOk < 3) warn.push('权重源 ' + wOk + '/3'
+  ok.push(wOk >= 2); if(wOk < 4) warn.push('权重源 ' + wOk + '/4'
     + ((window.__srcMiss && window.__srcMiss.hfSub) ? '（met.no 代华风）' : ''));
   
   var c4 = !!($('result') && $('result').style.display === 'block') && !!(lastDaily || lastStack);
@@ -7235,7 +7310,7 @@ function refreshFuseCard(){
   if(!isFinite(omT)) return false;
   var omRainNow = (lastOmDaily && lastOmDaily.current)
     ? num(lastOmDaily.current.precipitation, NaN) : NaN;
-  var fuMain = fuseMain4(a.qw, a.cy, a.hf, omT, 2.0, a.arc, !!a.hfSub);
+  var fuMain = fuseMain4(a.qw, a.cy, a.hf, omT, 2.0, a.arc, !!a.hfSub, a.nmc);
   if(a.hfSub) fuMain.hfSub = true;   
   
 
@@ -7263,7 +7338,7 @@ function refreshDeltaText(){
   if(!__fuArgs) return;
   if(__fuArgsLoc && __fuArgsLoc !== GEO.qwLoc) return;   
   var omT = (lastOm && isFinite(num(lastOm.temperature_2m, NaN))) ? num(lastOm.temperature_2m, NaN) : NaN;
-  var fm = fuseMain4(__fuArgs.qw, __fuArgs.cy, __fuArgs.hf, omT, 2.0, __fuArgs.arc, !!__fuArgs.hfSub);
+  var fm = fuseMain4(__fuArgs.qw, __fuArgs.cy, __fuArgs.hf, omT, 2.0, __fuArgs.arc, !!__fuArgs.hfSub, __fuArgs.nmc);
   el.textContent = oknum(fm.delta) ? ((fm.delta >= 0 ? '+' : '') + sig1(fm.delta) + ' ℃') : '--';
 }
 
@@ -7671,6 +7746,7 @@ function handleAll(res, roundGen){
   var cyDaily = cyResObj || null;                     
 
   
+
 
 
 
@@ -8375,13 +8451,16 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
 
 
   var nmcFresh = lastNmc && (Date.now() - lastNmcTs) < MET_FRESH;
+  var nmcInFuse = isFinite(nmcTempForFuse());     
   var _mt = metNow();
   var metFresh = !!_mt;
   if(nmcFresh){
     push('气象局', nf('nmc','气象局','temp', lastNmc.temp), nf('nmc','气象局','wind', lastNmc.wind),
          nf('nmc','气象局','hum', lastNmc.hum), nf('nmc','气象局','pressure', lastNmc.press), false);
-    srcs[srcs.length - 1].ref = true; srcs[srcs.length - 1].pri = 2;
+    srcs[srcs.length - 1].ref = !nmcInFuse;   
+    srcs[srcs.length - 1].pri = 2;
     srcs[srcs.length - 1].lag = lastNmc.time || '';
+    srcs[srcs.length - 1].inFuse = nmcInFuse;
   }
   if(metFresh){
     push('met.no', nf('metno','met.no','temp', _mt.temp), nf('metno','met.no','wind', _mt.wind),
@@ -8395,11 +8474,12 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
       log('met.no：本轮未到，参考位用 Actions 档案（' + arcAgo(_mt.ts) + '）');
     }
   }
-  var refName = nmcFresh ? '气象局' : (metFresh ? 'met.no' : null);
-  var refTime = nmcFresh ? (lastNmc.time || '') : (metFresh ? (srcs[srcs.length - 1].lag || '') : '');
+  var nmcAsRef = nmcFresh && !nmcInFuse;          
+  var refName = nmcAsRef ? '气象局' : (metFresh ? 'met.no' : null);
+  var refTime = nmcAsRef ? (lastNmc.time || '') : (metFresh ? (srcs[srcs.length - 1].lag || '') : '');
   
 
-  if(!nmcFresh && !metFresh){
+  if(!nmcAsRef && !metFresh){
     srcs.push({ n: '参考位', t: NaN, w: NaN, h: NaN, p: NaN, ref: true, failed: true, pri: 9,
                 lag: (window.__refErr || []).join('；') });
   }
@@ -8634,11 +8714,14 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
         + '<span>' + (isFinite(x.p) ? sig0(x.p) : '--') + '</span></div>';
     }).join('')
     + (anyCached ? '<div class="r note">* 该源本轮失败，用的是上一轮缓存</div>' : '')
-    + (nmcFresh ? '<div class="r note">气象局＝官方站网观测，发布滞后实况约 3–4 小时'
+    + (nmcFresh ? '<div class="r note">气象局＝官方站网观测（国家站实测）'
+        + (nmcInFuse ? '，已进融合定锚（发布滞后 ≤' + NMC_MAX_LAG_MIN + ' 分钟才进）'
+                     : '，本轮发布滞后超 ' + NMC_MAX_LAG_MIN + ' 分钟，只作参考位')
         + (lastNmc.time ? '（本行 ' + esc(lastNmc.time) + '）' : '')
         + '；站点无气压计时回 9999，已按缺失处理</div>' : '')
     + (metFresh ? '<div class="r note">met.no＝实时模式值，与 OM 同质；气压是海平面值（比站气压高约 58hPa），不可比，已隐去</div>' : '')
-    + ((nmcFresh || metFresh) ? '<div class="r note">灰显行为参考位，不计权、不进中位数'
+    + ((nmcAsRef || metFresh) ? '<div class="r note">'
+        + (nmcInFuse ? '气象局本轮已进融合、不灰显；' : '') + '灰显行为参考位，不计权、不进中位数'
         + (refIn ? '；本轮已补位（' + (refT ? '温' : '') + (refW ? '风' : '') + (refH ? '湿' : '') + (refP ? '压' : '') + '），补位优先 met.no 因为它是实时的'
                  : '，只在非参考源不足 2 个时启用')
         + '</div>'
@@ -9342,7 +9425,9 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   var hRaw = num(now.humidity, NaN);
   var f   = num(now.feelsLike, t);
   var h   = num(now.humidity, 0);
+  var hFuse = window.__nowFallback ? NaN : h;   
   var w   = num(now.windSpeed, NaN);   
+  var wFuse = window.__nowFallback ? NaN : w;   
   var gustInfo = gustOf(om && om.wind_gusts_10m, hf && hf.gust, w);
   var gust = gustInfo.v;
   
@@ -9387,7 +9472,12 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
 
   var qwRain = num(now.precip, NaN);        
 
-  var fuT = fuseValue(t, cyT, omT, 2.0, window.__arcNowFilled, '4 源均值');   
+  
+
+
+
+  var qwFuse = window.__nowFallback ? NaN : t;
+  var fuT = fuseValue(qwFuse, cyT, omT, 2.0, window.__arcNowFilled, '4 源均值');   
   var hfT = (hf && isFinite(hf.temp)) ? hf.temp : NaN;
   
 
@@ -9397,7 +9487,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
     hfSub = metStandby();
     if(hfSub) hfT = hfSub.temp;
   }
-  var fuMain = fuseMain4(t, cyT, hfT, omT, 2.0, window.__arcNowFilled, !!hfSub);   
+  var fuMain = fuseMain4(qwFuse, cyT, hfT, omT, 2.0, window.__arcNowFilled, !!hfSub, nmcTempForFuse());   
   if(hfSub) fuMain.hfSub = true;   
   
   window.__srcMiss = {
@@ -9416,7 +9506,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   if(isFinite(fuMain.v)){                          
     fuT.v = fuMain.v; fuT.mode = fuMain.mode; fuT.level = fuMain.level;
   }
-  var fuH = fuseValue(h, cyH, omH, 15, window.__arcNowFilled,
+  var fuH = fuseValue(hFuse, cyH, omH, 15, window.__arcNowFilled,
     (window.__arcNowHSrc || '档案') + '单列');    
   
 
@@ -9430,9 +9520,9 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
 
 
   __fuArgsLoc = GEO.qwLoc;
-  __fuArgs = { qw: t, cy: cyT, hf: hfT, hfObj: hf,
+  __fuArgs = { qw: qwFuse, cy: cyT, hf: hfT, hfObj: hf, nmc: nmcTempForFuse(),
                hfSub: !!hfSub,     
-               qh: h, cyH: cyH, qwW: w, cyW: cyW,
+               qh: hFuse, cyH: cyH, qwW: wFuse, cyW: cyW,
                qwRain: qwRain, cyRain: cyRain,
                hfW: hfW, nmcW: nmcW, metW: metW,
                
@@ -9442,7 +9532,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
                arcH: (window.__arcNowHSrc || '档案') + '单列',
                arcR: '和风列',
                wSrc: window.__arcNowFilled ? ((window.__arcNowWSrc || '档案') + '存档') : '' };
-  var fuW = fuseWindRobust(w, cyW, omW, hfW, nmcW, metW,
+  var fuW = fuseWindRobust(wFuse, cyW, omW, hfW, nmcW, metW,
     window.__arcNowFilled ? ((window.__arcNowWSrc || '档案') + '存档') : '',
     window.__arcNowFilled);
   
@@ -9451,7 +9541,12 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
 
   
 
-  var siteHum = siteHumidity(h, hf);
+  var siteHum = siteHumidity(hFuse, hf, nmcHumForFuse());
+  
+
+  if(siteHum && isFinite(siteHum.v)){
+    fuH.v = siteHum.v; fuH.mode = '站点实测 · ' + siteHum.note; fuH.level = 'ok';
+  }
   
   var skyN = skyNowOf(now, cy, hf);
   var skyNow = skyN.text;
@@ -10647,7 +10742,10 @@ function renderHeroSay(t, stack, o0, hf, cyDaily, obs){
             : '体感校正停用，不影响加权';
     diagLine = '<b>' + esc(one) + ' 缺数</b> · ' + how;
   } else if(lack.length > 1){
-    diagLine = '<b>缺 ' + esc(lack.join(' · ')) + '</b> · 已按可用源完成，不影响加权';
+    
+
+    diagLine = '<b>缺 ' + esc(lack.join(' · ')) + '</b> · 已按可用源完成'
+      + (lack.length >= 3 ? '，只剩站点与模式源，结论按降级看' : '，权重照常');
   }
   
 
@@ -10663,6 +10761,10 @@ function renderHeroSay(t, stack, o0, hf, cyDaily, obs){
   }catch(e){}
   if(anchorState() === 'site_single'){
     diagLine = diagLine ? diagLine + ' · 只有单站点实况' : '只有单站点实况';
+  } else if(anchorState() === 'site_nmc'){
+    diagLine = diagLine ? diagLine + ' · 只有国家站实测' : '只有国家站实测';
+  } else if(anchorState() === 'site_grid'){
+    diagLine = diagLine ? diagLine + ' · 无站点，仅格点源' : '无站点，仅格点源';
   }
 
   
@@ -16794,16 +16896,16 @@ function biasSigned(src){
   return { bias: b.sb / b.nb, n: b.nb };
 }
 
-function srcCountLabel(n){ return n >= 4 ? '四源' : (n === 3 ? '三源' : '两源'); }
+function srcCountLabel(n){ return n >= 5 ? '五源' : (n === 4 ? '四源' : (n === 3 ? '三源' : '两源')); }
 
 
 
 
-function fuseMain4(qw, cy, hf, om, tol, arc, hfSub){
+function fuseMain4(qw, cy, hf, om, tol, arc, hfSub, nmc){
   tol = isFinite(tol) ? tol : 2.0;
-  var src = { qw: qw, cy: cy, hf: hf, om: om };
+  var src = { nmc: nmc, qw: qw, cy: cy, hf: hf, om: om };
   
-  var names = { qw: (arc ? '回填' : '和风'), cy: '彩云', hf: (hfSub ? 'met.no' : '华风'), om: 'OM' };
+  var names = { nmc: '中央气象台', qw: (arc ? '回填' : '和风'), cy: '彩云', hf: (hfSub ? 'met.no' : '华风'), om: 'OM' };
   var avail = 0;
   for(var k in src){ if(Object.prototype.hasOwnProperty.call(src, k) && oknum(src[k])) avail++; }
   
@@ -16816,31 +16918,42 @@ function fuseMain4(qw, cy, hf, om, tol, arc, hfSub){
 
 
 
-  var WW = { qw: dynWeight('qw', 2), cy: dynWeight('cy', 1),
-             hf: dynWeight('hf', 1) * (hfSub ? 0.7 : 1) };
-  var out = { v: NaN, mode: '--', level: '--', avail: avail, delta: NaN, weights: WW,
-              status: { qw: 'miss', cy: 'miss', hf: 'miss', om: 'miss' }, dropped: '' };
 
+
+
+
+
+
+
+  var WW = { nmc: dynWeight('nmc', 2.5),
+             hf: dynWeight('hf', 1.5) * (hfSub ? 0.7 : 1),
+             qw: dynWeight('qw', 1.2),
+             cy: dynWeight('cy', 1.0) };
+  var out = { v: NaN, mode: '--', level: '--', avail: avail, delta: NaN, weights: WW,
+              status: { nmc: 'miss', qw: 'miss', cy: 'miss', hf: 'miss', om: 'miss' }, dropped: '',
+              nmcUsed: oknum(nmc) };
+
+  out.status.nmc = oknum(nmc) ? 'ok' : 'miss';
   out.status.qw = oknum(qw) ? 'ok' : 'miss';
   out.status.cy = oknum(cy) ? 'ok' : 'miss';
   out.status.hf = oknum(hf) ? 'ok' : 'miss';
   out.status.om = oknum(om) ? 'ref' : 'miss';
 
-  if(avail < 3){
-    out.level = 'insufficient';
-    out.mode = '可用源 ' + eff + '/4（不足 3 个，不出推演）' + arcTail;
-    return out;
-  }
-
   
   var obs = [], W = WW;
+  if(oknum(nmc)) obs.push({ k: 'nmc', v: nmc });
   if(oknum(qw)) obs.push({ k: 'qw', v: qw });
   if(oknum(cy)) obs.push({ k: 'cy', v: cy });
   if(oknum(hf)) obs.push({ k: 'hf', v: hf });
 
+  
+
+
+
+
   if(!obs.length){                      
     out.level = 'insufficient';
-    out.mode = '观测三源全部缺失，仅剩 OM' + arcTail;
+    out.mode = '观测全部缺失，仅剩 OM' + arcTail;
     return out;
   }
 
@@ -16854,24 +16967,32 @@ function fuseMain4(qw, cy, hf, om, tol, arc, hfSub){
 
   
 
+
   var med = medianOf(obs.map(function(o){ return o.v; }));
   var keep = [], drop = [], anchorMode = '', anchor = NaN;
-  var site = obs.filter(function(o){ return o.k === 'qw' || o.k === 'hf'; });
+  var site = obs.filter(function(o){ return o.k === 'nmc' || o.k === 'hf'; });
 
   if(site.length === 2 && Math.abs(site[0].v - site[1].v) <= tol){
     anchor = (site[0].v + site[1].v) / 2;
-    anchorMode = '站点均值锚';
+    anchorMode = '双站点均值锚';
   } else if(site.length === 1){
     anchor = site[0].v;
-    anchorMode = '单一站点锚';
+    anchorMode = '单一站点锚（' + names[site[0].k] + '）';
   } else if(site.length === 2){
     anchorMode = '站点分歧 >' + sig1(tol) + '℃ · 退回中位数';
   }
 
+  
+
+
+
+  var GRID_RELAX = 1.5;
   if(isFinite(anchor)){
     obs.forEach(function(o){
-      if(o.k === 'cy' && Math.abs(o.v - anchor) > tol){
-        drop.push(o); out.status.cy = 'out';
+      var isSite = site.indexOf(o) >= 0;
+      var lim = isSite ? tol : (tol + GRID_RELAX);
+      if(!isSite && Math.abs(o.v - anchor) > lim){
+        drop.push(o); out.status[o.k] = 'out';
       } else keep.push(o);
     });
     keep.forEach(function(o){ o.w = W[o.k] || 1; });
@@ -16892,8 +17013,12 @@ function fuseMain4(qw, cy, hf, om, tol, arc, hfSub){
     }
   } else {
     
+
+
     obs.forEach(function(o){
-      if(Math.abs(o.v - med) > tol){ drop.push(o); out.status[o.k] = 'out'; }
+      var isSite = site.indexOf(o) >= 0;
+      var lim = isSite ? (tol + GRID_RELAX) : (tol + GRID_RELAX);
+      if(Math.abs(o.v - med) > lim){ drop.push(o); out.status[o.k] = 'out'; }
       else keep.push(o);
     });
     if(!keep.length){ keep = [{ k: 'mid', v: med, w: 1 }]; }
@@ -16992,7 +17117,19 @@ function fuseWindRobust(qwW, cyW, omW, hfW, nmcW, metW, srcName, arc){
 
 
   var base = fuseValue(qwW, cyW, omW, 3, arc, '和风列');
-  if(!isFinite(qwW)) return base;
+  
+
+  if(!isFinite(qwW)){
+    var siteWs = [];
+    if(isFinite(hfW) && hfW >= 0) siteWs.push(hfW);
+    if(isFinite(nmcW) && nmcW >= 0) siteWs.push(nmcW);
+    if(siteWs.length){
+      var sv = siteWs.length === 2 ? (siteWs[0] + siteWs[1]) / 2 : siteWs[0];
+      return { v: sv, level: 'ok',
+               mode: windMode(sv, '站点实测（' + (siteWs.length === 2 ? '国家站+华风' : (isFinite(nmcW) && nmcW >= 0 ? '国家站' : '华风')) + '）') };
+    }
+    return base;
+  }
   
 
   var arcTag = arc ? ' · 值取自档案' : '';
@@ -17044,12 +17181,28 @@ function pad2(n){
   return (n < 10 ? '0' : '') + n;
 }
 
-function siteHumidity(qwHum, hf){
+
+
+
+
+
+
+function siteHumidity(qwHum, hf, nmcHum){
   var a = oknum(qwHum) ? qwHum : NaN;
   var b = (hf && oknum(hf.humidity)) ? hf.humidity : NaN;
-  if(oknum(a) && oknum(b)) return { v: (a + b) / 2, note: '和风 ' + sig0(a) + '% / 华风 ' + sig0(b) + '%' };
+  var c = oknum(nmcHum) ? nmcHum : NaN;
+  var site = [];
+  if(oknum(c)) site.push({ n: '中央气象台', v: c });
+  if(oknum(b)) site.push({ n: '华风', v: b });
+  if(site.length === 2){
+    return { v: (site[0].v + site[1].v) / 2, note: '中央气象台 ' + sig0(c) + '% / 华风 ' + sig0(b) + '%' };
+  }
+  if(site.length === 1){
+    var one = site[0];
+    if(oknum(a)) return { v: (one.v + a) / 2, note: one.n + ' ' + sig0(one.v) + '% / 和风 ' + sig0(a) + '%' };
+    return { v: one.v, note: '仅' + one.n + ' ' + sig0(one.v) + '%' };
+  }
   if(oknum(a)) return { v: a, note: '仅和风 ' + sig0(a) + '%' };
-  if(oknum(b)) return { v: b, note: '仅华风 ' + sig0(b) + '%' };
   return null;
 }
 
