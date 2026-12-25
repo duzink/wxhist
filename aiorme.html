@@ -1439,7 +1439,7 @@
        box-shadow:0 1px 0 rgba(255,255,255,.10) inset, 0 6px 16px -14px #000;}
   .ta-item{transition:transform .12s ease, border-color .12s ease, background .12s ease;}
   .ta-item:active{transform:scale(.985);}
-html,body{overflow-anchor:none;}  
+html,body{overflow-anchor:none;scroll-behavior:auto;}  
 .om-pend{color:var(--dim);}
 .om-miss{color:#d3a24f;}
 
@@ -2775,10 +2775,13 @@ function safeRender(tag, fn){
   window.addEventListener('load', function(){ check('load 后'); });
   window.addEventListener('pageshow', function(e){ if(e && e.persisted) check('bfcache 恢复'); });
   check('打开');
-  var iv = setInterval(function(){
-    if(off || Date.now() - t0 > GUARD_MS){ clearInterval(iv); return; }
+  
+
+  (function tick(){
+    if(off || Date.now() - t0 > GUARD_MS) return;
     check('+' + ((Date.now() - t0) / 1000).toFixed(1) + 's');
-  }, STEP);
+    setTimeout(tick, (Date.now() - t0 < 2000) ? 50 : STEP);
+  })();
 })();
 
 function clearLog(){
@@ -3798,7 +3801,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_0056';
+var BUILD_VER = '1226_0130';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -7373,6 +7376,9 @@ function refreshAfterHfLate(gen, r){
 
 
 
+
+
+var __fuSig = null;
 function refreshFuseCard(){
   if(!__fuArgs) return false;
   
@@ -7395,6 +7401,12 @@ function refreshFuseCard(){
   var fuH = fuseValue(a.qh, a.cyH, omH, 15, a.arc, a.arcH);
   var fuW = fuseWindRobust(a.qwW, a.cyW, omW, a.hfW, a.nmcW, a.metW, a.wSrc, a.arc);
   var fuRain = fuseValue(a.qwRain, a.cyRain, omRainNow, 1.0, a.arc, a.arcR);
+  
+
+  var _sig = [fuMain.v, fuMain.mode, fuMain.level, fuT.v, fuH.v, fuW.v, fuRain.v,
+              a.hfSub ? 1 : 0].join('|');
+  if(_sig === __fuSig) return false;
+  __fuSig = _sig;
   renderFuse(fuT, fuH, fuW, fuRain, a.qw, a.cy, omT, omRainNow,
              a.hf, fuMain, fuT.v, a.hfObj);
   if($('live-t')) $('live-t').textContent = isFinite(fuT.v) ? sig1(fuT.v) : '--';
@@ -8785,7 +8797,10 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
       dEl.innerHTML = '';
     }
   }
-  if(nLb) nLb.textContent = realSrcs.length + ' / ' + SRC_SLOTS + ' 源' + (anyCached ? ' · 含缓存' : '')
+  
+
+  var _srcCnt = realSrcs.length + (refName ? 1 : 0);
+  if(nLb) nLb.textContent = _srcCnt + ' / ' + SRC_SLOTS + ' 源' + (anyCached ? ' · 含缓存' : '')
       + (refName ? (refIn ? ' · 含补位' : ' · 参考') : ((nmcFresh || metFresh) ? '' : ' · 参考未接'));
   if(tLb){
     var tt = (now && now.obsTime) ? fmtFull(now.obsTime).replace(/^\d{4}-/, '').replace(/\+\d{2}:\d{2}$/, '') : '';
@@ -10280,7 +10295,11 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
 
     if(iceHit) st.ice = iceHit;
     if(noSrcHit) st.noSrc = noSrcHit;
-    if(unkHit && !iceHit && !frostHit) st.unk = unkHit;
+    
+
+
+    if(unkHit && !iceHit && !frostHit
+       && !(typeof OM_LATE !== 'undefined' && OM_LATE && OM_LATE.cur === 0)) st.unk = unkHit;
     
     if(frostHit) st.freeze = { date: frostHit.date, min: frostHit.lo, bridge: frostHit.bridge,
       tSrc: frostHit.tSrc, prec: frostHit.prec,
@@ -16426,6 +16445,9 @@ function safeLogRead(){
 function safeLogTap(){
   var st = (typeof topAlertState !== 'undefined' && topAlertState) ? topAlertState : null;
   if(!st) return;
+  
+
+  if(typeof OM_LATE !== 'undefined' && OM_LATE && OM_LATE.cur === 0) return;
   var add = [];
   if(st.ice && st.ice.date) add.push({ t: 'ice', ev: st.ice.date });
   if(st.freeze && st.freeze.date) add.push({ t: 'frost', ev: st.freeze.date });
@@ -21164,6 +21186,9 @@ try{
     var _loc0 = ($('location') && $('location').value.trim()) || GEO.qwLoc;
     if(!_off0.loc || _off0.loc === _loc0){
       renderAll.apply(null, _off0.args);
+      
+
+      try{ if(window.__snapTopOnOpen) window.__snapTopOnOpen('预热渲染后'); }catch(e){}
       setHint('已载入 ' + new Date(_off0.ts).toLocaleString() + ' 的缓存 · 点「获取天气」拉最新');
       var _f0 = $('foot');
       if(_f0){ _f0.textContent += (_f0.textContent ? ' · ' : '') + '[缓存 ' + new Date(_off0.ts).toLocaleTimeString() + ' · 待更新]'; }
