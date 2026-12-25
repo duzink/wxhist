@@ -654,7 +654,8 @@
   .of-band.sm{font-size:10px; padding:0 5px; margin-left:6px; vertical-align:1px; line-height:16px; display:inline-block;}
   
 
-           letter-spacing:.02em; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+
+
   .geo-row{display:flex; align-items:center; justify-content:center; gap:6px; margin:9px 0 3px;}
   .geo-chip{display:inline-flex; align-items:center; gap:5px; padding:7px 13px; border-radius:999px;
     font-size:11.5px; letter-spacing:.01em; cursor:pointer;
@@ -1062,7 +1063,8 @@
   .ta-note{flex:0 0 100%; font-size:10.5px; line-height:1.55; color:#69747f; margin-top:1px;
     overflow-wrap:anywhere;}
   
-    font-weight:600; overflow-wrap:anywhere; border:1px solid transparent;}
+
+
   
   .ta-why{font-size:11px; line-height:1.6; color:#9aa7b3; margin-top:5px; overflow-wrap:anywhere;}
   .ta-why b{color:#9fc6ff;}
@@ -1106,7 +1108,6 @@
   .ta-row .ta-note{grid-column:2 / 4; margin-top:0;}
   .ta-act{grid-column:2 / 4; display:flex; gap:6px; margin-top:3px;}
   .ta-all{display:inline-block; margin:9px 0 2px; padding:6px 12px; border-radius:9px; font-size:11.5px; color:#9fe0b8; border:1px solid rgba(110,231,160,.35); background:rgba(110,231,160,.07);}
-    border-bottom:1px dotted rgba(255,255,255,.05);}
   .ta-f{font-size:11px; color:var(--text); overflow-wrap:anywhere;}
   .ta-f.dim{color:#6f777f;}
   .ta-ar{font-size:11px; color:#9fc6ff; overflow-wrap:anywhere;}
@@ -1271,15 +1272,14 @@
   details.idx-fold > summary{padding:7px 9px;}
   .why-row{font-size:11px; line-height:1.75; color:var(--dim);}
   .of-rain{font-style:normal; font-size:11px; margin-left:4px; padding:1px 4px; border-radius:4px;
-           background:rgba(80,150,220,.16); color:#4a8fd0;}
            background:rgba(80,150,220,.16); color:#5e9fd8; border:1px solid rgba(80,150,220,.28);}
   
   .ens-tag{font-style:normal; font-size:11px; margin-left:4px; white-space:nowrap;}
   .ens-tag.wide{opacity:.95; color:#d8a45a;}
   @media (max-width:400px){ .ens-tag{font-size:11px; margin-left:3px;} }
   
-           background:rgba(128,128,128,.16); color:var(--dim);}
-              line-height:1.8; border-bottom:1px dotted rgba(128,128,128,.16);}
+
+
   
   
   .fe-h{font-size:11px;color:var(--dim);margin:12px 0 7px;line-height:1.75;}
@@ -1434,8 +1434,8 @@
   .of-feel b{color:#ffd08a; text-shadow:0 0 10px rgba(255,194,87,.34);}
   .hero .num{color:#f3f7fb; text-shadow:0 0 18px rgba(90,162,255,.20);}
   
-    background:linear-gradient(180deg,rgba(255,160,70,.14),rgba(255,140,50,.06));
-    border-color:rgba(255,170,90,.36);}
+
+
   
   .btn{background:linear-gradient(180deg,#2b9e78,#1c7857);
        box-shadow:0 1px 0 rgba(255,255,255,.10) inset, 0 6px 16px -14px #000;}
@@ -1951,9 +1951,6 @@ html,body{overflow-anchor:none;}
 .ds-b{font-size:12.5px; font-weight:700; color:#cfe0f0;}
 .ds-b.hot{color:#ff9a78;}
 .ds-v{font-size:11.5px; color:#a6b6c8; font-variant-numeric:tabular-nums; white-space:nowrap;}
-.ds-warn{padding:8px 12px; font-size:11.5px; line-height:1.5; color:#ffb59b;
-  background:rgba(255,110,70,.08); border-top:1px solid rgba(255,110,70,.2);}
-.ds-warn.none{display:none;}
 .sec-h{display:flex; align-items:center; gap:8px; margin:14px 2px 8px;
   font-size:11px; letter-spacing:.05em; color:#6f7a86;}
 .sec-h::after{content:''; flex:1; height:1px; background:rgba(255,255,255,.07);}
@@ -1985,7 +1982,6 @@ html,body{overflow-anchor:none;}
 
 
 .duo-sum .ds-row{padding:6px 12px !important;}
-.duo-sum .ds-warn{padding:6px 12px !important;}
 .hero-dual{gap:6px !important;}
 .hero-dual .hd{padding:8px 12px !important;}
 #card-today.today-fit{margin-top:8px !important; padding-top:0 !important;}
@@ -3797,7 +3793,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_2225';
+var BUILD_VER = '1225_2241';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -10541,18 +10537,6 @@ function fillDay(dom, d, label, omDaily, omDailyCached, cyDaily, hf, fuIn){
     }
     return h;
   }
-  function itemsOf(str, defLb){
-    var segs = splitLower(str), html = '';
-    for(var i = 0; i < segs.length; i++){
-      if(skipChipSeg(segs[i])) continue;
-      var x = segs[i].raw, lb = segs[i].k || defLb || '';
-      var cls = (lb === '散热' || lb === '保温' || lb === '调温') ? ' c-b'
-              : (lb === '红线' ? ' c-r' : '');
-      html += '<span class="of-item' + cls + '">' + (lb ? '<span class="lb">' + esc(lb) + '</span>' : '')
-            + '<span class="v">' + esc(segs[i].v) + '</span></span>';
-    }
-    return html;
-  }
   var pt = oDay.part || {};
   
 
@@ -11970,6 +11954,7 @@ function renderColdEvent(daily, omDaily, cyDaily, hf, qh24){
       + '<span class="ce-k">降温标准</span>按 48 小时日平均气温降幅反推（气象台发信号的同一套数字），逐时不足时 24h 跌幅按日级代理；非预警原文，原文见顶部';
   }
 }
+
 
 
 
@@ -15609,7 +15594,10 @@ function renderTomAudit(picked){
   if(why.length > 2) why = why.slice(0, 2);
 
   
-  var MID_TIP = '中层暖度序（clo，干态静止）：T棉200g 1.95 > 新雪丽棉服 1.75 > 排骨羽绒 ≈1.55 ≈ 新雪丽VP150 > 330g抓绒 1.45 > 260g抓绒 1.15';
+  
+
+
+
   
 
   function taNoteOf(it){
@@ -18260,6 +18248,8 @@ function cloudTerm(cloud, text, isDay){
 
   return { v: CLOUD_MISSING, why: '云量缺失，按阴天保守' };
 }
+
+
 
 
 var WET_RH_MIN = 75;   
