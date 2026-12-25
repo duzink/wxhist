@@ -1969,6 +1969,14 @@ html,body{overflow-anchor:none;}
 .sync-hint.hot{background:rgba(232,142,92,.09); border-color:rgba(232,142,92,.32); color:#e6b79c;}
 .sync-hint.hot b{color:#f2c3a4;}
 
+.gh-exp{margin-top:5px; font-size:11px; line-height:1.5; color:#8d9aa8;}
+.gh-exp.warn{color:#e6b79c;}
+.gh-exp.bad{color:#e88e6a;}
+.gh-exp-row{display:flex; align-items:center; gap:8px; margin-top:6px;}
+.gh-exp-row .gh-exp{margin-top:0; flex:1 1 auto; min-width:0;}
+.gh-chk{flex:0 0 auto; padding:3px 11px; border-radius:7px; font-size:11px; font-weight:600;
+  background:rgba(120,200,150,.13); color:#8fe0b4; border:1px solid rgba(120,200,150,.28);}
+
 .sync-hint.ok{background:rgba(120,200,150,.055); border-color:rgba(120,200,150,.22);}
 .sync-hint .sn-ok{color:#8fe0b4; white-space:nowrap;}
 
@@ -2055,6 +2063,10 @@ html,body{overflow-anchor:none;}
           <div class="field" style="margin-top:9px;">
             <label for="ghToken">GitHub 令牌（同步用）</label>
             <input type="text" id="ghToken" placeholder="只勾 wxhist 仓库 Contents 读写；留空则仍走手动提交页" autocomplete="off" spellcheck="false">
+            <div class="gh-exp-row">
+              <div class="gh-exp" id="gh-exp-txt">填好令牌后点「检查」核实一次</div>
+              <b class="gh-chk" onclick="ghCheckToken()">检查</b>
+            </div>
           </div>
           <div class="key-bad" id="key-bad" style="display:none;"></div>
           <button class="dbtn ok" style="margin:9px 0 0;" onclick="saveKeys()">保存密钥并刷新</button>
@@ -3736,7 +3748,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1225_1454';
+var BUILD_VER = '1225_1504';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -4924,13 +4936,126 @@ function _b64d(b64){
     return new TextDecoder('utf-8').decode(arr);
   }catch(e){ return decodeURIComponent(escape(bin)); }
 }
+
+
+var GH_EXP_KEY = 'aiorme.gh.exp';
+var GH_EXP_FALLBACK = 365;          
+function ghExpSet(v){
+  v = String(v || '').trim();
+  if(!v) return;
+  var d = Date.parse(v.replace(' UTC', 'Z').replace(' ', 'T'));
+  if(!v || !isFinite(d)){                 
+    try{ window.localStorage.removeItem(GH_EXP_KEY); }catch(e0){}
+    return;
+  }
+  try{ window.localStorage.setItem(GH_EXP_KEY, String(d)); }catch(e){}
+}
+
+
+function ghRing(){
+  var t = ghTok();
+  return t ? (t.slice(0, 10) + '|' + t.slice(-4) + '|' + t.length) : '';
+}
+function ghExpReset(why){
+  try{
+    window.localStorage.removeItem(GH_EXP_KEY);
+    window.localStorage.setItem('aiorme.gh.ring', ghRing());
+    if(why !== 'keep') window.localStorage.setItem('aiorme.gh.seen', String(Date.now()));
+  }catch(e){}
+}
+function ghExpTs(){
+  var d = 0;
+  try{ d = +window.localStorage.getItem(GH_EXP_KEY) || 0; }catch(e){ d = 0; }
+  if(d) return d;
+  var seen = 0;
+  try{ seen = +window.localStorage.getItem('aiorme.gh.seen') || 0; }catch(e2){ seen = 0; }
+  if(seen) return seen + GH_EXP_FALLBACK * 86400000;
+  return 0;
+}
+function ghExpLeft(){ var t = ghExpTs(); return t ? Math.ceil((t - Date.now()) / 86400000) : -999; }
+function ghExpText(){
+  var t = ghExpTs();
+  if(!t) return { txt: '', cls: '' };
+  var left = ghExpLeft();
+  var ymd = new Date(t);
+  var md = ymd.getFullYear() + '年' + (ymd.getMonth() + 1) + '月' + ymd.getDate() + '日';
+  if(left <= 0) return { txt: '令牌已于 ' + md + ' 过期，请重新生成', cls: 'bad' };
+  if(left <= 14) return { txt: md + ' 到期 · 只剩 ' + left + ' 天，该换了', cls: 'warn' };
+  return { txt: md + ' 到期 · 还剩 ' + left + ' 天', cls: '' };
+}
+
+
+function ghCheckToken(){
+  var el = document.getElementById('gh-exp-txt');
+  var t = ghTok();
+  if(!t){ if(el){ el.textContent = '还没填令牌'; el.className = 'gh-exp bad'; } return; }
+  if(el){ el.textContent = '检查中…'; el.className = 'gh-exp'; }
+  fetch('https://api.github.com/repos/' + GH_REPO, {
+    cache: 'no-store',
+    headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json' }
+  }).then(function(r){
+    var ex = '';
+    try{ ex = r.headers ? (r.headers.get('github-authentication-token-expiration') || '') : ''; }catch(e0){}
+    if(ex) ghExpSet(ex);
+    if(r.status === 401){
+      if(el){ el.textContent = '令牌无效或已被撤销，需要重新生成'; el.className = 'gh-exp bad'; }
+      return;
+    }
+    if(r.status === 404){
+      if(el){ el.textContent = '令牌是好的，但没勾这个仓库（Repository access 要选 wxhist）'; el.className = 'gh-exp bad'; }
+      return;
+    }
+    if(r.status === 403){
+      if(el){ el.textContent = '令牌权限不够（Contents 要 Read and write），或请求太频繁'; el.className = 'gh-exp bad'; }
+      return;
+    }
+    if(!r.ok){
+      if(el){ el.textContent = '检查失败（HTTP ' + r.status + '）'; el.className = 'gh-exp bad'; }
+      return;
+    }
+    try{
+      if(!window.localStorage.getItem('aiorme.gh.ring')) ghExpReset();
+    }catch(e1){}
+    var r2 = ghExpText();
+    if(el){
+      el.textContent = '有效 · ' + (r2.txt || 'GitHub 没回过期时间，按一年算');
+      el.className = 'gh-exp' + (r2.cls ? ' ' + r2.cls : '');
+    }
+    try{ ghBtnSync(); }catch(e2){}
+  }).catch(function(){
+    if(el){ el.textContent = '检查失败：网络没通'; el.className = 'gh-exp bad'; }
+  });
+}
+function ghExpRender(){
+  var el = document.getElementById('gh-exp-txt');
+  if(!el) return;
+  if(!ghHas()){ el.textContent = ''; el.className = 'gh-exp'; return; }
+  var r = ghExpText();
+  el.textContent = r.txt || '有效期未知（下次联网同步后自动读出来）';
+  el.className = 'gh-exp' + (r.cls ? ' ' + r.cls : '');
+}
 function ghGet(name){
   var t = ghTok();
   if(!t) return Promise.resolve(null);
   var u = 'https://api.github.com/repos/' + GH_REPO + '/contents/' + GH_DIR + name
         + '?ref=' + GH_BRANCH + '&t=' + Date.now();
   return fetch(u, { cache: 'no-store', headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json' } })
-    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(r){
+      try{
+        var ex = r.headers ? r.headers.get('github-authentication-token-expiration') : '';
+        if(r.ok){
+          var rgNow = ghRing(), rgOld = '';
+          try{ rgOld = window.localStorage.getItem('aiorme.gh.ring') || ''; }catch(e7){}
+          if(rgNow !== rgOld){ ghExpReset(); }                 
+          else if(!ex){
+            
+            try{ if(!window.localStorage.getItem('aiorme.gh.seen')) window.localStorage.setItem('aiorme.gh.seen', String(Date.now())); }catch(e5){}
+          }
+        }
+        if(ex){ ghExpSet(ex); try{ ghExpRender(); }catch(e4){} }
+      }catch(e3){}
+      return r.ok ? r.json() : null;
+    })
     .then(function(j){
       if(!j || typeof j.content !== 'string') return null;
       return { data: JSON.parse(_b64d(j.content)), sha: j.sha };
@@ -5144,6 +5269,7 @@ function saveKeys(){
   keySet('gh',  $('ghToken') ? $('ghToken').value : '');
   HF_KEY = keyGet('wcn');
   try{ ghBtnSync(); }catch(e0){}
+  try{ ghExpRender(); }catch(e00){}
   window.__keyBad = 0;                 
   rebuildGeoUrls();
   setHint('密钥已保存到本机 · 正在刷新');
@@ -19301,6 +19427,15 @@ function syncHealthRun(){
 
   var segs = [];
   var okSeg = '';
+  try{
+    if(ghHas()){
+      var exl = ghExpLeft();
+      if(exl > -999 && exl <= 14){
+        segs.push('<b>' + (exl <= 0 ? '令牌已过期' : '令牌 ' + exl + ' 天后过期') + '</b>'
+          + (exl <= 0 ? '重新生成后填进来，否则同步全停' : '去 GitHub 换个新的，换完填进来'));
+      }
+    }
+  }catch(eex){}
   if(GH_SYNC_RESULT.t){
     var tr = new Date(GH_SYNC_RESULT.t);
     var hh = ('0' + tr.getHours()).slice(-2) + ':' + ('0' + tr.getMinutes()).slice(-2);
@@ -20361,7 +20496,7 @@ try{ setTimeout(function(){ try{ syncHealthRun(); }catch(e){} }, 9000); }catch(e
 try{ setTimeout(function(){ try{ syncHealthRun(); }catch(e){} }, 16000); }catch(e){}
 
 try{ setTimeout(function(){ try{ ghAutoSyncAll(); }catch(e){} }, 13000); }catch(e){}
-try{ setTimeout(function(){ try{ ghBtnSync(); }catch(e){} }, 600); }catch(e){}
+try{ setTimeout(function(){ try{ ghBtnSync(); }catch(e){}; try{ ghExpRender(); }catch(e2){} }, 600); }catch(e){}
 
 
 
