@@ -3801,7 +3801,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_0744';
+var BUILD_VER = '1226_0805';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -5267,8 +5267,24 @@ function ghSyncOne(name, packFn, mergeFn, cb){
     var base = c && c.data ? c.data : null;
     var merged = mergeFn(base, pack);
     if(base && _noMeta(base) === _noMeta(merged)){ if(cb) cb({ same: 1 }); return; }
-    ghPut(name, merged, c && c.sha, 'auto: ' + name + ' ' + new Date().toISOString().slice(0, 16))
-      .then(function(r){ if(cb) cb(r || {}); });
+    var _msg = 'auto: ' + name + ' ' + new Date().toISOString().slice(0, 16);
+    ghPut(name, merged, c && c.sha, _msg)
+      .then(function(r){
+        if(!(r && r.error === 409)){ if(cb) cb(r || {}); return; }
+        
+
+
+
+        ghGet(name).then(function(c2){
+          if(!c2 || c2.fail){ if(cb) cb({ error: 409 }); return; }
+          var b2 = c2.data || null;
+          var m2 = mergeFn(b2, pack);
+          ghPut(name, m2, c2.sha, _msg).then(function(r2){
+            if(r2 && r2.ok === 1){ if(cb) cb(r2); return; }
+            if(cb) cb({ error: (r2 && r2.error) || 409 });
+          });
+        });
+      });
   });
 }
 
