@@ -2007,6 +2007,8 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 .sync-hint.ok{background:rgba(120,200,150,.055); border-color:rgba(120,200,150,.22);}
 .sync-hint .sn-ok{color:#8fe0b4;}
 
+.sync-hint.fade{opacity:0; transition:opacity .55s ease;}
+
 
 .duo-sum .ds-row{padding:6px 12px !important;}
 .hero-dual{gap:6px !important;}
@@ -3869,7 +3871,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_2250';
+var BUILD_VER = '1226_2315';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -20312,6 +20314,8 @@ function wardFromGithub(){
 
 
 var SYNC_SEEN = {};
+
+var SYNC_HIDE_T = 0;
 var SYNC_SRC = [['ward', '衣库'], ['skin', '皮温'], ['sky', '阴晴']];
 
 
@@ -20479,8 +20483,25 @@ function syncHealthRun(){
   }
   box.className = 'sync-hint' + (ahead.length ? ' hot' : (okSeg ? ' ok' : ''));
   if(!html){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  if(SYNC_HIDE_T){ clearTimeout(SYNC_HIDE_T); SYNC_HIDE_T = 0; }
+  box.classList.remove('fade');
   box.style.display = 'block';
   box.innerHTML = html;
+  
+
+
+  var pureOk = !!okSeg && !ahead.length && !stale.length && !soft.length && !off.length;
+  if(pureOk){
+    SYNC_HIDE_T = setTimeout(function(){
+      SYNC_HIDE_T = 0;
+      try{
+        box.classList.add('fade');
+        setTimeout(function(){
+          if(box.classList.contains('fade')){ box.style.display = 'none'; box.classList.remove('fade'); }
+        }, 620);
+      }catch(e){}
+    }, 7000);
+  }
 }
 
 
