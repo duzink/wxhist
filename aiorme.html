@@ -3869,7 +3869,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_2230';
+var BUILD_VER = '1226_2235';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -15853,6 +15853,30 @@ function auditVerdict(role, it, T, ctx){
 
 
 
+
+
+var WARD_OUTER_OF = { base: ['mid'], lowin: ['low'] };
+function outerCoversPart(role, sel, T){
+  var outs = WARD_OUTER_OF[role] || [];
+  for(var i = 0; i < outs.length; i++){
+    var id = sel[outs[i]];
+    if(!id) continue;
+    var it = wardItemById(outs[i], id);
+    if(!it || !it.ok) continue;
+    if(!isFinite(it.ok.maxT)) continue;
+    
+
+    if(it.ok.maxT > 12) continue;
+    
+    if(T > it.ok.maxT) continue;
+    if(isFinite(it.ok.minT) && T < it.ok.minT - 5) continue;
+    return true;
+  }
+  return false;
+}
+
+
+
 function renderTomAudit(picked){
   var box = $('tom-audit');
   if(!box) return;
@@ -15905,6 +15929,13 @@ function renderTomAudit(picked){
     
 
 
+    
+
+
+    if(rk === 'lowin' && sel.low === 'xheider'){
+      var _pairIt = wardItemById('lowin', 'derong450');
+      if(_pairIt) rec = _pairIt;
+    }
     if(rk === 'mid' && rec && isFinite(dd.hum) && dd.hum >= 85
        && rTq < 12 && (rec.id === 'yurong' || rec.id === 't330')){
       var vpRec = wardItemById('mid', 'vp150');
@@ -15919,6 +15950,8 @@ function renderTomAudit(picked){
     
     var recShort = !!(rec && rec.id && !itemCovers(rec, rTq));
     var jd = auditVerdict(rk, effIt, rTq, { rec: rec, recShort: recShort, rainy: rainy2, cold: cold, wetRisk: wetRisk });
+    
+    if(jd.k === 'thin' && outerCoversPart(rk, sel, rTq)) jd = { k: 'cover', t: '外层在扛' };
     st[rk] = jd;
     
 
@@ -16012,7 +16045,8 @@ function renderTomAudit(picked){
       why.push('打底德绒蓄热层：干冷、产热≈0，它的「不导湿」缺点今天不成立，别为偏厚去换薄件。');
     }
   }
-  if(nSel && baseS.k === 'thin' && baseSelIt && baseSelIt.id !== 'derong' && wetRisk){
+  
+  if(nSel && (baseS.k === 'thin' || baseS.k === 'cover') && baseSelIt && baseSelIt.id !== 'derong' && wetRisk){
     why.push('打底别换德绒：贴身层一湿，外面再厚也白搭。');
   }
   if(nSel && (st.mid || {}).t === '已超最厚档'){
@@ -16103,6 +16137,7 @@ function renderTomAudit(picked){
       if(/温区外|未设温区/.test(String(d.jd.t || ''))){ badge = '温区外'; bcls = 'out'; }
       else { badge = '按场景'; bcls = 'scene'; }
     }
+    else if(jk === 'cover'){ badge = '外层在扛'; bcls = 'unset'; }
     else if(jk === 'thin' || jk === 'thick'){ badge = '温区外'; bcls = 'out'; need = true; }
     else if(jk === 'unset'){ badge = '未选'; bcls = 'unset'; }
     var toRec = (need && d.rec && d.rec.name && !muted)
@@ -16247,8 +16282,8 @@ function renderTomAudit(picked){
       return;
     }
     var unA = t.getAttribute('data-ta-un');
-    if(unA){ delete wardAuditMute[unA]; renderTomAudit(picked); return; }
-    if(noA){ wardAuditMute[noA] = 1; renderTomAudit(picked); }
+    if(unA){ delete wardAuditMute[unA]; wardMuteSave(); renderTomAudit(picked); return; }
+    if(noA){ wardAuditMute[noA] = Date.now(); wardMuteSave(); renderTomAudit(picked); }
   };
   box.style.display = '';
 }
@@ -19571,7 +19606,28 @@ var wardDlAsk = false;
 var wardDlAsked = false;
 var WARD_DL_ASK_KEY = 'aiorme_ward_dl_ask_v1';
 
-var wardAuditMute = {};
+
+
+var wardAuditMute = (function(){
+  try{
+    var raw = localStorage.getItem('AIORME_WARD_MUTE');
+    var o1 = raw ? JSON.parse(raw) : null;
+    if(o1 && typeof o1 === 'object') return o1;
+  }catch(e){}
+  return {};
+})();
+function wardMuteSave(){
+  try{
+    var ks = Object.keys(wardAuditMute), now = Date.now(), out = {};
+    for(var i = 0; i < ks.length; i++){
+      var v = wardAuditMute[ks[i]];
+      var t = (typeof v === 'number') ? v : now;
+      if(now - t < 7 * 86400000) out[ks[i]] = t;
+    }
+    wardAuditMute = out;
+    localStorage.setItem('AIORME_WARD_MUTE', JSON.stringify(out));
+  }catch(e){}
+}
 function wardDlAskOnce(){
   if(wardDlAsked) return false;
   wardDlAsked = true;
