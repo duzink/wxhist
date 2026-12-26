@@ -429,6 +429,11 @@
   .lb-kv .v{font-size:12px; color:var(--dim); line-height:1.45;}
   .lb-kv .v b{color:var(--text); font-weight:600;}
   .lb-kv .v.dim{font-size:11px; color:var(--mute);}
+  
+  .lb-kv .v .nw{white-space:nowrap;}
+  
+
+  .lb-kv .v.wide{grid-column:2 / -1;}
   .lb-kv .v .r{color:#ff9d94;}
   .lb-kv .v .g{color:#7fd18a;}
   .lb-meta{display:none !important;}
@@ -3839,7 +3844,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_1454';
+var BUILD_VER = '1226_1515';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -5915,6 +5920,7 @@ function scheduleSilentRelocate(){
 
   setTimeout(silentRelocate, 800);
 }
+var _tapRetried = false;
 function silentRelocate(){
   if(!navigator.geolocation){
     log('自动定位：设备不支持，沿用 ' + GEO.city);
@@ -5922,32 +5928,11 @@ function silentRelocate(){
   }
   
 
-  var pre = (navigator.permissions && navigator.permissions.query)
-    ? navigator.permissions.query({ name: 'geolocation' }).catch(function(){ return null; })
-    : Promise.resolve(null);
-  pre.then(function(p){
-    var st = (p && p.state) ? p.state : 'unknown';
-    if(st === 'denied'){
-      log('自动定位：权限已被拒绝，沿用 ' + GEO.city + '（需在系统里重新允许）');
-      return;
-    }
-    
 
 
 
-
-    if(st !== 'granted'){
-      log('自动定位：等第一次触碰页面后再定位（无手势请求会被浏览器静默拒绝）');
-      var once = function(){
-        document.removeEventListener('pointerdown', once, true);
-        setTimeout(function(){ beginAutoLocate(); }, 0);
-      };
-      document.addEventListener('pointerdown', once, true);
-      return;
-    }
-    log('自动定位：开始（权限 ' + st + '）');
-    return beginAutoLocate();
-  });
+  log('自动定位：打开即定位');
+  return beginAutoLocate();
 
   
   function beginAutoLocate(){
@@ -6003,6 +5988,17 @@ function silentRelocate(){
     }).catch(function(e){
     var why = geoErrText(e);
     log('自动定位未完成（' + why + '），沿用 ' + GEO.city);
+    
+
+    if(e && e.code === 1 && !_tapRetried){
+      _tapRetried = true;
+      log('自动定位：未拿到权限，等你第一次触屏后补一次');
+      var onceTap = function(){
+        document.removeEventListener('pointerdown', onceTap, true);
+        setTimeout(function(){ beginAutoLocate(); }, 0);
+      };
+      document.addEventListener('pointerdown', onceTap, true);
+    }
     
 
 
@@ -8898,7 +8894,11 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
   }
   
 
-  var _srcCnt = realSrcs.length;
+  
+
+
+  var _srcCnt = (window.__srcMiss && isFinite(window.__srcMiss.avail))
+    ? window.__srcMiss.avail : realSrcs.length;
   if(nLb) nLb.textContent = _srcCnt + ' / ' + SRC_SLOTS + ' 源' + (anyCached ? ' · 含缓存' : '')
       + (refName ? (refIn ? ' · 含补位' : ' · 参考') : ((nmcFresh || metFresh) ? '' : ' · 参考未接'));
   if(tLb){
@@ -10440,31 +10440,42 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   var _fbTag = window.__nowFallback === '华风·最近站点' ? '华风站实况'
              : window.__nowFallback === '中央气象台·固定站' ? '站网实况'
              : window.__nowFallback === 'Open-Meteo·模式格点' ? 'OM格点实况' : '';
-  var parts = [];
+  var parts = [];   
+  var soft  = [];   
   
 
 
 
+  var _fbFam = window.__nowFallback === '中央气象台·固定站' ? 'nmc'
+             : window.__nowFallback === 'Open-Meteo·模式格点' ? 'om'
+             : window.__nowFallback === '华风·最近站点' ? 'hf' : '';
   var _ns = nmcShowState();
-  if(_ns.show){
-    parts.push(_ns.vote ? '国站锚'
-      : '(国站' + (isFinite(_ns.lag) ? Math.round(_ns.lag) + '分' : '旧') + ')');
+  if(_ns.show && _fbFam !== 'nmc'){
+    if(_ns.vote) parts.push('国站锚');
+    else soft.push('国站' + (isFinite(_ns.lag) ? Math.round(_ns.lag) + '分' : '旧'));
   }
   parts.push(_fbTag || (window.__arcNowFilled ? '和风档' : '和风准'));
   if(cy && isFinite(cyT)) parts.push(cyCached ? '彩云缓存' : '彩云校');
-  if(hf && oknum(hf.temp) && hf.far) parts.push('(华风远)');
-  else if(hf && oknum(hf.temp) && hf.locSrc === 'name') parts.push('华风名匹配');
-  else if(hf && oknum(hf.temp) && window.__nowFallback !== '华风·最近站点') parts.push('华风校');
+  
+
+  if(hf && oknum(hf.temp) && _fbFam !== 'hf' && !window.__arcNowFilled){
+    if(hf.far) soft.push('华风' + hf.far.toFixed(0) + 'km');
+    else if(hf.locSrc === 'name') parts.push('华风名匹配');
+    else parts.push('华风校');
+  }
   
 
 
-  else if(hfSub) parts.push('met代');
-  if(om && isFinite(omT)) parts.push(omCached ? 'OM缓存' : 'OM偏');
+  else if(hfSub) soft.push('met代');   
+  if(om && isFinite(omT) && _fbFam !== 'om') parts.push(omCached ? 'OM缓存' : 'OM偏');
   
 
   var _avA = (fuMain ? fuMain.avail : 0) - (window.__arcNowFilled ? 1 : 0) - (hfSub ? 1 : 0);
   if(_avA < 0) _avA = 0;
-  var src = parts.join('·') + '　' + _avA + '/' + SRC_SLOTS;
+  
+
+  var _srcTxt = parts.join('·') + (soft.length ? '（' + soft.join('·') + '）' : '');
+  var src = _srcTxt + '　' + _avA + '/' + SRC_SLOTS;
   var _arcF = '';
   try{
     if(window.__arc && window.__arc.ts){
@@ -10488,7 +10499,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   
 
   setHint('<span class="sn ' + ((_n >= SRC_SLOTS) ? 'ok' : 'warn') + '">' + _nTxt + '</span> <b>'
-        + esc(parts.join('·')) + '</b>');
+        + esc(_srcTxt) + '</b>');
   
   if(__ovfTimer) clearTimeout(__ovfTimer);
   __ovfTimer = setTimeout(function(){ __ovfTimer = null; auditOverflow(); }, 900);
@@ -10923,7 +10934,8 @@ function renderHeroSay(t, stack, o0, hf, cyDaily, obs){
     if(obs.rain)  mo.push('实况 ' + esc(obs.rain));
     if(obs.ahead) mo.push(esc(obs.ahead));
     if(obs.age)   mo.push(esc(obs.age) + '前');
-    if(mo.length) kv.push(['观测', mo.join(SEP), 'dim']);
+    
+    if(mo.length) kv.push(['观测', mo.map(function(t){ return '<span class="nw">' + t + '</span>'; }).join(SEP), 'dim wide']);
   }
   sub.innerHTML = kv.length
     ? '<div class="lb-kv">' + kv.map(function(r){
