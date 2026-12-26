@@ -3869,7 +3869,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_2235';
+var BUILD_VER = '1226_2250';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -15856,21 +15856,46 @@ function auditVerdict(role, it, T, ctx){
 
 
 var WARD_OUTER_OF = { base: ['mid'], lowin: ['low'] };
+
+
+
+function wardIsThickOuter(it){
+  if(!it) return false;
+  var nm = String(it.name || '') + ' ' + String(it.kw || '') + ' ' + String(it.note || '');
+  if(/不加绒/.test(nm)) return false;
+  if(/加绒|羽绒|鹅绒|驼绒|羊羔绒/.test(nm)) return true;
+  var o = it.ok || {};
+  return isFinite(o.maxT) && o.maxT <= 12;
+}
+
+
+function wardInnerIsThick(it){
+  if(!it) return false;
+  var nm = String(it.name || '') + ' ' + String(it.kw || '');
+  if(/450g|550g/.test(nm)) return true;
+  
+  if(/薄/.test(nm)) return false;
+  if(/德绒|美利奴|加厚/.test(nm)) return true;
+  var o = it.ok || {};
+  return isFinite(o.maxT) && o.maxT <= 6;
+}
 function outerCoversPart(role, sel, T){
   var outs = WARD_OUTER_OF[role] || [];
   for(var i = 0; i < outs.length; i++){
     var id = sel[outs[i]];
     if(!id) continue;
     var it = wardItemById(outs[i], id);
-    if(!it || !it.ok) continue;
-    if(!isFinite(it.ok.maxT)) continue;
+    if(!it) continue;
+    var okv = it.ok || {};
+    if(isFinite(okv.maxT)){
+      
+      if(T > okv.maxT) continue;
+      if(isFinite(okv.minT) && T < okv.minT - 5) continue;
+      if(wardIsThickOuter(it)) return true;
+      continue;
+    }
     
-
-    if(it.ok.maxT > 12) continue;
-    
-    if(T > it.ok.maxT) continue;
-    if(isFinite(it.ok.minT) && T < it.ok.minT - 5) continue;
-    return true;
+    if(wardIsThickOuter(it) && T >= -10) return true;
   }
   return false;
 }
@@ -15952,6 +15977,8 @@ function renderTomAudit(picked){
     var jd = auditVerdict(rk, effIt, rTq, { rec: rec, recShort: recShort, rainy: rainy2, cold: cold, wetRisk: wetRisk });
     
     if(jd.k === 'thin' && outerCoversPart(rk, sel, rTq)) jd = { k: 'cover', t: '外层在扛' };
+    
+    if(jd.k === 'thin' && wardInnerIsThick(effIt)) jd = { k: 'ok', t: '够厚' };
     st[rk] = jd;
     
 
