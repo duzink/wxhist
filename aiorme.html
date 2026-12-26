@@ -3857,7 +3857,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_1810';
+var BUILD_VER = '1226_2115';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -5312,7 +5312,10 @@ function ghMergeSky(old, neu){
   return { app: 'aiorme', kind: 'skycal', v: 1, rec: rec, updated: (neu && neu.at) || old.updated || '', pushed: add };
 }
 
-function ghSyncOne(name, packFn, mergeFn, cb){
+
+
+
+function ghSyncOne(name, packFn, mergeFn, cb, onRemote){
   if(!ghHas()){ if(cb) cb({ skip: 1 }); return; }
   var pack;
   try{ pack = packFn(); }catch(e){ if(cb) cb({ error: 'pack' }); return; }
@@ -5321,6 +5324,7 @@ function ghSyncOne(name, packFn, mergeFn, cb){
 
     if(c && c.fail){ if(cb) cb({ error: 'read' }); return; }
     var base = c && c.data ? c.data : null;
+    if(onRemote){ try{ onRemote(base); }catch(eOR){} }
     var merged = mergeFn(base, pack);
     if(base && _noMeta(base) === _noMeta(merged)){ if(cb) cb({ same: 1 }); return; }
     var _msg = 'auto: ' + name + ' ' + new Date().toISOString().slice(0, 16);
@@ -5391,7 +5395,29 @@ function ghPushNow(which, cb){
   }
   if(which === 'skin') ghSyncOne('skin.json', function(){
     return { app: 'aiorme', kind: 'skin', at: skinNowStr(), items: SKIN_SAMPLES };
-  }, ghMergeSkin, wrap);
+  }, ghMergeSkin, wrap, function(base){
+    
+
+
+    var it = (base && (base.rec || base.items)) || [], mx = '';
+    for(var i = 0; i < it.length; i++){
+      var d = String((it[i] && it[i].date) || '');
+      if(/^\d{4}-\d{2}-\d{2}$/.test(d) && d > mx) mx = d;
+    }
+    if(mx) syncMark('skin', mx);
+    
+
+    try{
+      var added = skinMerge(it);
+      if(added){
+        
+
+        SKIN_SAMPLES.sort(function(a2, b2){ return String(a2.date).localeCompare(String(b2.date)); });
+        skinPersistSave();
+        try{ renderSkin(); }catch(eR){}
+      }
+    }catch(eM){}
+  });
   else if(which === 'ward') ghSyncOne('wardrobe.json', function(){
     return wardPackBody();
   }, ghMergeWard, wrap);
