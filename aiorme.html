@@ -3857,7 +3857,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_1725';
+var BUILD_VER = '1226_1740';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -9521,6 +9521,26 @@ function dryLabel(d){
 function drySpanText(r){
   return pad2(r.a) + ':00–' + pad2(r.b + 1) + ':00';
 }
+
+
+
+
+function loadQwDryIdx(){
+  if(window.__qwDryState) return;
+  var key = ($('apiKey') && $('apiKey').value || '').trim();
+  if(!key){ window.__qwDryState = 3; return; }
+  window.__qwDryState = 1;
+  var u = HOST + '/indices/1d?type=14&location=' + geoFmt(geoLon()) + ',' + geoFmt(geoLat());
+  xhrJSON(u, { 'X-QW-Api-Key': key }, 8000).then(function(r){
+    var d = r && r.daily && r.daily[0];
+    if(d && d.category){
+      window.__qwDryIdx = { cat: String(d.category), text: String(d.text || ''), date: String(d.date || '') };
+      window.__qwDryState = 2;
+    } else window.__qwDryState = 3;
+  }).catch(function(){ window.__qwDryState = 3; }).then(function(){
+    try{ if(__omCtx) renderDry(lastOmx, __omCtx.hf, __omCtx.cyDaily); }catch(e){}
+  });
+}
 function renderDry(omx, hf, cyDaily){
   var el = $('dry-say'); if(!el) return;
   var today = ymd(new Date());
@@ -9542,8 +9562,20 @@ function renderDry(omx, hf, cyDaily){
       return;
     }
     if(!omx && OM_LATE.dry === 2){
-      el.innerHTML = '晾晒数据 <span class="om-miss">未取到</span>（Open-Meteo 晾晒接口失败）';
-      if(badge){ badge.textContent = '未取到'; badge.className = 'badge warn'; }
+      
+      var qi = window.__qwDryIdx;
+      if(qi){
+        el.innerHTML = '晾晒 <b>' + esc(qi.cat) + '</b> <span class="qnote">（和风指数口径）</span>';
+        if(badge){ badge.textContent = qi.cat; badge.className = 'badge'; }
+        if(bar) bar.innerHTML = '';
+        if(note) note.textContent = (qi.text ? qi.text + '　' : '')
+          + '指数是定级判断，不是日照小时数；Open-Meteo 恢复后自动回到物理量口径。';
+        if(tom) tom.textContent = '';
+        return;
+      }
+      loadQwDryIdx();
+      el.innerHTML = 'Open-Meteo 晾晒接口未取到，<span class="om-pend">正在取和风晾晒指数</span>';
+      if(badge){ badge.textContent = '取指数中'; badge.className = 'badge'; }
       if(bar) bar.innerHTML = '';
       if(note) note.textContent = '日照时长与连续晴窗都缺，本卡不臆测；其余卡片不受影响。';
       if(tom) tom.textContent = '';
