@@ -3801,7 +3801,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_0811';
+var BUILD_VER = '1226_0819';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -9247,10 +9247,14 @@ function renderSkyCal(){
     else if(rt > secondRate){ secondRate = rt; }
   });
   var rows = a.slice(-6);
+  
+
+
+  var _nearCap = a.length >= 270 && !(typeof ghHas === 'function' && ghHas());
   var h = '<div class="sv-h"><span class="k">现象阴晴 · 你看到的</span>'
-    + '<span class="badge' + ((nBad || a.length >= 270) ? ' warn' : '') + '">' + a.length + ' 条 · 标 ' + nLab
+    + '<span class="badge' + ((nBad || _nearCap) ? ' warn' : '') + '">' + a.length + ' 条 · 标 ' + nLab
     + (nLab ? (nBad ? ' · 不符 ' + nBad : ' · 全符') : '')
-    + (a.length >= 270 ? ' · 近上限 ' + a.length + '/300，先导出' : '') + '</span></div>';
+    + (_nearCap ? ' · 近上限 ' + a.length + '/300，先导出（没接云端备份）' : '') + '</span></div>';
   for(var j = rows.length - 1; j >= 0; j--){
     var x = rows[j], idx = a.length - rows.length + j;
     var hhmm = String(x.t || '').split(' ')[1] || x.t;   
