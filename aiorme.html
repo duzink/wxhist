@@ -3373,7 +3373,9 @@ function loadNmcStation(){
       return lastNmc;
     });
   }).then(null, function(e){
-    lastNmc = null; lastNmcTs = 0;
+    
+
+    if(nmcCrossCity()){ lastNmc = null; lastNmcTs = 0; }
     throw e;
   });
 }
@@ -3383,7 +3385,14 @@ function loadNmcStation(){
 
 
 
-var NMC_MAX_LAG_MIN = 60;
+
+
+
+
+
+var NMC_MAX_LAG_MIN = 90;      
+var NMC_MEM_MAX_MIN = 90;      
+var NMC_SHOW_MIN    = 300;     
 function nmcAgeMin(){
   if(!lastNmc || !lastNmc.time) return NaN;
   var tt = Date.parse(String(lastNmc.time).replace(/-/g, '/'));
@@ -3393,7 +3402,7 @@ function nmcAgeMin(){
 
 function nmcTempForFuse(){
   if(!lastNmc || !isFinite(num(lastNmc.temp, NaN))) return NaN;
-  if(!(lastNmcTs > 0) || (Date.now() - lastNmcTs) > 30 * 60000) return NaN;
+  if(!(lastNmcTs > 0) || (Date.now() - lastNmcTs) > NMC_MEM_MAX_MIN * 60000) return NaN;
   var a = nmcAgeMin();
   if(!isFinite(a) || a > NMC_MAX_LAG_MIN || a < -10) return NaN;   
   return num(lastNmc.temp, NaN);
@@ -3401,10 +3410,39 @@ function nmcTempForFuse(){
 
 function nmcHumForFuse(){
   if(!lastNmc || !isFinite(num(lastNmc.hum, NaN))) return NaN;
-  if(!(lastNmcTs > 0) || (Date.now() - lastNmcTs) > 30 * 60000) return NaN;
+  if(!(lastNmcTs > 0) || (Date.now() - lastNmcTs) > NMC_MEM_MAX_MIN * 60000) return NaN;
   var a = nmcAgeMin();
   if(!isFinite(a) || a > NMC_MAX_LAG_MIN || a < -10) return NaN;
   return num(lastNmc.hum, NaN);
+}
+
+
+
+
+
+
+
+function nmcCrossCity(){
+  if(!lastNmc || !lastNmc.city) return true;
+  if(!GEO || !GEO.city) return true;
+  var c = String(lastNmc.city), g = String(GEO.city), p = String(GEO.parent || '');
+  if(c === g) return false;
+  if(p && c === p) return false;
+  return true;
+}
+function nmcShowState(){
+  if(!lastNmc || !isFinite(num(lastNmc.temp, NaN))) return { show: false, vote: false, lag: NaN, why: 'fail' };
+  var a = nmcAgeMin();
+  
+
+  if(!isFinite(a) || a < -10) return { show: true, vote: false, lag: NaN, why: 'badtime' };
+  if(a > NMC_SHOW_MIN) return { show: false, vote: false, lag: a, why: 'stale' };
+  
+
+  if(a > NMC_MAX_LAG_MIN) return { show: true, vote: false, lag: a, why: 'lag' };
+  if(!(lastNmcTs > 0) || (Date.now() - lastNmcTs) > NMC_MEM_MAX_MIN * 60000)
+    return { show: true, vote: false, lag: a, why: 'mem' };
+  return { show: true, vote: true, lag: a, why: 'ok' };
 }
 
 
@@ -3801,7 +3839,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_0819';
+var BUILD_VER = '1226_1355';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -6615,6 +6653,31 @@ function startApp(force){
 
 
   nmcObsTrack(timedNet('站网', loadNmcStation()), frameGen);
+  
+
+
+  if(!window.__nmcTickOn){
+    var __nmcPull = function(force){
+      if(window.__nmcBusy) return;
+      
+      if(!force && lastNmcTs > 0 && (Date.now() - lastNmcTs) < 10 * 60000) return;
+      window.__nmcBusy = true;
+      var done = function(){ window.__nmcBusy = false; };
+      try{
+        nmcObsTrack(timedNet('站网', loadNmcStation()), frameGen).then(done, done);
+      }catch(e){ done(); }
+    };
+    window.__nmcTickOn = setInterval(function(){
+      if(document.hidden) return;
+      __nmcPull(false);
+    }, 20 * 60000);
+    
+
+    window.__nmcVisOn = 1;
+    document.addEventListener('visibilitychange', function(){
+      if(!document.hidden) __nmcPull(false);
+    });
+  }
 
   
 
@@ -7306,7 +7369,9 @@ function refreshAfterNmcObsLate(gen, r){
 
     var keep = (window.__refErr || []).filter(function(x){ return String(x).indexOf('气象局') !== 0; });
     if(!r.ok){
-      lastNmc = null; lastNmcTs = 0;
+      
+
+      if(nmcCrossCity()){ lastNmc = null; lastNmcTs = 0; }
       keep.push('气象局 未取到');
       if(window.__failKind) window.__failKind.nmc = '未取到';
     } else if(window.__failKind){
@@ -7598,7 +7663,8 @@ function handleAll(res, roundGen){
       log('中央气象台：在途 · 待补');
     }
   } else {
-    lastNmc = null; lastNmcTs = 0;
+    
+    if(nmcCrossCity()){ lastNmc = null; lastNmcTs = 0; }
     var nerr = nmcObsRes ? (nmcObsRes.status === 'fulfilled' ? '返回异常' : reason(nmcObsRes)) : '未请求';
     if(nmcObsRes && nmcObsRes.status === 'rejected' && nmcObsRes.reason && nmcObsRes.reason.message){
       nerr = nmcObsRes.reason.message;
@@ -9743,8 +9809,10 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
     var od0 = new Date(now.obsTime);
     if(!isNaN(od0.getTime())){
       var age0 = (Date.now() - od0.getTime()) / 60000;
+      
+
       if(isFinite(age0) && age0 >= 60)
-        obsAge = age0 >= 120 ? Math.round(age0 / 60) + ' 小时前' : Math.round(age0) + ' 分钟前';
+        obsAge = '和风 ' + (age0 >= 120 ? Math.round(age0 / 60) + ' 小时前' : Math.round(age0) + ' 分钟前');
     }
   }
   var rainTxt = isFinite(fuRain.v) ? (fuRain.v < 0.1 ? '无雨' : sigRain(fuRain.v) + ' mm') : '';
@@ -10369,10 +10437,17 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
              : window.__nowFallback === 'Open-Meteo·模式格点' ? 'OM格点实况' : '';
   var parts = [];
   
-  if(isFinite(num(nmcTempForFuse(), NaN))) parts.push('国站锚');
+
+
+
+  var _ns = nmcShowState();
+  if(_ns.show){
+    parts.push(_ns.vote ? '国站锚'
+      : '(国站' + (isFinite(_ns.lag) ? Math.round(_ns.lag) + '分' : '旧') + ')');
+  }
   parts.push(_fbTag || (window.__arcNowFilled ? '和风档' : '和风准'));
   if(cy && isFinite(cyT)) parts.push(cyCached ? '彩云缓存' : '彩云校');
-  if(hf && oknum(hf.temp) && hf.far) parts.push('华风远');
+  if(hf && oknum(hf.temp) && hf.far) parts.push('(华风远)');
   else if(hf && oknum(hf.temp) && hf.locSrc === 'name') parts.push('华风名匹配');
   else if(hf && oknum(hf.temp) && window.__nowFallback !== '华风·最近站点') parts.push('华风校');
   
@@ -10919,6 +10994,21 @@ function renderHeroSay(t, stack, o0, hf, cyDaily, obs){
   } else if(anchorState() === 'site_grid'){
     diagLine = diagLine ? diagLine + ' · 无站点，仅格点源' : '无站点，仅格点源';
   }
+
+  
+
+  try{
+    var _nsx = nmcShowState();
+    if(!_nsx.show || !_nsx.vote){
+      var _whyTxt = _nsx.why === 'fail'    ? '站网未取到'
+                  : _nsx.why === 'badtime' ? '站网发布时间无法解析'
+                  : _nsx.why === 'stale'   ? '站网数据过旧，已不显示'
+                  : _nsx.why === 'mem'     ? '站网取数已超时，等下一轮重取'
+                  : _nsx.why === 'lag'     ? ('站网滞后 ' + (isFinite(_nsx.lag) ? Math.round(_nsx.lag) : '?') + ' 分钟，超 90 分钟不投票')
+                  : '';
+      if(_whyTxt) diagLine = diagLine ? diagLine + ' · ' + _whyTxt : _whyTxt;
+    }
+  }catch(e){}
 
   
 
