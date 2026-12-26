@@ -1295,8 +1295,14 @@
   .fe-b:active{background:rgba(128,128,128,.22);}
   .fe-b.on{background:rgba(80,150,220,.22);border-color:rgba(80,150,220,.5);color:#8bbfe8;}
   
-  .fe-ptog{display:inline-block;font-size:10px;font-weight:400;opacity:.62;margin-top:3px;cursor:pointer;
-    border-bottom:1px dashed rgba(128,128,128,.45);padding-bottom:1px}
+  
+
+  .fe-ptog{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:400;
+    margin-top:5px;cursor:pointer;padding:4px 9px;border-radius:6px;opacity:.92;
+    background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.28);}
+  .fe-ptog:active{background:rgba(128,128,128,.22);}
+  .fe-ptog.open{background:rgba(80,150,220,.18);border-color:rgba(80,150,220,.45);color:#8bbfe8;opacity:1;}
+  .fe-ptog .car{font-size:9px;opacity:.85;}
   .fe-part{margin:2px 0 0}
   .fe-prow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:4px 0 0}
   .fe-plab{flex:0 0 44px;font-size:10px;opacity:.7}
@@ -3844,7 +3850,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_1515';
+var BUILD_VER = '1226_1536';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -20649,8 +20655,9 @@ function wardFeelBlock(dk){
   
 
   var fp = (rec._fp && typeof rec._fp === 'object') ? rec._fp : {};
-  h += '<div class="fe-part"><b class="fe-ptog" data-fptog="1">'
-     + (fePartOpen ? '收起分部位' : '分部位（上身 / 下身 / 脚）') + '</b>';
+  h += '<div class="fe-part"><b class="fe-ptog' + (fePartOpen ? ' open' : '') + '" data-fptog="1">'
+     + (fePartOpen ? '收起分部位' : '分部位（上身 / 下身 / 脚）')
+     + '<span class="car">' + (fePartOpen ? '▲' : '▼') + '</span></b>';
   if(fePartOpen){
     var pdefs = [['u', '上身'], ['d', '下身'], ['f', '脚']];
     for(var pi = 0; pi < pdefs.length; pi++){
