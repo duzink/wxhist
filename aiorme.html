@@ -3801,7 +3801,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_0805';
+var BUILD_VER = '1226_0811';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -6456,22 +6456,33 @@ function loadHuaFeng(gen){
     return xhrJSON('https://openapi.weathercn.com/currentconditions/v1/' + k + '.json' + q + '&details=true', null, 9000)
       .then(function(cur0){
         if(!cur0) throw new Error('实况为空');
-        return Promise.all([
-      Promise.resolve(cur0),
-      
-      xhrJSON('https://openapi.weathercn.com/forecasts/v1/hourly/24hour/' + k + '.json' + q + '&details=true', null, 9000)
-        .catch(function(e1){
-          
-          if(e1 && /429/.test(String(e1.message))){ hfNote429(e1); log('华风逐时：429 限流，本轮不再重试'); return null; }
-          return xhrJSON('https://openapi.weathercn.com/forecasts/v1/hourly/24hour/' + k + '.json' + q + '&details=true', null, 9000)
-            .catch(function(){ log('华风逐时：重试后仍失败'); return null; });
-        }),
-      xhrJSON('https://openapi.weathercn.com/forecasts/v1/daily/5day/' + k + '.json' + q + '&details=true', null, 9000)
-        .catch(function(){ return null; }),
-      xhrJSON('https://openapi.weathercn.com/nowcast_cn/v3/basic?apikey=' + encodeURIComponent(HF_KEY)
-        + '&language=zh-cn&q=' + geoLat() + ',' + geoLon(), null, 9000)
-        .catch(function(){ return null; })
-        ]);
+        
+
+
+
+        var pack = [cur0, null, null, null];
+        function gap250(){ return new Promise(function(ok){ setTimeout(ok, 250); }); }
+        function hfHourly(){
+          var u = 'https://openapi.weathercn.com/forecasts/v1/hourly/24hour/' + k + '.json' + q + '&details=true';
+          return xhrJSON(u, null, 9000).catch(function(e1){
+            
+            if(e1 && /429/.test(String(e1.message))){ hfNote429(e1); log('华风逐时：429 限流，本轮不再重试'); return null; }
+            return gap250().then(function(){ return xhrJSON(u, null, 9000); })
+              .catch(function(){ log('华风逐时：重试后仍失败'); return null; });
+          });
+        }
+        return gap250().then(hfHourly).then(function(h){ pack[1] = h; return gap250(); })
+          .then(function(){
+            return xhrJSON('https://openapi.weathercn.com/forecasts/v1/daily/5day/' + k + '.json' + q + '&details=true', null, 9000)
+              .catch(function(){ return null; });
+          })
+          .then(function(d){ pack[2] = d; return gap250(); })
+          .then(function(){
+            return xhrJSON('https://openapi.weathercn.com/nowcast_cn/v3/basic?apikey=' + encodeURIComponent(HF_KEY)
+              + '&language=zh-cn&q=' + geoLat() + ',' + geoLon(), null, 9000)
+              .catch(function(){ return null; });
+          })
+          .then(function(nc){ pack[3] = nc; return pack; });
       });
   }).catch(function(e){ hfNote429(e); scheduleHfRetry(e, gen); throw e; })
     .then(function(pack){
