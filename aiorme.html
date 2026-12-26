@@ -3249,6 +3249,13 @@ function metNow(){
 
 
 
+
+
+function metTempNow(){
+  var m = metNow();
+  if(!m) return NaN;
+  return num(m.temp, NaN);
+}
 function metStandby(){
   var m = metNow();
   if(!m) return null;
@@ -3850,7 +3857,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_1642';
+var BUILD_VER = '1226_1725';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -7524,11 +7531,25 @@ function refreshDeltaText(){
   var el = $('fu-delta'); if(!el) return;
   el.className = 'vv';
   if(OM_LATE.cur === 0){ el.textContent = 'OM 在途 · 待补'; el.className = 'vv om-pend'; return; }
-  if(OM_LATE.cur === 2){ el.textContent = 'OM 未取到'; el.className = 'vv om-miss'; return; }
+  if(OM_LATE.cur === 2){
+    
+
+    var metX = metTempNow();
+    if(isFinite(metX) && __fuArgs){
+      var fmX = fuseMain4(__fuArgs.qw, __fuArgs.cy, __fuArgs.hf, NaN, 2.0,
+                          __fuArgs.arc, !!__fuArgs.hfSub, __fuArgs.nmc, metX);
+      if(oknum(fmX.delta)){
+        el.textContent = (fmX.delta >= 0 ? '+' : '') + sig1(fmX.delta) + '℃ · met';
+        el.className = 'vv'; el.title = 'OM 未取到，此行由 met.no 模式值计算';
+        return;
+      }
+    }
+    el.textContent = 'OM 未取到'; el.className = 'vv om-miss'; return;
+  }
   if(!__fuArgs) return;
   if(__fuArgsLoc && __fuArgsLoc !== GEO.qwLoc) return;   
   var omT = (lastOm && isFinite(num(lastOm.temperature_2m, NaN))) ? num(lastOm.temperature_2m, NaN) : NaN;
-  var fm = fuseMain4(__fuArgs.qw, __fuArgs.cy, __fuArgs.hf, omT, 2.0, __fuArgs.arc, !!__fuArgs.hfSub, __fuArgs.nmc);
+  var fm = fuseMain4(__fuArgs.qw, __fuArgs.cy, __fuArgs.hf, omT, 2.0, __fuArgs.arc, !!__fuArgs.hfSub, __fuArgs.nmc, metTempNow());
   el.textContent = oknum(fm.delta) ? ((fm.delta >= 0 ? '+' : '') + sig1(fm.delta) + ' ℃') : '--';
 }
 
@@ -9704,7 +9725,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
     hfSub = metStandby();
     if(hfSub) hfT = hfSub.temp;
   }
-  var fuMain = fuseMain4(qwFuse, cyT, hfT, omT, 2.0, window.__arcNowFilled, !!hfSub, nmcTempForFuse());   
+  var fuMain = fuseMain4(qwFuse, cyT, hfT, omT, 2.0, window.__arcNowFilled, !!hfSub, nmcTempForFuse(), metTempNow());   
   if(hfSub) fuMain.hfSub = true;   
   
   window.__srcMiss = {
@@ -9720,8 +9741,16 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
 
     
 
-    avail: Math.max(0, fuMain.avail - (window.__arcNowFilled ? 1 : 0) - (hfSub ? 1 : 0))
+    
+
+
+    avail: Math.max(0, fuMain.avail
+      - (window.__arcNowFilled ? 1 : 0)
+      + ((!hfSub && isFinite(metTempNow())) ? 1 : 0))
   };
+  
+
+  window.__hdrCnt = window.__srcMiss.avail;
   if(isFinite(fuMain.v)){                          
     fuT.v = fuMain.v; fuT.mode = fuMain.mode; fuT.level = fuMain.level;
   }
@@ -10477,10 +10506,16 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   
 
 
-  if(hfSub) parts.push('met');   
+  
+
+  var _metN = metNow();
+  if(hfSub) parts.push('met');
+  else if(_metN && isFinite(num(_metN.temp, NaN))) parts.push('met');
   if(om && isFinite(omT) && _fbFam !== 'om') parts.push(omCached ? 'OM缓存' : 'OM偏');
   
-  var _avA = parts.length;
+
+  var _avA = (window.__srcMiss && isFinite(window.__srcMiss.avail))
+    ? window.__srcMiss.avail : parts.length;
   if(_avA > SRC_SLOTS) _avA = SRC_SLOTS;
   window.__hdrCnt = _avA;      
   var _srcTxt = parts.join('·');
@@ -17177,7 +17212,7 @@ function srcCountLabel(n){ return n >= 5 ? '五源' : (n === 4 ? '四源' : (n =
 
 
 
-function fuseMain4(qw, cy, hf, om, tol, arc, hfSub, nmc){
+function fuseMain4(qw, cy, hf, om, tol, arc, hfSub, nmc, met){
   tol = isFinite(tol) ? tol : 2.0;
   var src = { nmc: nmc, qw: qw, cy: cy, hf: hf, om: om };
   
@@ -17314,11 +17349,16 @@ function fuseMain4(qw, cy, hf, om, tol, arc, hfSub, nmc){
   }
 
   out.weights = W;
+  
+
+
   if(oknum(om)){
-    out.delta = om - out.v;
-    if(Math.abs(out.delta) >= 1.5){
-      out.mode += '；模型' + (out.delta > 0 ? '偏暖' : '偏冷') + ' ' + sig1(Math.abs(out.delta)) + '℃';
-    }
+    out.delta = om - out.v; out.deltaSrc = 'om';
+  } else if(oknum(met)){
+    out.delta = met - out.v; out.deltaSrc = 'met';
+  }
+  if(oknum(out.delta) && Math.abs(out.delta) >= 1.5){
+    out.mode += '；模型' + (out.delta > 0 ? '偏暖' : '偏冷') + ' ' + sig1(Math.abs(out.delta)) + '℃';
   }
   return out;
 }
