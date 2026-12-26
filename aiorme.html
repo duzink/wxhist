@@ -3850,7 +3850,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_1536';
+var BUILD_VER = '1226_1642';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -6386,7 +6386,10 @@ xchkStart();
 
 
 
-var SRC_SLOTS = 5;   
+
+
+
+var SRC_SLOTS = 6;
 var HF_FAR_KM = 15;          
 function hfLocKey(){
   
@@ -8903,8 +8906,7 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
   
 
 
-  var _srcCnt = (window.__srcMiss && isFinite(window.__srcMiss.avail))
-    ? window.__srcMiss.avail : realSrcs.length;
+  var _srcCnt = (typeof window.__hdrCnt === 'number') ? window.__hdrCnt : realSrcs.length;
   if(nLb) nLb.textContent = _srcCnt + ' / ' + SRC_SLOTS + ' 源' + (anyCached ? ' · 含缓存' : '')
       + (refName ? (refIn ? ' · 含补位' : ' · 参考') : ((nmcFresh || metFresh) ? '' : ' · 参考未接'));
   if(tLb){
@@ -10446,8 +10448,10 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   var _fbTag = window.__nowFallback === '华风·最近站点' ? '华风站实况'
              : window.__nowFallback === '中央气象台·固定站' ? '站网实况'
              : window.__nowFallback === 'Open-Meteo·模式格点' ? 'OM格点实况' : '';
+  
+
+
   var parts = [];   
-  var soft  = [];   
   
 
 
@@ -10457,30 +10461,29 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
              : window.__nowFallback === '华风·最近站点' ? 'hf' : '';
   var _ns = nmcShowState();
   if(_ns.show && _fbFam !== 'nmc'){
-    if(_ns.vote) parts.push('国站锚');
-    else soft.push('国站' + (isFinite(_ns.lag) ? Math.round(_ns.lag) + '分' : '旧'));
+    
+    parts.push(_ns.vote ? '国站锚'
+      : '国站' + (isFinite(_ns.lag) ? Math.round(_ns.lag) + '分' : '旧'));
   }
   parts.push(_fbTag || (window.__arcNowFilled ? '和风档' : '和风准'));
   if(cy && isFinite(cyT)) parts.push(cyCached ? '彩云缓存' : '彩云校');
   
 
   if(hf && oknum(hf.temp) && _fbFam !== 'hf' && !window.__arcNowFilled){
-    if(hf.far) soft.push('华风' + hf.far.toFixed(0) + 'km');
-    else if(hf.locSrc === 'name') parts.push('华风名匹配');
-    else parts.push('华风校');
+    
+    parts.push(hf.far ? ('华风' + hf.far.toFixed(0) + 'km')
+      : (hf.locSrc === 'name' ? '华风名匹配' : '华风校'));
   }
   
 
 
-  else if(hfSub) soft.push('met代');   
+  if(hfSub) parts.push('met');   
   if(om && isFinite(omT) && _fbFam !== 'om') parts.push(omCached ? 'OM缓存' : 'OM偏');
   
-
-  var _avA = (fuMain ? fuMain.avail : 0) - (window.__arcNowFilled ? 1 : 0) - (hfSub ? 1 : 0);
-  if(_avA < 0) _avA = 0;
-  
-
-  var _srcTxt = parts.join('·') + (soft.length ? '（' + soft.join('·') + '）' : '');
+  var _avA = parts.length;
+  if(_avA > SRC_SLOTS) _avA = SRC_SLOTS;
+  window.__hdrCnt = _avA;      
+  var _srcTxt = parts.join('·');
   var src = _srcTxt + '　' + _avA + '/' + SRC_SLOTS;
   var _arcF = '';
   try{
@@ -10497,8 +10500,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   _fetchedAt = Date.now();
   if(!_tickTimer) _tickTimer = setInterval(tickCache, 1000);
   tickCache();
-  var _n = (fuMain ? fuMain.avail : 0) - (window.__arcNowFilled ? 1 : 0) - (hfSub ? 1 : 0);
-  if(_n < 0) _n = 0;
+  var _n = (typeof window.__hdrCnt === 'number') ? window.__hdrCnt : parts.length;
   
 
   var _nTxt = _n + '/' + SRC_SLOTS;
@@ -18723,7 +18725,8 @@ function renderFuse(fuT, fuH, fuW, fuRain, qwT, cyT, omT, omRainNow, hfT, fuMain
 
   
   
-  var _avB = fm.avail - (window.__arcNowFilled ? 1 : 0) - (fm.hfSub ? 1 : 0);
+  var _avB = (typeof window.__hdrCnt === 'number') ? window.__hdrCnt
+    : (fm.avail - (window.__arcNowFilled ? 1 : 0) - (fm.hfSub ? 1 : 0));
   if(_avB < 0) _avB = 0;
   $('fu-avail').textContent = _avB + '/' + SRC_SLOTS;
   $('fu-avail').className = 'vv' + (_avB >= 3 ? '' : ' low');
