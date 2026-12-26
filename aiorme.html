@@ -3839,7 +3839,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_1355';
+var BUILD_VER = '1226_1454';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -5829,13 +5829,13 @@ function locateCity(){
     
 
     var dkm = geoDistKm(GEO.lat, GEO.lon, p.lat, p.lon);
-    if(geoSameSpot(dkm, GEO.source, GEO.parent, p.parent)){
+    if(geoSameSpot(dkm, GEO.source, GEO.city, p.city)){
       GEO.lastGeoAt = Date.now();
       saveGeo();
       chipPaint();
       setGeoNote('已定位 <b>' + esc(GEO.city) + '</b>（' + esc(GEO.prov) + '）· 距上次 '
-        + (Math.round(dkm * 10) / 10) + ' km，仍在同城，未重拉');
-      log('定位：同城 ' + (Math.round(dkm * 10) / 10) + ' km，保持 ' + GEO.city + '，未重拉');
+        + (Math.round(dkm * 10) / 10) + ' km，仍在同一个区，未重拉');
+      log('定位：同区 ' + (Math.round(dkm * 10) / 10) + ' km，保持 ' + GEO.city + '，未重拉');
       return;
     }
     var moved = applyGeo({ lat: p.lat, lon: p.lon, city: p.city, prov: p.prov,
@@ -5892,11 +5892,16 @@ function geoDistKm(lat1, lon1, lat2, lon2){
 
 
 var GEO_SAME_KM = 10;
-function geoSameSpot(dkm, prevSrc, prevParent, nextParent){
-  if(!(dkm < GEO_SAME_KM)) return false;
+
+
+
+
+
+function geoSameSpot(dkm, prevSrc, prevCity, nextCity){
+  if(!prevCity || !nextCity) return false;
+  if(String(prevCity) !== String(nextCity)) return false;
   if(prevSrc !== 'gps') return false;
-  if(!prevParent || !nextParent) return false;
-  return prevParent === nextParent;
+  return dkm < GEO_SAME_KM;
 }
 function scheduleSilentRelocate(){
   if(_silentTried) return;
@@ -5975,7 +5980,7 @@ function silentRelocate(){
           return;
         }
         
-        if(geoSameSpot(dkm, GEO.source, GEO.parent, g.parent)){
+        if(geoSameSpot(dkm, GEO.source, GEO.city, g.city)){
           GEO.lastGeoAt = Date.now();
           saveGeo();
           log('自动定位：同城 ' + sig1(dkm) + ' km，保持 ' + GEO.city + '，未重拉');
@@ -13266,17 +13271,18 @@ function runSelfCheckInner(){
 
   t('手动定位同城门槛：城内 10 km 内不重拉，四条边界都卡死', (function(){
     
-    if(geoSameSpot(6.7, 'gps', '成都', '成都') !== true) return false;
+    if(geoSameSpot(6.7, 'gps', '龙泉驿', '龙泉驿') !== true) return false;
+    if(geoSameSpot(6.6, 'gps', '龙泉驿', '锦江') !== false) return false;   
     
-    if(geoSameSpot(0.2, 'unknown', '成都', '成都') !== false) return false;
+    if(geoSameSpot(0.2, 'unknown', '龙泉驿', '龙泉驿') !== false) return false;
     
-    if(geoSameSpot(0.2, 'manual', '成都', '成都') !== false) return false;
+    if(geoSameSpot(0.2, 'manual', '龙泉驿', '龙泉驿') !== false) return false;
     
-    if(geoSameSpot(12, 'gps', '成都', '成都') !== false) return false;
+    if(geoSameSpot(12, 'gps', '龙泉驿', '龙泉驿') !== false) return false;
     
-    if(geoSameSpot(3, 'gps', '成都', '德阳') !== false) return false;
+    if(geoSameSpot(3, 'gps', '龙泉驿', '锦江') !== false) return false;
     
-    if(geoSameSpot(3, 'gps', '', '成都') !== false) return false;
+    if(geoSameSpot(3, 'gps', '', '锦江') !== false) return false;
     return true;
   })());
 
