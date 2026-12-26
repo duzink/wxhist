@@ -3857,7 +3857,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_1740';
+var BUILD_VER = '1226_1810';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -16683,6 +16683,24 @@ function safeLogTap(){
   if(st.noSrc && st.noSrc.date) add.push({ t: 'noSrc', ev: st.noSrc.date });
   if(!add.length) return;
   var items = safeLogRead(), now = Date.now(), today = ymd(new Date(now)), changed = false;
+  
+
+
+  var settledEv = {};
+  for(var q0 = 0; q0 < add.length; q0++) if(add[q0].t === 'ice' || add[q0].t === 'frost') settledEv[add[q0].ev] = 1;
+  for(var q1 = items.length - 1; q1 >= 0; q1--){
+    var it0 = items[q1];
+    if(it0 && it0.d === today && it0.t === 'unk' && settledEv[it0.ev]){ items.splice(q1, 1); changed = true; }
+  }
+  
+  for(var q2 = 0; q2 < add.length; q2++){
+    if(add[q2].t !== 'unk') continue;
+    var hasDone = false;
+    for(var q3 = 0; q3 < items.length; q3++){
+      if(items[q3].d === today && items[q3].ev === add[q2].ev && (items[q3].t === 'ice' || items[q3].t === 'frost')){ hasDone = true; break; }
+    }
+    if(hasDone){ add.splice(q2, 1); q2--; }
+  }
   for(var i = 0; i < add.length; i++){
     var dup = null;
     for(var j = 0; j < items.length; j++){
@@ -16703,10 +16721,18 @@ function safeLogStat(days){
   var items = safeLogRead();
   var today = ymd(new Date());
   var cut = ymd(new Date(Date.now() - (days - 1) * 86400000));
+  
+
+  var settled = {};
+  for(var s0 = 0; s0 < items.length; s0++){
+    var y0 = items[s0];
+    if(y0 && y0.d && y0.ev && (y0.t === 'ice' || y0.t === 'frost')) settled[y0.d + '|' + y0.ev] = 1;
+  }
   var c = { ice: 0, frost: 0, unk: 0, noSrc: 0 }, seen = {}, recent = [], future = 0, nod = 0;
   for(var i = 0; i < items.length; i++){
     var x = items[i];
     if(!x || !x.d){ nod++; continue; }
+    if(x.t === 'unk' && x.ev && settled[x.d + '|' + x.ev]) continue;
     if(x.d > today){ future++; continue; }   
     if(x.d < cut) continue;
     recent.push(x);
