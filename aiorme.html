@@ -3905,7 +3905,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1227_1520';
+var BUILD_VER = '1227_1635';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -9729,6 +9729,100 @@ function dryLabel(d){
   }
   return 'half';
 }
+
+
+
+
+
+
+
+var DRY_DSWRF_TH = 150;   
+
+
+function cyHourMap(cyDaily, key){
+  var out = {};
+  var arr = (cyDaily && cyDaily.hourly && Array.isArray(cyDaily.hourly[key])) ? cyDaily.hourly[key] : null;
+  if(!arr) return out;
+  for(var i = 0; i < arr.length; i++){
+    var k = String(arr[i] && arr[i].datetime || '').slice(0, 13);
+    if(k) out[k] = num(arr[i].value, NaN);
+  }
+  return out;
+}
+
+function dryRunsOf(clearH, h0, h1){
+  var runs = [], cur = null, h;
+  for(h = h0; h <= h1; h++){
+    if(clearH[h]){
+      if(cur && h - cur.b <= 1) cur.b = h; else { cur = { a:h, b:h }; runs.push(cur); }
+    } else cur = null;
+  }
+  var keep = [];
+  for(var r = 0; r < runs.length; r++){
+    var n = runs[r].b - runs[r].a + 1;
+    if(n >= 2) keep.push({ a:runs[r].a, b:runs[r].b, n:n });
+  }
+  var longest = keep.length ? keep.slice().sort(function(x, y){ return y.n - x.n; })[0] : null;
+  return { runs:keep, longest:longest };
+}
+
+function dryFromCyRad(cyDaily, dateStr){
+  var rad = cyHourMap(cyDaily, 'dswrf');
+  if(!rad || !Object.keys(rad).length) return null;
+  var cl = cyHourMap(cyDaily, 'cloudrate');
+  var any = false, sunH = 0, clearH = {}, hs = {}, h;
+  for(h = DRY_H0; h <= DRY_H1; h++){
+    var key = dateStr + 'T' + pad2(h);
+    var v = rad[key];
+    if(!isFinite(v)) continue;
+    any = true;
+    hs[h] = { cloud: isFinite(cl[key]) ? cl[key] * 100 : NaN, sun: v >= DRY_DSWRF_TH ? 3600 : 0, et0: NaN };
+    if(v >= DRY_DSWRF_TH) sunH += 1;
+    
+    if(isFinite(cl[key])){ if(cl[key] * 100 <= 20) clearH[h] = true; }
+    else if(v >= 300) clearH[h] = true;
+  }
+  if(!any) return null;
+  var rr = dryRunsOf(clearH, DRY_H0, DRY_H1);
+  return { hs:hs, sunH:sunH, et0:0, et0n:0, runs:rr.runs, longest:rr.longest, any:true, src:'cyrad' };
+}
+
+function dryFromCloud(hf, cyDaily, dateStr){
+  var cy = cyHourMap(cyDaily, 'cloudrate');
+  var hfC = {}, i;
+  if(hf && Array.isArray(hf.hourly)){
+    for(i = 0; i < hf.hourly.length; i++){
+      var it = hf.hourly[i], k = String(it && it.DateTime || '').slice(0, 13);
+      var cv = num(it && it.CloudCover, NaN);
+      
+      if(k && isFinite(cv)) hfC[k] = cv * 10;
+    }
+  }
+  var qwC = {};
+  try{
+    if(Array.isArray(lastQh24)){
+      for(i = 0; i < lastQh24.length; i++){
+        var kk = String(lastQh24[i] && lastQh24[i].fxTime || '').slice(0, 13);
+        if(kk) qwC[kk] = num(lastQh24[i].cloud, NaN);
+      }
+    }
+  }catch(e){}
+  var any = false, sunH = 0, clearH = {}, hs = {}, h;
+  for(h = DRY_H0; h <= DRY_H1; h++){
+    var key2 = dateStr + 'T' + pad2(h), vals = [];
+    if(isFinite(qwC[key2])) vals.push(qwC[key2]);
+    if(isFinite(hfC[key2])) vals.push(hfC[key2]);
+    if(isFinite(cy[key2])) vals.push(cy[key2] * 100);
+    if(!vals.length) continue;
+    var c = obsMedian(vals);
+    any = true;
+    hs[h] = { cloud: c, sun: c <= 20 ? 3600 : 0, et0: NaN };
+    if(c <= 20){ sunH += 1; clearH[h] = true; }
+  }
+  if(!any) return null;
+  var rr2 = dryRunsOf(clearH, DRY_H0, DRY_H1);
+  return { hs:hs, sunH:sunH, et0:0, et0n:0, runs:rr2.runs, longest:rr2.longest, any:true, src:'cloud' };
+}
 function drySpanText(r){
   return pad2(r.a) + ':00–' + pad2(r.b + 1) + ':00';
 }
@@ -9802,6 +9896,39 @@ function renderDry(omx, hf, cyDaily){
     }
     if(!omx && OM_LATE.dry === 2){
       
+
+
+      var _dc = dryFromCyRad(cyDaily, today);
+      if(_dc && _dc.any){
+        var _dl = dryLabel(_dc);
+        var _dw = { ok: '能晾', half: '半干', bad: '别晾' }[_dl] || '--';
+        var _dcs = { ok: 'g', half: 'w', bad: 'r' }[_dl] || '';
+        var _dt2 = ymd(new Date(Date.now() + 86400000));
+        var _dc2 = dryFromCyRad(cyDaily, _dt2);
+        el.innerHTML = '晾晒 <b class="' + _dcs + '">' + _dw + '</b> <span class="qnote">· 日照折算 '
+          + sig1(_dc.sunH) + 'h（彩云辐射口径）</span>';
+        if(badge){ badge.textContent = _dw; badge.className = 'badge' + (_dl === 'ok' ? '' : ' warn'); }
+        if(bar) bar.innerHTML = '';
+        if(note) note.textContent = '彩云逐时辐射 ≥ ' + DRY_DSWRF_TH + ' W/m² 记 1 小时；'
+          + '辐射是水平面总辐射、不是直射，这个门槛要按实况标定。Open-Meteo 恢复后自动回到它的日照计时数。';
+        if(tom){
+          if(_dc2 && _dc2.any){
+            var _dl2 = dryLabel(_dc2);
+            var _dw2 = { ok: '能晾', half: '半干', bad: '别晾' }[_dl2] || '--';
+            tom.textContent = '明天 ' + _dw2 + ' · 日照折算 ' + sig1(_dc2.sunH) + 'h（彩云辐射口径）';
+          }else{
+            
+            var _dc3 = dryFromCloud(hf, cyDaily, _dt2);
+            if(_dc3 && _dc3.any){
+              var _dl3 = dryLabel(_dc3);
+              var _dw3 = { ok: '能晾', half: '半干', bad: '别晾' }[_dl3] || '--';
+              tom.textContent = '明天 ' + _dw3 + '（云量推算，辐射未覆盖）';
+            }else tom.textContent = '明天 辐射与云量都没覆盖。';
+          }
+        }
+        return;
+      }
+      
       var qi = qwDryPick(window.__qwDryIdx, today);
       if(qi){
         var ql = qwDryLev(qi);
@@ -9827,10 +9954,31 @@ function renderDry(omx, hf, cyDaily){
       
 
       if(window.__qwDryState === 3){
-        el.innerHTML = '晾晒数据没取到 <span class="w">（Open-Meteo 与和风指数都没到）</span>';
+        
+        var _cl = dryFromCloud(hf, cyDaily, today);
+        if(_cl && _cl.any){
+          var _cll = dryLabel(_cl);
+          var _clw = { ok: '能晾', half: '半干', bad: '别晾' }[_cll] || '--';
+          var _clc = { ok: 'g', half: 'w', bad: 'r' }[_cll] || '';
+          var _cl2 = dryFromCloud(hf, cyDaily, ymd(new Date(Date.now() + 86400000)));
+          el.innerHTML = '晾晒 <b class="' + _clc + '">' + _clw + '</b> <span class="qnote">· 云量推算</span>';
+          if(badge){ badge.textContent = _clw; badge.className = 'badge' + (_cll === 'ok' ? '' : ' warn'); }
+          if(bar) bar.innerHTML = '';
+          if(note) note.textContent = 'Open-Meteo 与和风指数都缺，这里按三源逐时云量的中位推晴窗。'
+            + '云少不等于晒得干——低太阳高度角时天晴也晒不干，这一档只作参考。';
+          if(tom){
+            if(_cl2 && _cl2.any){
+              var _cll2 = dryLabel(_cl2);
+              var _clw2 = { ok: '能晾', half: '半干', bad: '别晾' }[_cll2] || '--';
+              tom.textContent = '明天 ' + _clw2 + '（云量推算）';
+            }else tom.textContent = '明天 云量也没覆盖。';
+          }
+          return;
+        }
+        el.innerHTML = '晾晒数据没取到 <span class="w">（Open-Meteo、和风指数、彩云辐射都没有）</span>';
         if(badge){ badge.textContent = '--'; badge.className = 'badge'; }
         if(bar) bar.innerHTML = '';
-        if(note) note.textContent = '日照小时数与指数定级都缺，本卡不臆测；其余卡片不受影响。';
+        if(note) note.textContent = '日照小时数、指数定级、辐射与云量都缺，本卡不臆测；其余卡片不受影响。';
         if(tom) tom.textContent = '';
         return;
       }
