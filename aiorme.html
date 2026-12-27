@@ -3905,7 +3905,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1227_1400';
+var BUILD_VER = '1227_1445';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -9728,17 +9728,45 @@ function drySpanText(r){
 
 
 
+function qwDryLev(it){
+  if(!it) return '';
+  var lv = parseInt(it.lv, 10);
+  if(lv >= 1 && lv <= 2) return 'ok';
+  if(lv === 3) return 'half';
+  if(lv >= 4 && lv <= 6) return 'bad';
+  var c = String(it.cat || '');
+  if(c.indexOf('不') >= 0) return 'bad';
+  if(c.indexOf('基本') >= 0) return 'half';
+  if(c.indexOf('适宜') >= 0) return 'ok';
+  return '';
+}
+
+
+function qwDryPick(list, dateStr){
+  if(!list || !list.length) return null;
+  for(var i = 0; i < list.length; i++){ if(list[i] && list[i].date === dateStr) return list[i]; }
+  return null;
+}
+
+
+
 
 function loadQwDryIdx(){
   if(window.__qwDryState) return;
   var key = ($('apiKey') && $('apiKey').value || '').trim();
   if(!key){ window.__qwDryState = 3; return; }
   window.__qwDryState = 1;
-  var u = HOST + '/indices/1d?type=14&location=' + geoFmt(geoLon()) + ',' + geoFmt(geoLat());
+  
+
+  var u = HOST + '/indices/3d?type=14&location=' + geoFmt(geoLon()) + ',' + geoFmt(geoLat());
   xhrJSON(u, { 'X-QW-Api-Key': key }, 8000).then(function(r){
-    var d = r && r.daily && r.daily[0];
-    if(d && d.category){
-      window.__qwDryIdx = { cat: String(d.category), text: String(d.text || ''), date: String(d.date || '') };
+    var arr = (r && r.daily) || [], out = [];
+    for(var i = 0; i < arr.length && i < 3; i++){
+      var dd = arr[i];
+      if(dd && dd.category) out.push({ date: String(dd.date || '').slice(0, 10), cat: String(dd.category), text: String(dd.text || ''), lv: parseInt(dd.level, 10) });
+    }
+    if(out.length){
+      window.__qwDryIdx = out;
       window.__qwDryState = 2;
     } else window.__qwDryState = 3;
   }).catch(function(){ window.__qwDryState = 3; }).then(function(){
@@ -9767,14 +9795,25 @@ function renderDry(omx, hf, cyDaily){
     }
     if(!omx && OM_LATE.dry === 2){
       
-      var qi = window.__qwDryIdx;
+      var qi = qwDryPick(window.__qwDryIdx, today);
       if(qi){
-        el.innerHTML = '晾晒 <b>' + esc(qi.cat) + '</b> <span class="qnote">（和风指数口径）</span>';
-        if(badge){ badge.textContent = qi.cat; badge.className = 'badge'; }
+        var ql = qwDryLev(qi);
+        var qw = { ok: '能晾', half: '半干', bad: '别晾' }[ql] || String(qi.cat);
+        var qc = { ok: 'g', half: 'w', bad: 'r' }[ql] || '';
+        el.innerHTML = '晾晒 <b class="' + qc + '">' + esc(qw) + '</b> <span class="qnote">· 和风指数「'
+          + esc(qi.cat) + '」（定级，不是小时数）</span>';
+        if(badge){ badge.textContent = qw; badge.className = 'badge' + (ql === 'ok' ? '' : ' warn'); }
         if(bar) bar.innerHTML = '';
         if(note) note.textContent = (qi.text ? qi.text + '　' : '')
           + '指数是定级判断，不是日照小时数；Open-Meteo 恢复后自动回到物理量口径。';
-        if(tom) tom.textContent = '';
+        if(tom){
+          var q2 = qwDryPick(window.__qwDryIdx, ymd(new Date(Date.now() + 86400000)));
+          if(q2){
+            var ql2 = qwDryLev(q2), qw2 = { ok: '能晾', half: '半干', bad: '别晾' }[ql2] || String(q2.cat);
+            tom.textContent = '明天 ' + qw2 + '（和风指数「' + String(q2.cat) + '」）'
+              + (q2.text ? ' · ' + String(q2.text) : '');
+          }else tom.textContent = '明天 指数还没覆盖。';
+        }
         return;
       }
       loadQwDryIdx();
