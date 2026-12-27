@@ -146,6 +146,8 @@
   }
   .fold-body{margin-top:2px; padding:10px; background:var(--card); border:1px solid var(--line); border-radius:11px;}
   .wh-h{font-size:11px; color:var(--green); letter-spacing:.5px; margin:11px 0 4px;}
+  .wh-other{margin-left:8px; font-weight:400; font-size:10.5px; color:#c9a227; border-bottom:1px dashed #c9a227; cursor:pointer;}
+  .wh-del{color:#8c8378; border-bottom-color:#8c8378;}
   .wh-h:first-child{margin-top:0;}
   .sk-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -2px; padding:0 2px 2px;}
   .sk-scroll::-webkit-scrollbar{height:4px;}
@@ -1936,6 +1938,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
             <div class="wb-btn">
               <b class="pri" data-bak="gh" id="ward-gh-btn">同步到 GitHub</b>
               <b data-bak="cleardel">恢复已删衣件</b>
+              <b data-bak="snap">从快照恢复</b>
             </div>
             <div class="wb-ts" id="ward-snap-ts">尚未自动保存</div>
             <div class="wb-ts">备份与恢复已统一到页尾「备份（全量 · 一个文件）」／「恢复」。
@@ -3871,7 +3874,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1226_2315';
+var BUILD_VER = '1227_1022';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -19265,6 +19268,23 @@ function seasonOfItem(it){
   return it && it.season ? it.season : 'cold';
 }
 
+
+
+function wardSeasonSave(){
+  try{ localStorage.setItem('AIORME_WARD_SEASON', JSON.stringify({ s: wardSeason, t: Date.now() })); }catch(e){}
+}
+function seasonAutoOf(it, fallback){
+  try{
+    var o = (it && it.ok) || {};
+    var lo = isFinite(+o.minT) ? +o.minT : null;
+    var hi = isFinite(+o.maxT) ? +o.maxT : null;
+    if(lo !== null && hi !== null) return seasonByTemp((lo + hi) / 2);
+    if(lo !== null) return seasonByTemp(lo);
+    if(hi !== null) return seasonByTemp(hi);
+  }catch(e){}
+  return fallback || 'cold';
+}
+
 var WARD_ITEMS = {
   
 
@@ -19536,14 +19556,40 @@ function wardLoad(){
   
   try{ wardSeedApply(); }catch(e){}
   
+  
+
+  
+
+
+  try{
+    var _wraw = window.localStorage.getItem('AIORME_WARD_SEASON'), _ws = null;
+    if(_wraw === 'cold' || _wraw === 'warm'){ _ws = { s: _wraw, t: Date.now() }; }
+    else{
+      var _wo = JSON.parse(_wraw || 'null');
+      if(_wo && (_wo.s === 'cold' || _wo.s === 'warm')) _ws = { s: _wo.s, t: +_wo.t || 0 };
+    }
+    if(_ws && (Date.now() - _ws.t) < 86400000){ wardSeason = _ws.s; wardSeasonTouched = true; }
+  }catch(e){}
   var raw = null;
   try{ raw = window.localStorage ? window.localStorage.getItem(WARD_KEY) : null; }catch(e){ raw = null; }
-  if(!raw) return;
+  if(!raw){ _wardSig = wardDataSig(); return; }
   try{
     var o = JSON.parse(raw);
     if(!o || typeof o !== 'object') return;
     if(o.day){ for(var d in o.day){ wardDb.day[d] = o.day[d]; } }
-    wardDb.base = o.base || o.count || wardDb.base;
+    
+
+    var _bsrc = o.base || o.count || null;
+    if(_bsrc && typeof _bsrc === 'object' && !Array.isArray(_bsrc)){
+      if(!wardDb.base) wardDb.base = {};
+      for(var _bk in _bsrc){
+        if(!Object.prototype.hasOwnProperty.call(_bsrc, _bk)) continue;
+        var _bv = +_bsrc[_bk];
+        if(!isFinite(_bv)) continue;
+        var _bo = +wardDb.base[_bk];
+        wardDb.base[_bk] = (!isFinite(_bo) || _bv > _bo) ? _bv : _bo;
+      }
+    }
     if(o.sockAdd && typeof o.sockAdd === 'object') wardDb.sockAdd = o.sockAdd;
     if(o._sockMig) wardDb._sockMig = 1;
     if(o._mig21) wardDb._mig21 = 1;
@@ -19565,6 +19611,8 @@ function wardLoad(){
     
     wardParseBad = true;
   }
+  
+  try{ _wardSig = wardDataSig(); }catch(e){}
 }
 
 
@@ -19762,6 +19810,17 @@ function wardAddItem(role, box){
   var nEl = box.querySelector('.wf-name'), minEl = box.querySelector('.wf-min'), maxEl = box.querySelector('.wf-max');
   var name = nEl ? String(nEl.value || '').trim() : '';
   if(!name){ if(nEl){ nEl.style.borderColor = '#c9564e'; nEl.focus(); } return; }
+  
+
+  try{
+    var _sameN = 0, _cu0 = (wardDb.custom && wardDb.custom[role]) || [];
+    for(var _gi = 0; _gi < _cu0.length; _gi++){
+      if(_cu0[_gi] && String(_cu0[_gi].name || '').trim() === name) _sameN++;
+    }
+    if(_sameN > 0){
+      if(!window.confirm('这个季节已经有 ' + _sameN + ' 件「' + name + '」了，仍要再加一件吗？')) return;
+    }
+  }catch(e){}
   var mn = (minEl && minEl.value !== '') ? parseFloat(minEl.value) : null;
   var mx = (maxEl && maxEl.value !== '') ? parseFloat(maxEl.value) : null;
   if(mn !== null && mx !== null && mn > mx){ var tmp = mn; mn = mx; mx = tmp; }
@@ -19770,7 +19829,7 @@ function wardAddItem(role, box){
   if(mx !== null && isFinite(mx)) ok.maxT = mx;
   var it = {
     id: 'cu_' + Date.now().toString(36),
-    season: wardSeason,
+    season: seasonAutoOf({ ok: ok }, wardSeason),
     kw: name.replace(/\s/g, '').slice(0, 8),
     name: name,
     ok: ok,
@@ -19934,9 +19993,65 @@ function wardExportFlow(silent){
 
 
 
+var WARD_SNAP_KEY = 'AIORME_WARD_SNAP', WARD_SNAP_KEEP = 7;
+function wardSnapRead(){
+  try{
+    var o = JSON.parse(window.localStorage.getItem(WARD_SNAP_KEY) || '{}');
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }catch(e){ return {}; }
+}
+
+
 function wardAutoSnap(){
   var el = document.getElementById('ward-snap-ts');
-  if(el) el.textContent = '自动保存：' + new Date().toLocaleString('zh-CN', { hour12: false });
+  var now = new Date();
+  try{
+    var sigNow = wardDataSig();
+    var o = wardSnapRead();
+    var day = ymd(now);
+    var last = o[day];
+    if(!last || last.sig !== sigNow){
+      var pack = '';
+      try{ pack = wardBackupPack(); }catch(e1){ pack = ''; }
+      if(pack){
+        o[day] = { at: now.toISOString().slice(0, 19), sig: sigNow, pack: pack };
+        var ks = Object.keys(o).sort();
+        while(ks.length > WARD_SNAP_KEEP){ delete o[ks.shift()]; }
+        window.localStorage.setItem(WARD_SNAP_KEY, JSON.stringify(o));
+      }
+    }
+  }catch(e){}
+  if(el){
+    if(WARD_SAVE_FAIL){
+      el.textContent = '⚠ 本机保存失败：浏览器拒绝了写入，这次改动只在本页面有效，关掉就没了';
+      el.style.color = '#c9564e';
+    }else{
+      el.style.color = '';
+      el.textContent = '自动保存：' + now.toLocaleString('zh-CN', { hour12: false }) + '（本机快照留最近 ' + WARD_SNAP_KEEP + ' 天）';
+    }
+  }
+}
+
+function wardSnapRestore(){
+  var o = wardSnapRead();
+  var ks = Object.keys(o).sort().reverse();
+  if(!ks.length){ alert('本机还没有快照。\n\n快照在衣库内容每次变化时自动存一份，最多留 7 天。'); return; }
+  var msg = '本机快照（新→旧）：\n';
+  for(var i = 0; i < ks.length; i++){
+    var r = o[ks[i]] || {};
+    msg += '\n' + (i + 1) + '. ' + ks[i] + '  ' + String(r.at || '').replace('T', ' ');
+  }
+  var n = window.prompt(msg + '\n\n输入要恢复的编号（1-' + ks.length + '），点取消则不恢复：', '1');
+  if(n === null) return;
+  var k = parseInt(String(n).replace(/[^0-9]/g, ''), 10);
+  if(!(k >= 1 && k <= ks.length)){ alert('编号不在范围内，已取消。'); return; }
+  var day = ks[k - 1], rec = o[day];
+  if(!rec || !rec.pack){ alert('这一份快照内容为空，已取消。'); return; }
+  var rr = wardBackupApply(rec.pack);
+  alert((rr.ok ? ('已从 ' + day + ' 的快照恢复。') : ('恢复失败：' + rr.msg))
+    + '\n\n恢复是「补」，不会删掉现在已有的记录。');
+  try{ renderWardPanel(); }catch(e){}
+  try{ wardRefresh(); }catch(e){}
 }
 
 
@@ -20127,6 +20242,7 @@ function wardClearDel(){
     if(k === 'out') wardBackupOut();
     else if(k === 'in') wardBackupIn();
     else if(k === 'cleardel') wardClearDel();
+    else if(k === 'snap') wardSnapRestore();
     else if(k === 'gh') wardToGithub();
     else if(k === 'dl') wardExportFlow(false);
     else if(k === 'file'){
@@ -20247,6 +20363,81 @@ function wardApplyRemote(o){
 }
 
 
+
+
+
+function wardApplyAddOnly(o){
+  if(!o || o.kind !== 'ward') return false;
+  var added = 0;
+  try{
+    if(o.day && typeof o.day === 'object'){
+      for(var d in o.day){
+        if(!Object.prototype.hasOwnProperty.call(o.day, d)) continue;
+        if(!wardDb.day[d]){ wardDb.day[d] = o.day[d]; added++; }
+      }
+    }
+    if(o.base && typeof o.base === 'object'){
+      if(!wardDb.base) wardDb.base = {};
+      for(var b in o.base){
+        if(!Object.prototype.hasOwnProperty.call(o.base, b)) continue;
+        var vb = +o.base[b]; if(!isFinite(vb)) continue;
+        var lb = +wardDb.base[b];
+        if(!isFinite(lb) || vb > lb){ wardDb.base[b] = vb; added++; }
+      }
+    }
+    if(o.custom && typeof o.custom === 'object' && !Array.isArray(o.custom)){
+      if(!wardDb.custom) wardDb.custom = {};
+      for(var r in o.custom){
+        if(!Object.prototype.hasOwnProperty.call(o.custom, r)) continue;
+        var arr = o.custom[r];
+        if(!Array.isArray(arr)) continue;
+        if(!wardDb.custom[r]) wardDb.custom[r] = [];
+        for(var i = 0; i < arr.length; i++){
+          var it = arr[i];
+          if(!it || !it.id) continue;
+          var has = false;
+          for(var j = 0; j < wardDb.custom[r].length; j++){
+            if(wardDb.custom[r][j] && wardDb.custom[r][j].id === it.id){ has = true; break; }
+          }
+          if(!has){ wardDb.custom[r].push(it); added++; }
+        }
+      }
+    }
+    if(o.del && typeof o.del === 'object' && !Array.isArray(o.del)){
+      if(!wardDb.del) wardDb.del = {};
+      for(var k in o.del){
+        if(!Object.prototype.hasOwnProperty.call(o.del, k)) continue;
+        if(!(k in wardDb.del)){ wardDb.del[k] = o.del[k]; added++; }
+      }
+    }
+    if(o.note && typeof o.note === 'object' && !Array.isArray(o.note)){
+      if(!wardDb.note) wardDb.note = {};
+      for(var n in o.note){
+        if(!Object.prototype.hasOwnProperty.call(o.note, n)) continue;
+        if(wardDb.note[n] === undefined){ wardDb.note[n] = o.note[n]; added++; }
+      }
+    }
+    if(o.fit && typeof o.fit === 'object' && !Array.isArray(o.fit)){
+      if(!wardDb.fit) wardDb.fit = {};
+      for(var f in o.fit){
+        if(!Object.prototype.hasOwnProperty.call(o.fit, f)) continue;
+        if(!wardDb.fit[f]){ wardDb.fit[f] = o.fit[f]; added++; }
+      }
+    }
+    if(o.sockAdd && typeof o.sockAdd === 'object'){
+      if(!wardDb.sockAdd) wardDb.sockAdd = {};
+      for(var sa in o.sockAdd){
+        if(!Object.prototype.hasOwnProperty.call(o.sockAdd, sa)) continue;
+        if(!sockById(sa)) continue;
+        if(wardDb.sockAdd[sa] === undefined){
+          var av = +o.sockAdd[sa];
+          if(isFinite(av)){ wardDb.sockAdd[sa] = Math.round(av * 10) / 10; added++; }
+        }
+      }
+    }
+  }catch(e){ return false; }
+  return added > 0;
+}
 function wardAtTS(s){
   s = String(s == null ? '' : s).trim();
   if(!s) return 0;
@@ -20263,7 +20454,16 @@ function wardFromGithub(){
       var o = c.data, remoteAt = String(o.at || '');
       var rTS = wardAtTS(remoteAt), lTS = wardAtTS(String(wardDb.at || ''));
       if(lTS > Date.now() + 600000) lTS = 0;
-      if(rTS && rTS <= lTS){ try{ syncMark('ward', syncMaxDay(o.day)); }catch(e){} return; }
+      
+
+      if(!rTS){ try{ syncMark('ward', syncMaxDay(o.day)); }catch(e){} return; }
+      if(rTS <= lTS){
+        
+
+        try{ if(wardApplyAddOnly(o)){ wardSave(true); try{ renderWardPanel(); }catch(e){} try{ wardRefresh(); }catch(e){} } }catch(e){}
+        try{ syncMark('ward', syncMaxDay(o.day)); }catch(e){}
+        return;
+      }
       if(!wardApplyRemote(o)) return;
       wardDb.at = remoteAt;
       wardSave(true);
@@ -20292,7 +20492,11 @@ function wardFromGithub(){
         var rTS = wardAtTS(remoteAt), lTS = wardAtTS(localAt);
         if(!rTS){ tryNext(); return; }
         if(lTS > Date.now() + 600000) lTS = 0;
-        if(rTS <= lTS){ try{ syncMark('ward', syncMaxDay(o.day)); }catch(e){} return; }   
+        if(rTS <= lTS){   
+          try{ if(wardApplyAddOnly(o)){ wardSave(true); try{ renderWardPanel(); }catch(e){} try{ wardRefresh(); }catch(e){} } }catch(e){}
+          try{ syncMark('ward', syncMaxDay(o.day)); }catch(e){}
+          return;
+        }
         if(!wardApplyRemote(o)) return;
         wardDb.at = remoteAt;
         wardSave(true);
@@ -20507,14 +20711,35 @@ function syncHealthRun(){
 
 
 
+var WARD_SAVE_FAIL = 0, _wardSig = '';
+
+
+
+function wardDataSig(){
+  try{
+    return JSON.stringify({ d: wardDb.day || {}, b: wardDb.base || {}, c: wardDb.custom || {},
+      x: wardDb.del || {}, n: wardDb.note || {}, f: wardDb.fit || {},
+      s: wardDb.sockAdd || {}, i: wardDb.fitImp || {} });
+  }catch(e){ return ''; }
+}
 function wardSave(keepAt){
   try{
     if(!window.localStorage) return;
-    if(!keepAt) wardDb.at = new Date().toISOString().slice(0, 19);   
+    var sig = wardDataSig();
+    if(keepAt){
+      _wardSig = sig;                      
+    }else if(sig !== _wardSig){
+      wardDb.at = new Date().toISOString().slice(0, 19);   
+      _wardSig = sig;
+    }
     
 
     window.localStorage.setItem(WARD_KEY, JSON.stringify(wardDb));
-  }catch(e){}
+    WARD_SAVE_FAIL = 0;
+  }catch(e){
+    WARD_SAVE_FAIL = 1;                    
+    try{ if(window.console && console.warn) console.warn('[ward-save]', e); }catch(e2){}
+  }
   try{ wardAutoSnap(); }catch(e){}
 }
 
@@ -21175,10 +21400,25 @@ function renderWardPanel(){
   for(var r = 0; r < roles.length; r++){
     var role = roles[r][0];
     var all = wardItemsOf(role, { useFit: true });
-    var list = [];
-    for(var q = 0; q < all.length; q++){ if(seasonOfItem(all[q]) === wardSeason) list.push(all[q]); }
+    var list = [], otherN = 0, otherNm = [];
+    for(var q = 0; q < all.length; q++){
+      if(seasonOfItem(all[q]) === wardSeason){ list.push(all[q]); }
+      else { otherN++; if(otherNm.length < 8) otherNm.push(all[q].name || all[q].id); }
+    }
+    
+
+    var delN = 0;
+    try{
+      var _rb = (WARD_ITEMS[role] || []).concat((wardDb.custom && wardDb.custom[role]) || []);
+      var _rd = wardDb.del || {};
+      for(var _z = 0; _z < _rb.length; _z++){ if(_rd[role + '|' + _rb[_z].id]) delN++; }
+    }catch(e){}
+    
     h += '<div class="wh-h">' + seasonName(wardSeason) + ' · ' + roles[r][1]
-      + ' · ' + (isTom ? '明天穿什么' : '今天穿什么') + '</div>';
+      + ' · ' + (isTom ? '明天穿什么' : '今天穿什么')
+      + (otherN ? '<b class="wh-other" data-sea-flip="1" title="' + esc(otherNm.join('、')) + '">另一季另有 ' + otherN + ' 件</b>' : '')
+      + (delN ? '<b class="wh-other wh-del" title="删掉的件在「恢复已删衣件」里能找回来">已删 ' + delN + ' 件</b>' : '')
+      + '</div>';
     if(role === 'socks'){
       var curSock = sockOfDay(wardViewDate), zi, zs, za, zsel;
       h += '<div class="sock-row">';
@@ -21337,7 +21577,18 @@ function renderWardPanel(){
     var nDate = wardClimb(t, box, 'data-v');
     if(nDate){ wardSetView(nDate.getAttribute('data-v')); return; }
     var nSea = wardClimb(t, box, 'data-s');
-    if(nSea){ wardSeason = nSea.getAttribute('data-s'); wardSeasonTouched = true; renderWardPanel(); return; }
+    if(nSea){
+      wardSeason = nSea.getAttribute('data-s'); wardSeasonTouched = true;
+      wardSeasonSave();
+      renderWardPanel(); return;
+    }
+    var nFlip = wardClimb(t, box, 'data-sea-flip');
+    if(nFlip){
+      wardSeason = (wardSeason === 'cold') ? 'warm' : 'cold';
+      wardSeasonTouched = true;
+      wardSeasonSave();
+      renderWardPanel(); return;
+    }
     var nNote = wardClimb(t, box, 'data-note');
     if(nNote){
       var nk = nNote.getAttribute('data-note');
