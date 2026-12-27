@@ -3620,6 +3620,14 @@ function nmcPubMs(s){
 
 function nmcD1Newer(cur){
   return nmcD1Fetch().then(function(o){
+    
+
+
+
+    if(cur && cur.city && o.city && String(cur.city) !== String(o.city)){
+      nmcD1Mark(false);
+      return lastNmc;
+    }
     var a = nmcPubMs(cur && cur.time), b = nmcPubMs(o.pub);
     if(isFinite(b) && (!isFinite(a) || b > a)){
       nmcD1Apply(o);
@@ -4030,7 +4038,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1227_1731';
+var BUILD_VER = '1227_1735';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
