@@ -3905,7 +3905,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1227_1445';
+var BUILD_VER = '1227_1500';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -9694,8 +9694,10 @@ function dryOf(omx, dateStr){
   for(h = DRY_H0; h <= DRY_H1; h++){
     var it = hs[h];
     if(!it) { if(cur){ runs.push(cur); cur = null; } continue; }
-    any = true;
-    if(isFinite(it.sun)) sunH += it.sun / 3600;
+    
+
+
+    if(isFinite(it.sun)){ any = true; sunH += it.sun / 3600; }
     if(isFinite(it.et0)) et0 += it.et0;
     var clear = isFinite(it.cloud) && it.cloud <= 20;
     if(clear){
@@ -9816,6 +9818,16 @@ function renderDry(omx, hf, cyDaily){
         }
         return;
       }
+      
+
+      if(window.__qwDryState === 3){
+        el.innerHTML = '晾晒数据没取到 <span class="w">（Open-Meteo 与和风指数都没到）</span>';
+        if(badge){ badge.textContent = '--'; badge.className = 'badge'; }
+        if(bar) bar.innerHTML = '';
+        if(note) note.textContent = '日照小时数与指数定级都缺，本卡不臆测；其余卡片不受影响。';
+        if(tom) tom.textContent = '';
+        return;
+      }
       loadQwDryIdx();
       el.innerHTML = 'Open-Meteo 晾晒接口未取到，<span class="om-pend">正在取和风晾晒指数</span>';
       if(badge){ badge.textContent = '取指数中'; badge.className = 'badge'; }
@@ -9882,9 +9894,16 @@ function renderDry(omx, hf, cyDaily){
     if(!d2 || !d2.any){ tom.textContent = '明天 晾晒数据缺。'; }
     else {
       var lev2 = dryLabel(d2);
+      
+      var rs2 = rowsFor(hf, cyDaily, dt, DRY_H0, DRY_H1);
+      var wsp2 = wetSpans(rs2), wetH2 = 0;
+      for(i = 0; i < wsp2.length; i++) wetH2 += (wsp2[i].b.hour - wsp2[i].a.hour + 1);
+      var rainDown2 = false;
+      if(wetH2 >= 1 && lev2 !== 'bad'){ lev2 = 'half'; rainDown2 = true; }
+      if(wetH2 >= 1 && d2.sunH < 1){ lev2 = 'bad'; rainDown2 = true; }
       var t2 = { ok:'能晾', half:'半干', bad:'别晾' }[lev2] || '--';
       var diff = (d2.sunH - d.sunH);
-      tom.textContent = '明天 ' + t2 + ' · 日照 ' + sig1(d2.sunH) + 'h'
+      tom.textContent = '明天 ' + t2 + (rainDown2 ? '（白天有雨）' : '') + ' · 日照 ' + sig1(d2.sunH) + 'h'
         + (Math.abs(diff) >= 0.5 ? '（比今天' + (diff > 0 ? '多 ' : '少 ') + sig1(Math.abs(diff)) + 'h）' : '（和今天差不多）')
         + (d2.longest ? ' · 最长连续晴 ' + drySpanText(d2.longest) + '（' + d2.longest.n + 'h）' : '');
     }
