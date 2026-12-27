@@ -2246,6 +2246,9 @@ var MET_URL = 'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='
 
 
 
+
+
+
 var NMC_PROV_URL = 'https://www.nmc.cn/rest/province';
 var NMC_CITY_URL = 'https://www.nmc.cn/rest/province/';
 var NMC_OBS_URL  = 'https://www.nmc.cn/rest/weather?stationid=';
@@ -3521,6 +3524,11 @@ function nmcShowState(){
 
 
 
+
+
+
+
+
 var NMC_OFF_ON   = true;
 var NMC_OFF_CODE = 'yGYHR';        
 var NMC_OFF_CODE_NOW = '';        
@@ -3905,7 +3913,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1227_1635';
+var BUILD_VER = '1227_1700';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
