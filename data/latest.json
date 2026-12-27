@@ -1,5 +1,5 @@
 {
-"ts": "2026-12-27T17:00+08:00",
+"ts": "2026-12-27T17:07+08:00",
 "city": "成都",
 "qw": {
 "t": 11.0,
@@ -8,7 +8,7 @@
 "txt": "晴"
 },
 "cy": {
-"t": 11.2,
+"t": 12.12,
 "h": 31.0,
 "sky": "CLEAR_DAY"
 },
@@ -34,7 +34,7 @@
 },
 "qw3d": {
 "code": "200",
-"updateTime": "2026-12-27T17:00+08:00",
+"updateTime": "2026-12-27T17:04+08:00",
 "fxLink": "https://www.qweather.com/weather/qingyang-101270117.html",
 "daily": [
 {
@@ -136,7 +136,7 @@
 },
 "qw24h": {
 "code": "200",
-"updateTime": "2026-12-27T17:00+08:00",
+"updateTime": "2026-12-27T17:04+08:00",
 "fxLink": "https://www.qweather.com/weather/qingyang-101270117.html",
 "hourly": [
 {
