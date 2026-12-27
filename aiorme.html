@@ -3579,6 +3579,17 @@ function loadNmcD1(){
       };
       lastNmcTs = Date.now();
       nmcD1Mark(true);
+      
+
+
+      try{
+        if(GEO && GEO.city && String(o.city || '') !== String(GEO.city)){
+          window.localStorage.setItem(NMC_FBK_KEY, JSON.stringify({ city: GEO.city, used: o.city }));
+          log('站网：d1 出口只到地级市 ' + o.city + '（' + GEO.city + ' 无独立站）');
+        }else{
+          window.localStorage.removeItem(NMC_FBK_KEY);
+        }
+      }catch(e){}
       return lastNmc;
     }, function(e){ return tryOne(); });
   }
@@ -3984,7 +3995,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1227_1745';
+var BUILD_VER = '1227_1800';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -9221,7 +9232,8 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
     }).join('')
     + (anyCached ? '<div class="r note">* 该源本轮失败，用的是上一轮缓存</div>' : '')
     + (nmcFresh ? '<div class="r note">气象局＝官方站网观测（国家站实测）'
-        + (nmcD1Out() ? '，本行走中国天气网出口（nmc.cn 直连不通）' : '')
+        + (nmcD1Out() ? '，本行走中国天气网出口（nmc.cn 直连不通），站＝'
+        + esc((lastNmc && lastNmc.city) || '?') + '（' + esc((lastNmc && lastNmc.code) || '?') + '）' : '')
         + (nmcInFuse ? '，已进融合定锚（发布滞后 ≤' + NMC_MAX_LAG_MIN + ' 分钟才进）'
                      : '，本轮发布滞后超 ' + NMC_MAX_LAG_MIN + ' 分钟，只作参考位')
         + (lastNmc.time ? '（本行 ' + esc(lastNmc.time) + '）' : '')
