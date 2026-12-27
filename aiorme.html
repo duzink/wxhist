@@ -3444,6 +3444,20 @@ function nmcTempForFuse(){
   return num(lastNmc.temp, NaN);
 }
 
+
+
+
+
+
+function nmcRainForFuse(){
+  try{
+    if(!lastNmc || !isFinite(num(lastNmc.rain, NaN))) return NaN;
+    if(!(lastNmcTs > 0) || (Date.now() - lastNmcTs) > NMC_MEM_MAX_MIN * 60000) return NaN;
+    var a = nmcAgeMin();
+    if(!isFinite(a) || a > NMC_MAX_LAG_MIN || a < -10) return NaN;
+    return num(lastNmc.rain, NaN);
+  }catch(e){ return NaN; }
+}
 function nmcHumForFuse(){
   if(!lastNmc || !isFinite(num(lastNmc.hum, NaN))) return NaN;
   if(!(lastNmcTs > 0) || (Date.now() - lastNmcTs) > NMC_MEM_MAX_MIN * 60000) return NaN;
@@ -3875,7 +3889,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1227_1305';
+var BUILD_VER = '1227_1330';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -9185,11 +9199,19 @@ function skyVoteOf(now, cy, hf){
   var have = votes.filter(function(x){ return isFinite(x.c); });
   var med = have.length ? obsMedian(have.map(function(x){ return x.c; })) : NaN;
   var pr = (hf && isFinite(num(hf.precip, NaN))) ? num(hf.precip, NaN) : NaN;
+  var prTag = '';
+  
+
+
+  if(!isFinite(pr)){
+    var prN = nmcRainForFuse();
+    if(isFinite(prN)){ pr = prN; prTag = '（华风缺，取站网降水量）'; }
+  }
   var tp = (now && isFinite(num(now.temp, NaN))) ? num(now.temp, NaN) : NaN;
   var derived = '', why = '';
   if(isFinite(pr) && pr >= 0.1){
     derived = (isFinite(tp) && tp <= 1) ? '雪' : '雨';
-    why = '降水 ' + sig1(pr) + ' mm/h 优先于云量';
+    why = '降水 ' + sig1(pr) + ' mm' + prTag + ' 优先于云量';
   } else if(isFinite(med)){
     derived = med <= 20 ? '晴' : (med <= 70 ? '多云' : '阴');
     why = '云量中位 ' + sig0(med) + '%（' + have.length + ' 票，'
