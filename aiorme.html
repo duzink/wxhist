@@ -4038,7 +4038,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1227_1741';
+var BUILD_VER = '1228_0730';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -21024,6 +21024,17 @@ function syncMark(src, remoteDay){
   }
   SYNC_SEEN[src] = rec;
 }
+
+
+
+function dayDiffLocal(ds){
+  var mm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ds || ''));
+  if(!mm) return -1;
+  var t = new Date(+mm[1], +mm[2] - 1, +mm[3]);
+  var n = new Date();
+  n.setHours(0, 0, 0, 0);
+  return Math.round((n.getTime() - t.getTime()) / 86400000);
+}
 function syncHealthRun(){
   var box = document.getElementById('sync-hint');
   if(!box) return;
@@ -21054,12 +21065,20 @@ function syncHealthRun(){
         ahead.push(label + '（本机 ' + m.l.slice(5) + ' / 线上 ' + m.r.slice(5) + '）');
       }
     }
-    var base = m.l || m.r, t0 = Date.parse(base + 'T00:00:00+08:00');
+    var base = m.l || m.r;
     
 
-    if(isFinite(t0) && now - t0 > 86400000){
-      var dd = Math.floor((now - t0) / 86400000);
-      stale.push({ label: label, day: base, d: dd, ln: (k === 'skin' ? m.ln : undefined) });
+
+
+
+
+
+    var dDay = dayDiffLocal(base);
+    if(dDay >= 1){
+      var nD = new Date(now), curMin = nD.getHours() * 60 + nD.getMinutes();
+      if(dDay >= 2 || curMin >= 8 * 60 + 30){
+        stale.push({ label: label, day: base, d: dDay, ln: (k === 'skin' ? m.ln : undefined) });
+      }
     }
   }
   
@@ -21095,13 +21114,17 @@ function syncHealthRun(){
   if(soft.length) segs.push('<b>已提交，等生效</b>' + soft.join('、'));
   if(ahead.length) segs.push('<b>待上传</b>' + ahead.join('、'));
   if(stale.length){
-    var worst = 0, parts = [];
+    
+
+
+    var parts = [];
     for(var z = 0; z < stale.length; z++){
-      if(stale[z].d > worst) worst = stale[z].d;
-      parts.push(stale[z].label + ' ' + stale[z].day.slice(5)
-        + (stale[z].ln !== undefined ? '（本机 ' + stale[z].ln + ' 条）' : ''));
+      parts.push(stale[z].label
+        + (stale[z].d >= 2 ? '已 ' + stale[z].d + ' 天没记' : '今天还没记')
+        + '（上次 ' + stale[z].day.slice(5)
+        + (stale[z].ln !== undefined ? ' · 本机 ' + stale[z].ln + ' 条' : '') + '）');
     }
-    segs.push('<b>' + (worst >= 2 ? '已 ' + worst + ' 天没记' : '今天还没记') + '</b>' + parts.join('、'));
+    segs.push('<b>' + parts.join('；') + '</b>');
   }
   var html = segs.join('　');
   if(okSeg && !ahead.length) html = okSeg + (html ? '　' + html : '');
