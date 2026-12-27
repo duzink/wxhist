@@ -3875,7 +3875,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1227_1125';
+var BUILD_VER = '1227_1205';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -15904,12 +15904,12 @@ function wardInnerIsThick(it){
   var o = it.ok || {};
   return isFinite(o.maxT) && o.maxT <= 6;
 }
-function outerCoversPart(role, sel, T){
+function outerCoversPart(role, sel, T, opts){
   var outs = WARD_OUTER_OF[role] || [];
   for(var i = 0; i < outs.length; i++){
     var id = sel[outs[i]];
     if(!id) continue;
-    var it = wardItemById(outs[i], id);
+    var it = wardItemById(outs[i], id, opts);
     if(!it) continue;
     var okv = it.ok || {};
     if(isFinite(okv.maxT)){
@@ -15961,7 +15961,10 @@ function renderTomAudit(picked){
     var rk = WARD_ROLE_LIST[i][0], rn = WARD_ROLE_LIST[i][1];
     var id = sel[rk] || null;
     if(id) nSel++;
-    var it = id ? wardItemById(rk, id) : null;
+    
+
+
+    var it = id ? wardItemById(rk, id, { useFit: 'ext' }) : null;
     var rec = null;
     if(WARD_REC_ROLES.indexOf(rk) >= 0){
       
@@ -16001,7 +16004,7 @@ function renderTomAudit(picked){
     var recShort = !!(rec && rec.id && !itemCovers(rec, rTq));
     var jd = auditVerdict(rk, effIt, rTq, { rec: rec, recShort: recShort, rainy: rainy2, cold: cold, wetRisk: wetRisk });
     
-    if(jd.k === 'thin' && outerCoversPart(rk, sel, rTq)) jd = { k: 'cover', t: '外层在扛' };
+    if(jd.k === 'thin' && outerCoversPart(rk, sel, rTq, { useFit: 'ext' })) jd = { k: 'cover', t: '外层在扛' };
     
     if(jd.k === 'thin' && wardInnerIsThick(effIt)) jd = { k: 'ok', t: '够厚' };
     st[rk] = jd;
@@ -16295,7 +16298,7 @@ function renderTomAudit(picked){
       + '<div class="ta-h2">气温 ' + sig0(T) + '℃' + (cmpHtml ? ' · ' + cmpHtml : '') + '</div>'
       + '<div class="ta-h3">迎风保守体感 ' + sig1(F) + '℃'
         + (isFinite(T) && isFinite(F) ? '（风冷降 ' + sig1(T - F) + '℃）' : '') + '</div>'
-      + '<div class="ta-h4">档差按出厂温区阶梯，区间按近 14 天实测样本；今天卡按实时气温</div>'
+      + '<div class="ta-h4">档差看你和推荐件在阶梯上的相对位置（不随体温改）；温区用实测校正后的区间；今天卡按实时气温</div>'
     + '</div>'
     + rows
     + ((thinL.length + thickL.length)
