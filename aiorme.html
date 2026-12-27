@@ -3417,6 +3417,9 @@ function loadNmcStation(){
       nmcD1Mark(false);   
       return lastNmc;
     });
+  }).then(function(o){
+    
+    return nmcD1Newer(o);
   }).then(null, function(e){
     
 
@@ -3549,7 +3552,8 @@ function nmcD1CityOk(c){
   var a = nz(c), g = nz(GEO.city), p = nz(GEO.parent || '');
   return a === g || (!!p && a === p);
 }
-function loadNmcD1(){
+
+function nmcD1Fetch(){
   var i = 0;
   function tryOne(){
     if(i >= NMC_D1_URLS.length) return Promise.reject(new Error('d1 无可用档案'));
@@ -3566,10 +3570,18 @@ function loadNmcD1(){
       if(!isFinite(ts)) throw new Error('d1 档案无时间戳');
       if((Date.now() - ts) > NMC_D1_MAX_AGE_MIN * 60000) throw new Error('d1 档案过旧');
       if(!nmcD1CityOk(o.city)) throw new Error('d1 跨城：' + o.city);
+      return o;
+    }, function(e){ return tryOne(); });
+  }
+  return tryOne();
+}
+
+
+function nmcD1Apply(o){
       lastNmc = {
         code:  o.code || '',
         city:  o.city || '',
-        temp:  t,
+        temp:  num(o.t, NaN),
         hum:   num(o.h, NaN),
         wind:  num(o.w, NaN),       
         press: num(o.p, NaN),
@@ -3591,9 +3603,32 @@ function loadNmcD1(){
         }
       }catch(e){}
       return lastNmc;
-    }, function(e){ return tryOne(); });
-  }
-  return tryOne();
+}
+
+function loadNmcD1(){ return nmcD1Fetch().then(nmcD1Apply); }
+
+
+
+function nmcPubMs(s){
+  var t = Date.parse(String(s || '').replace(/-/g, '/'));
+  return isFinite(t) ? t : NaN;
+}
+
+
+
+
+
+function nmcD1Newer(cur){
+  return nmcD1Fetch().then(function(o){
+    var a = nmcPubMs(cur && cur.time), b = nmcPubMs(o.pub);
+    if(isFinite(b) && (!isFinite(a) || b > a)){
+      nmcD1Apply(o);
+      log('站网：d1 出口更新（' + o.pub + ' > 直连 ' + ((cur && cur.time) || '?') + '），改用 d1');
+    }else{
+      nmcD1Mark(false);   
+    }
+    return lastNmc;
+  }, function(){ nmcD1Mark(false); return lastNmc; });
 }
 
 
@@ -3995,7 +4030,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1227_1800';
+var BUILD_VER = '1227_1731';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
