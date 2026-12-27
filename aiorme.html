@@ -3905,7 +3905,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1227_1500';
+var BUILD_VER = '1227_1520';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -9690,7 +9690,7 @@ function dryFindHourly(omx, dateStr){
 function dryOf(omx, dateStr){
   var hs = dryFindHourly(omx, dateStr);
   if(!hs) return null;
-  var sunH = 0, et0 = 0, runs = [], cur = null, any = false, h;
+  var sunH = 0, et0 = 0, et0n = 0, runs = [], cur = null, any = false, h;
   for(h = DRY_H0; h <= DRY_H1; h++){
     var it = hs[h];
     if(!it) { if(cur){ runs.push(cur); cur = null; } continue; }
@@ -9698,7 +9698,7 @@ function dryOf(omx, dateStr){
 
 
     if(isFinite(it.sun)){ any = true; sunH += it.sun / 3600; }
-    if(isFinite(it.et0)) et0 += it.et0;
+    if(isFinite(it.et0)){ et0 += it.et0; et0n++; }
     var clear = isFinite(it.cloud) && it.cloud <= 20;
     if(clear){
       if(cur && h - cur.b <= 1) cur.b = h; else { cur = { a:h, b:h }; runs.push(cur); }
@@ -9714,14 +9714,19 @@ function dryOf(omx, dateStr){
     if(n >= 2) keep.push({ a:runs[r].a, b:runs[r].b, n:n });
   }
   var longest = keep.length ? keep.slice().sort(function(x, y){ return y.n - x.n; })[0] : null;
-  return { hs:hs, sunH:sunH, et0:et0, runs:keep, longest:longest, any:any };
+  return { hs:hs, sunH:sunH, et0:et0, et0n:et0n, runs:keep, longest:longest, any:any };
 }
 function dryLabel(d){
   if(!d || !d.any) return null;
   var sunH = d.sunH;
   if(!isFinite(sunH) || sunH < 1) return 'bad';
   if(!d.longest || d.longest.n < 2) return 'half';
-  if(sunH >= 3 && d.et0 >= 0.5) return 'ok';    
+  
+
+  if(sunH >= 3){
+    if(!d.et0n) return 'ok';
+    if(d.et0 >= 0.5) return 'ok';
+  }
   return 'half';
 }
 function drySpanText(r){
@@ -9807,7 +9812,8 @@ function renderDry(omx, hf, cyDaily){
         if(badge){ badge.textContent = qw; badge.className = 'badge' + (ql === 'ok' ? '' : ' warn'); }
         if(bar) bar.innerHTML = '';
         if(note) note.textContent = (qi.text ? qi.text + '　' : '')
-          + '指数是定级判断，不是日照小时数；Open-Meteo 恢复后自动回到物理量口径。';
+          + '指数是定级判断，不是日照小时数；它已把天空状况、湿度和风算在里面，本卡不再叠加本页雨量。'
+          + 'Open-Meteo 恢复后自动回到物理量口径。';
         if(tom){
           var q2 = qwDryPick(window.__qwDryIdx, ymd(new Date(Date.now() + 86400000)));
           if(q2){
