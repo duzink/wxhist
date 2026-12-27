@@ -3875,7 +3875,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1227_1205';
+var BUILD_VER = '1227_1235';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -15904,12 +15904,12 @@ function wardInnerIsThick(it){
   var o = it.ok || {};
   return isFinite(o.maxT) && o.maxT <= 6;
 }
-function outerCoversPart(role, sel, T, opts){
+function outerCoversPart(role, sel, T){
   var outs = WARD_OUTER_OF[role] || [];
   for(var i = 0; i < outs.length; i++){
     var id = sel[outs[i]];
     if(!id) continue;
-    var it = wardItemById(outs[i], id, opts);
+    var it = wardItemById(outs[i], id, wardFitOptsForSel(outs[i], id));
     if(!it) continue;
     var okv = it.ok || {};
     if(isFinite(okv.maxT)){
@@ -15964,7 +15964,7 @@ function renderTomAudit(picked){
     
 
 
-    var it = id ? wardItemById(rk, id, { useFit: 'ext' }) : null;
+    var it = id ? wardItemById(rk, id, wardFitOptsForSel(rk, id)) : null;
     var rec = null;
     if(WARD_REC_ROLES.indexOf(rk) >= 0){
       
@@ -16004,7 +16004,7 @@ function renderTomAudit(picked){
     var recShort = !!(rec && rec.id && !itemCovers(rec, rTq));
     var jd = auditVerdict(rk, effIt, rTq, { rec: rec, recShort: recShort, rainy: rainy2, cold: cold, wetRisk: wetRisk });
     
-    if(jd.k === 'thin' && outerCoversPart(rk, sel, rTq, { useFit: 'ext' })) jd = { k: 'cover', t: '外层在扛' };
+    if(jd.k === 'thin' && outerCoversPart(rk, sel, rTq)) jd = { k: 'cover', t: '外层在扛' };
     
     if(jd.k === 'thin' && wardInnerIsThick(effIt)) jd = { k: 'ok', t: '够厚' };
     st[rk] = jd;
@@ -19905,6 +19905,19 @@ function wardFitOf(role, id){
     var f = wardDb.fit && wardDb.fit[role + '|' + id];
     return (f && typeof f === 'object') ? f : null;
   }catch(e){ return null; }
+}
+
+
+
+
+
+
+function wardFitOptsForSel(role, id){
+  try{
+    var ft = wardFitOf(role, id);
+    if(ft && (+ft.n || 0) >= 2) return { useFit: 'ext' };
+  }catch(e){}
+  return null;
 }
 
 
