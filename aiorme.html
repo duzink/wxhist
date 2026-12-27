@@ -3875,7 +3875,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1227_1055';
+var BUILD_VER = '1227_1125';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -8690,6 +8690,23 @@ function renderSkin(){
       + '</span></div>';
   }
 
+  
+
+  var _skinLast = '', _skinGap = 0;
+  try{
+    for(var _si = 0; _si < SKIN_SAMPLES.length; _si++){
+      var _sr = SKIN_SAMPLES[_si]; if(!_sr) continue;
+      var _sd = String(_sr.date || '');
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(_sd)) continue;
+      if(!_sr.skin || !isFinite(num(_sr.skin[0], NaN))) continue;
+      if(_sd > _skinLast) _skinLast = _sd;
+    }
+    if(_skinLast){
+      _skinGap = Math.floor((new Date(ymd(new Date()) + 'T00:00:00') - new Date(_skinLast + 'T00:00:00')) / 86400000);
+      if(!isFinite(_skinGap) || _skinGap < 0) _skinGap = 0;
+    }
+  }catch(e){ _skinLast = ''; _skinGap = 0; }
+
   box.innerHTML = vdLine + '<div class="sk-scroll"><div class="sk-tbl">'
     + '<div class="sk-row sk-head"><span class="sk-d">日期</span><span class="sk-s">皮肤</span>'
     + '<span class="sk-c">体温</span><span class="sk-tag">季节 / 气温</span><span class="sk-vd">判定</span><span class="sk-ed" style="border:0;background:none"></span></div>' + rows
@@ -8707,13 +8724,15 @@ function renderSkin(){
     + '<div class="note" style="margin-top:6px;">'
       + (ofDays.length ? ('穿搭按日期从衣库自动关联 <b>' + ofDays.length + '</b> 天（最近 '
           + ofDays.slice(-2).reverse().join('、') + '）· ') : '')
-      + '人体参照（不参与判定）：核心体温 <b>'
+      + '人体参照（不参与档差，只影响区间与选件）：核心体温 <b>'
       + sig1(BODY_REF.coreLo) + '–' + sig1(BODY_REF.coreHi) + '℃</b> 稳态 · 皮温舒适 <b>'
       + sig1(BODY_REF.skinComfortLo) + '–' + sig1(BODY_REF.skinComfortHi) + '℃</b>（低于 '
       + sig1(BODY_REF.skinCool) + ' 偏冷、低于 ' + sig1(BODY_REF.skinCold) + ' 冷应激）· 静息心率 <b>'
       + BODY_REF.hrRest + '</b>，骑行峰值 <b>' + BODY_REF.hrRideLo + '–' + BODY_REF.hrRideHi
       + '</b> · 日常 ' + BODY_REF.kcalLo + '–' + BODY_REF.kcalHi + ' kcal、步数 ' + (BODY_REF.stepLo / 1000) + 'k–' + (BODY_REF.stepHi / 1000)
-      + 'k（手环 ' + BODY_REF.from + '–' + BODY_REF.to + '）</div>';
+      + 'k（手环自 ' + BODY_REF.from + (_skinLast ? ' · 最新样本 ' + _skinLast.slice(5) : '') + '）'
+      + (_skinGap >= 3 ? ' · <b class="c-r">皮温已 ' + _skinGap + ' 天没新样本</b>' : '')
+      + '</div>';
   
 
   if($('skin-badge')){
@@ -9197,7 +9216,7 @@ function renderSkyVote(now, cy, hf){
     + '<div class="sv-out">现象 <b>' + esc(v.derived) + '</b> · ' + esc(v.why)
     + (isFinite(v.dswrf) ? ' · 彩云辐射 ' + sig0(v.dswrf) + ' W/m²（低太阳高度角不可比，仅记录）' : '')
     + '</div>'
-    + '<div class="note">现象已按上面这行派生接管 pill / 订正 / 预警；阈值 ≤20 晴、20–70 多云、>70 阴；站点云量优先，彩云只在站点两票都缺时兜底。三票原值留在这里供你对账</div>';
+    + '<div class="note">上面这条现象就是下面几处结论的依据：状态标、订正、预警都跟着它走。站网云量优先，彩云只在站点两票都缺时兜底；三票原值留在这里供你对账</div>';
 }
 
 
