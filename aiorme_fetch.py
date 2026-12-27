@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """aiorme 定时采集：和风 / 彩云 / Open-Meteo。
 每小时落一条快照到 data/obs/YYYY-MM.jsonl，并刷新 data/latest.json 供前端兜底。"""
-import os, json, gzip, urllib.request, urllib.parse, datetime, pathlib
+import os, re, json, gzip, urllib.request, urllib.parse, datetime, pathlib
 
 # 三种都支持：单条 AIORME_CFG（host|hefeng|caiyun，推荐，只需建一个 secret）、
 # 或分开的 QW_HOST / HEFENG_KEY / CAIYUN_TOKEN。
@@ -145,6 +145,84 @@ def nmc():
             "p": ok(w.get("airpressure")), "pub": real.get("publish_time")}
 
 
+# ---------- 站网备用出口：中国天气网 sk_2d ----------
+# 2026-12-27：nmc.cn/rest 全线 502（网关在、后端不应答），站网实况断。
+# 中国天气网的 sk_2d 与 /rest/weather 同属气象局体系的城市站实测，作为同一源的第二个出口：
+# 页面按「站网本体」消费它（计 2.5 票、可定锚），不按「档案回填」处理。
+# 两条硬约束：
+#   1) 它只认 weather.com.cn 的 Referer，页面在 github.io 上直连必 403 —— 只能在服务端取；
+#   2) 风速给的是 km/h，站网给 m/s。这里就换算成 m/s 落盘，页面不必再算，
+#      否则前端按 SRC_UNITS.nmc.wind='ms' 读会把风放大 3.6 倍，体感全错。
+D1_REF = {"Referer": "https://www.weather.com.cn/"}
+D1_CODE_BY_STATION = {"yGYHR": "101270101", "mqsMW": "101270102"}
+
+
+def d1_code():
+    # 站码优先（已知映射），否则按城市名查码
+    c = D1_CODE_BY_STATION.get(NMC_STATION)
+    if c:
+        return c
+    raw = get("http://toy1.weather.com.cn/search?cityname="
+              + urllib.parse.quote(CITY), D1_REF).strip()
+    if raw.startswith("(") and raw.endswith(")"):
+        raw = raw[1:-1]
+    arr = json.loads(raw)
+    if isinstance(arr, list) and arr and isinstance(arr[0], dict):
+        ref = str(arr[0].get("ref") or "")
+        if "~" in ref:
+            return ref.split("~")[0]
+    raise ValueError("d1 城市码解析失败")
+
+
+def _d1_pub(date_s, time_s, now):
+    # d1 只给「12月27日(星期日)」和「16:50」，不给年份。
+    # 拼成页面需要的 YYYY-MM-DD HH:MM；若拼出来落在未来半天之外，
+    # 说明跨年（12-31 采集、页面已到 1-1），回退一年。
+    m = re.search(r"(\d{1,2})月(\d{1,2})日", date_s or "")
+    hm = re.match(r"(\d{1,2}):(\d{2})", (time_s or "").strip())
+    if not m or not hm:
+        return now.strftime("%Y-%m-%d %H:%M")
+    try:
+        dt = now.replace(month=int(m.group(1)), day=int(m.group(2)),
+                         hour=int(hm.group(1)), minute=int(hm.group(2)))
+    except ValueError:
+        return now.strftime("%Y-%m-%d %H:%M")
+    if dt > now + datetime.timedelta(hours=6):
+        try:
+            dt = dt.replace(year=now.year - 1)
+        except ValueError:
+            pass
+    return dt.strftime("%Y-%m-%d %H:%M")
+
+
+def d1_obs():
+    code = d1_code()
+    body = get("http://d1.weather.com.cn/sk_2d/%s.html" % code, D1_REF).strip()
+    i = body.find("{")
+    if i < 0:
+        raise ValueError("d1 返回里没有 JSON")
+    j = json.loads(body[i:])
+
+    def n(k):
+        v = str(j.get(k, "") or "")
+        v = v.replace("km/h", "").replace("%", "").strip()
+        try:
+            return float(v)
+        except Exception:
+            return None
+
+    wse = n("wse")
+    now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+    return {"ts": now.strftime("%Y-%m-%dT%H:%M+08:00"), "src": "d1",
+            "code": code, "city": j.get("cityname") or CITY,
+            "t": n("temp"), "h": n("SD"),
+            "w": (round(wse / 3.6, 2) if wse is not None else None),
+            "wUnit": "ms", "wRaw": j.get("wse"),
+            "dir": j.get("WD"), "p": n("qy"),
+            "rain": n("rain"), "rain24h": n("rain24h"),
+            "weather": j.get("weather"),
+            "pub": _d1_pub(j.get("date"), j.get("time"), now)}
+
 now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
 snap = {
     "ts": now.strftime("%Y-%m-%dT%H:%M+08:00"),
@@ -158,6 +236,17 @@ snap = {
     "qw3d": safe(lambda: qw("/weather/3d")),
     "qw24h": safe(lambda: qw("/weather/24h")),
 }
+
+# 站网备用出口单独落一个文件：不混进 latest.json 的 nmc 槽，
+# 免得「档案回填」和「站网本体」两套语义在同一个字段里打架。
+try:
+    d1doc = {"ok": True, "obs": d1_obs()}
+except Exception as e:
+    d1doc = {"ok": False, "err": type(e).__name__ + ": " + str(e)[:120],
+             "ts": now.strftime("%Y-%m-%dT%H:%M+08:00")}
+with open(ROOT / "data" / "nmc_sk.json", "w", encoding="utf-8") as f:
+    json.dump(d1doc, f, ensure_ascii=False, indent=0)
+print("d1:", json.dumps(d1doc, ensure_ascii=False)[:200])
 
 line = json.dumps(snap, ensure_ascii=False, separators=(",", ":"))
 with open(OBS / (now.strftime("%Y-%m") + ".jsonl"), "a", encoding="utf-8") as f:
