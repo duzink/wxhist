@@ -21,9 +21,21 @@ else:
     HF_KEY  = os.environ.get("HUAFENG_KEY", "").strip()
     HF_LOC  = os.environ.get("HUAFENG_LOC", "106774").strip()
 
-CITY = os.environ.get("CITY", "成都")
-LAT  = os.environ.get("LAT", "30.659")
-LON  = os.environ.get("LON", "104.066")
+# 环境变量名兼容（2026-12-27 定案）：workflow 传的是 AIORME_LAT / AIORME_LON /
+# AIORME_STATION，而本脚本原先只读 LAT / LON / NMC_STATION，名字对不上，
+# 于是三个 secret 从上线起就没生效过，采集一直跑默认的成都坐标与 yGYHR。
+# 现在两种名字都认，无前缀优先、有前缀兜底；都空才用默认值。
+# collect.py 用的是带前缀那套，这里做兼容后两个脚本的口径才一致。
+def _env(*names):
+    for n in names:
+        v = (os.environ.get(n) or "").strip()
+        if v:
+            return v
+    return ""
+
+CITY = _env("CITY", "AIORME_CITY")  or "成都"
+LAT  = _env("LAT",  "AIORME_LAT")   or "30.659"
+LON  = _env("LON",  "AIORME_LON")   or "104.066"
 
 ROOT = pathlib.Path(__file__).resolve().parent
 OBS  = ROOT / "data" / "obs"
@@ -123,7 +135,7 @@ def met():
 # 中央气象台站网实况。风速单位是 m/s——/rest/weather 的 wind.speed 给一位小数，
 # 风速仪分辨率 0.1 m/s，按 km/h 读会小 3.6 倍；前端 SRC_UNITS.nmc.wind='ms' 与此对齐。
 # 站码按区县一区一站，改城市时换这一个变量即可：yGYHR=成都、mqsMW=龙泉驿。
-NMC_STATION = os.environ.get("NMC_STATION", "yGYHR").strip() or "yGYHR"
+NMC_STATION = _env("NMC_STATION", "AIORME_STATION") or "yGYHR"
 
 def nmc():
     """站网实况。该接口用 9999 当缺测哨兵（成都站气压常年就是这个值），
