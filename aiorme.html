@@ -3380,7 +3380,12 @@ function nmcStationCode(){
     var pick = r.pick;
     
     try{ window.localStorage.setItem(NMC_ST_KEY, JSON.stringify({ city: GEO.city, prov: GEO.prov, code: pick.code })); }catch(e){}
-    if(r.used !== GEO.city) log('站网：按地级市命中 ' + r.used + '（' + GEO.city + ' 无独立站）');
+    if(r.used !== GEO.city){
+      log('站网：按地级市命中 ' + r.used + '（' + GEO.city + ' 无独立站）');
+      try{ window.localStorage.setItem(NMC_FBK_KEY, JSON.stringify({ city: GEO.city, used: r.used })); }catch(e){}
+    }else{
+      try{ window.localStorage.removeItem(NMC_FBK_KEY); }catch(e){}
+    }
     return pick.code;
   });
 }
@@ -3479,6 +3484,17 @@ function nmcCrossCity(){
   if(c === g) return false;
   if(p && c === p) return false;
   return true;
+}
+
+
+
+var NMC_FBK_KEY = 'AIORME_NMC_FBK';
+function nmcFallbackNote(){
+  try{
+    var o = JSON.parse(window.localStorage.getItem(NMC_FBK_KEY) || 'null');
+    if(o && o.city === GEO.city && o.used) return o.used;
+  }catch(e){}
+  return '';
 }
 function nmcShowState(){
   if(!lastNmc || !isFinite(num(lastNmc.temp, NaN))) return { show: false, vote: false, lag: NaN, why: 'fail' };
@@ -3889,7 +3905,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1227_1330';
+var BUILD_VER = '1227_1400';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -11287,6 +11303,16 @@ function renderHeroSay(t, stack, o0, hf, cyDaily, obs){
                   : _nsx.why === 'lag'     ? ('站网滞后 ' + (isFinite(_nsx.lag) ? Math.round(_nsx.lag) : '?') + ' 分钟，超 90 分钟不投票')
                   : '';
       if(_whyTxt) diagLine = diagLine ? diagLine + ' · ' + _whyTxt : _whyTxt;
+    }
+  }catch(e){}
+
+  
+
+  try{
+    var _fb = nmcFallbackNote();
+    if(_fb){
+      var _fbTxt = '站网按地级市 ' + esc(_fb) + ' 命中（本区无独立站）';
+      diagLine = diagLine ? diagLine + ' · ' + _fbTxt : _fbTxt;
     }
   }catch(e){}
 
