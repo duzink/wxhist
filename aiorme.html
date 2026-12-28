@@ -4038,7 +4038,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1228_2010';
+var BUILD_VER = '1228_2019';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -6346,6 +6346,10 @@ function xchkRender(d){
 
 
 var CONF_MODEL_MID = 1.5, CONF_MODEL_BIG = 3.0;   
+
+
+
+
 var CONF_DELTA_MID = 1.0, CONF_DELTA_BIG = 2.0;   
 var __xchkDaily = null, __xchkMean = NaN, __fourDay = null;
 
@@ -6410,9 +6414,14 @@ function confCompute(){
   if(!isFinite(e) || !isFinite(g)) return null;
   var mdl = (e + g) / 2;
   var delta = __fourDay.v - mdl;
-  return { four: __fourDay.v, mdl: mdl, e: e, g: g, delta: delta,
+  
+
+  var sg = biasSigned('om');
+  var base = (isFinite(sg.bias) && sg.nb >= 8) ? sg.bias : 0;
+  var resid = delta + base;
+  return { four: __fourDay.v, mdl: mdl, e: e, g: g, delta: delta, resid: resid, base: base,
            n: __fourDay.n, modelMean: __xchkMean,
-           level: confLevel(__xchkMean, delta) };
+           level: confLevel(__xchkMean, resid) };
 }
 
 function refreshConf(){
@@ -6427,20 +6436,24 @@ function refreshConf(){
   var shown = confShownDelta(r.four, r.mdl);
   var dir = Math.abs(shown) < 0.05 ? '基本一致'
           : (shown > 0 ? '偏暖 ' : '偏冷 ') + Math.abs(shown).toFixed(1) + '℃';
+  var baseTip = r.base
+    ? '（模型常态偏差 ' + (r.base > 0 ? '+' : '') + r.base.toFixed(1)
+      + '℃ 已扣除，判档看的是扣完之后的残差 ' + (r.resid > 0 ? '+' : '') + r.resid.toFixed(1) + '℃）'
+    : '';
   if(fe){
     fe.innerHTML = '<span class="fl">明日日均</span> 五源 <b>' + r.four.toFixed(1) + '</b> vs 模型 <b>'
       + r.mdl.toFixed(1) + '</b>'
       + '<span class="fd">ECMWF ' + r.e.toFixed(1) + ' / GRAPES ' + r.g.toFixed(1) + ' · ' + dir
       + (r.n < 5 ? ' · 五源 ' + r.n + ' 家' : '') + '</span>'
       + '<span class="' + cls + '">' + CONF_TEXT[r.level] + '</span>';
-    fe.title = CONF_TIP[r.level];
+    fe.title = CONF_TIP[r.level] + baseTip;
     fe.style.display = '';
   }
   if(ne){
     ne.innerHTML = '<span class="fl">明日日均</span> 五源 <b>' + r.four.toFixed(1) + '</b>℃ / 模型 <b>'
       + r.mdl.toFixed(1) + '</b>℃<span class="fd">' + dir + '</span>'
       + '<span class="' + cls + '">' + CONF_TEXT[r.level] + '</span>';
-    ne.title = CONF_TIP[r.level];
+    ne.title = CONF_TIP[r.level] + baseTip;
     ne.style.display = '';
   }
 }
