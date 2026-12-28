@@ -1,5 +1,5 @@
 {
-"ts": "2026-12-29T05:00+08:00",
+"ts": "2026-12-29T05:06+08:00",
 "city": "成都",
 "qw": {
 "t": 3.0,
@@ -8,7 +8,7 @@
 "txt": "阴"
 },
 "cy": {
-"t": 2.5,
+"t": 2.4,
 "h": 96.0,
 "sky": "FOG"
 },
@@ -35,11 +35,11 @@
 "w": 0.0,
 "dir": "9999",
 "p": null,
-"pub": "2026-12-29 04:25"
+"pub": "2026-12-29 04:35"
 },
 "qw3d": {
 "code": "200",
-"updateTime": "2026-12-29T04:56+08:00",
+"updateTime": "2026-12-29T05:05+08:00",
 "fxLink": "https://www.qweather.com/weather/wuhou-101270119.html",
 "daily": [
 {
@@ -141,7 +141,7 @@
 },
 "qw24h": {
 "code": "200",
-"updateTime": "2026-12-29T04:56+08:00",
+"updateTime": "2026-12-29T05:05+08:00",
 "fxLink": "https://www.qweather.com/weather/wuhou-101270119.html",
 "hourly": [
 {
