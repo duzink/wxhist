@@ -3464,6 +3464,7 @@ function nmcTempForFuse(){
 
 
 
+
 function nmcRainForFuse(){
   try{
     if(!lastNmc || !isFinite(num(lastNmc.rain, NaN))) return NaN;
@@ -4038,7 +4039,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1228_2022';
+var BUILD_VER = '1228_2039';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -8625,10 +8626,12 @@ function skinAdd(){
 
 
 var SKIN_GH_ISSUE = 'https://github.com/duzink/wxhist/issues/new?title=';
+
+
+
 var SKIN_GH_LIST = [
   'https://duzink.github.io/wxhist/data/x7q2m9vk/skin.json',
-  'https://raw.githubusercontent.com/duzink/wxhist/main/data/x7q2m9vk/skin.json',
-  'https://cdn.jsdelivr.net/gh/duzink/wxhist@main/data/x7q2m9vk/skin.json'
+  'https://raw.githubusercontent.com/duzink/wxhist/main/data/x7q2m9vk/skin.json'
 ];
 function skinNowStr(){
   var t = new Date(), p = function(n){ return ('0' + n).slice(-2); };
@@ -9479,10 +9482,10 @@ function calExport(){
 
 
 var SKYCAL_GH_ISSUE = 'https://github.com/duzink/wxhist/issues/new?title=';
+
 var SKYCAL_GH_LIST = [
   'https://duzink.github.io/wxhist/data/x7q2m9vk/skycal.json',
-  'https://raw.githubusercontent.com/duzink/wxhist/main/data/x7q2m9vk/skycal.json',
-  'https://cdn.jsdelivr.net/gh/duzink/wxhist@main/data/x7q2m9vk/skycal.json'
+  'https://raw.githubusercontent.com/duzink/wxhist/main/data/x7q2m9vk/skycal.json'
 ];
 var SKYCAL_UP_MAX = 300;      
 var SKYCAL_BODY_MAX = 26000;  
@@ -20720,10 +20723,10 @@ function wardClearDel(){
 
 
 var WARD_GH_ISSUE = 'https://github.com/duzink/wxhist/issues/new?title=';
+
 var WARD_GH_LIST = [
   'https://duzink.github.io/wxhist/data/x7q2m9vk/wardrobe.json',
-  'https://raw.githubusercontent.com/duzink/wxhist/main/data/x7q2m9vk/wardrobe.json',
-  'https://cdn.jsdelivr.net/gh/duzink/wxhist@main/data/x7q2m9vk/wardrobe.json'
+  'https://raw.githubusercontent.com/duzink/wxhist/main/data/x7q2m9vk/wardrobe.json'
 ];
 function wardToGithub(){
   wardLoad();
