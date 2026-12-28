@@ -4038,7 +4038,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1228_0842';
+var BUILD_VER = '1228_2010';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -11825,7 +11825,10 @@ function renderCompare(ctx){
 
 
     var sg = biasSigned('om');
-    var adj = (isFinite(sg.bias) && Math.abs(sg.bias) >= 1) ? sg.bias : 0;
+    
+
+
+    var adj = (isFinite(sg.bias) && Math.abs(sg.bias) >= 1) ? -sg.bias : 0;
     var lo = e.lo + adj, hi = e.hi + adj;
     el.textContent = '气温 ' + sig1(lo) + '~' + sig1(hi);
     el.className = 'ens-tag' + (e.spread >= 3 ? ' wide' : '');
@@ -11833,8 +11836,8 @@ function renderCompare(ctx){
       + '原始区间 ' + sig1(e.lo) + '~' + sig1(e.hi) + '℃，极差 ' + sig1(e.spread) + '℃；'
       + '四分位 ' + sig1(e.p25) + '~' + sig1(e.p75) + '℃'
       + (adj
-          ? '。已按本格点 OM 的带符号偏差 ' + (adj > 0 ? '+' : '') + sig1(adj)
-            + '℃ 平移（' + sg.n + ' 笔样本）'
+          ? '。已按本格点 OM 的系统性偏差补偿 ' + (adj > 0 ? '+' : '') + sig1(adj)
+            + '℃（OM 报得低就整体上调，报得高就下调；' + sg.n + ' 笔样本）'
           : '。未做偏差订正：样本不足或偏差小于 1℃')
       + (e.spread >= 3
           ? '。成员分歧偏大：明日形势本身不稳，区间宽度要当回事。'
