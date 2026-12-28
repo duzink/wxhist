@@ -4038,7 +4038,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1228_0730';
+var BUILD_VER = '1228_0842';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -21076,7 +21076,9 @@ function syncHealthRun(){
     var dDay = dayDiffLocal(base);
     if(dDay >= 1){
       var nD = new Date(now), curMin = nD.getHours() * 60 + nD.getMinutes();
-      if(dDay >= 2 || curMin >= 8 * 60 + 30){
+      
+
+      if(dDay >= 2 || curMin >= 12 * 60){
         stale.push({ label: label, day: base, d: dDay, ln: (k === 'skin' ? m.ln : undefined) });
       }
     }
