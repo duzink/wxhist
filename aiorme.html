@@ -224,15 +224,20 @@
   .wnote:active{background:rgba(127,166,224,.16);}
   .ward-note{flex:1 1 100%; order:9; margin:6px 0 8px; padding:7px 8px; border-radius:7px;
     background:rgba(127,166,224,.05); border:1px solid rgba(127,166,224,.22);}
-  .wn-tx{display:block; width:100%; box-sizing:border-box; min-height:62px; resize:vertical;
-    background:rgba(0,0,0,.18); border:1px solid var(--line); border-radius:6px;
-    color:var(--text); font-size:11px; line-height:1.6; font-family:inherit; padding:6px 8px; outline:none;}
-  .wn-tx::placeholder{color:#5f6a75;}
   .wn-btn{display:flex; gap:7px; margin-top:6px;}
   .wn-btn b{flex:1 1 0; text-align:center; font-size:11px; font-weight:400; padding:4px 0;
     border-radius:6px; border:1px solid var(--line); color:var(--mute); cursor:pointer;
     -webkit-user-select:none; user-select:none;}
   .wn-btn b.ok{background:rgba(80,200,150,.16); border-color:rgba(80,200,150,.45); color:#9fe3c3;}
+  /* 备注面板：结构化小字段（带小字提示） */
+  .wn-row2{display:flex; gap:8px; margin-bottom:7px}
+  .wn-f{display:flex; flex-direction:column; gap:3px; flex:1 1 0; min-width:0;}
+  .wn-f>span{font-size:10px; color:#7f8b99; line-height:1.35; letter-spacing:.02em}
+  .wn-f.solo{margin-top:2px;}
+  .wn-in{width:100%; box-sizing:border-box; background:#161a20; border:1px solid #2a303a;
+    border-radius:7px; color:#e8ebef; font-size:12.5px; padding:6px 8px; font-family:inherit; outline:none;}
+  .wn-in::placeholder{color:#5f6a75; font-size:11px;}
+  .wn-hint{font-size:10px; color:#6f777f; line-height:1.5; margin:2px 0 7px;}
   .wdel{flex:0 0 auto; width:16px; height:20px; line-height:18px; text-align:center;
     font-weight:400; font-size:13px; color:#7b8794; border-radius:4px; cursor:pointer;
     -webkit-user-select:none; user-select:none; margin-left:2px;}
@@ -4078,7 +4083,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1229_2349';
+var BUILD_VER = '1230_0009';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -19781,7 +19786,7 @@ function wardSeedApply(){
   if(g.day){ for(var d in g.day){ if(!wardDb.day[d]) wardDb.day[d]=g.day[d]; } }
   if(g.note){ for(var n in g.note){ if(!(n in wardDb.note)) wardDb.note[n]=g.note[n]; } }
 }
-var wardDb = { day: {}, count: {}, custom: {}, del: {}, note: {}, fit: {}, fitImp: {} };
+var wardDb = { day: {}, count: {}, custom: {}, del: {}, note: {}, fit: {}, fitImp: {}, meta: {}, okOv: {} };
 var wardLoaded = false;
 
 
@@ -19934,13 +19939,78 @@ function wardNoteOf(role, id){
   return (it && it.note) ? it.note : '';
 }
 
-function wardNoteSet(role, id){
-  var ta = document.getElementById('wn-tx');
-  if(!ta) return;
-  if(!wardDb.note) wardDb.note = {};
-  var v = String(ta.value || '').trim();
+function wardMetaOf(role, id){
   var k = role + '|' + id;
-  if(v) wardDb.note[k] = v; else delete wardDb.note[k];
+  return (wardDb.meta && wardDb.meta[k]) ? wardDb.meta[k] : {};
+}
+function wardOkOv(role, id){
+  var k = role + '|' + id;
+  return (wardDb.okOv && wardDb.okOv[k]) ? wardDb.okOv[k] : {};
+}
+/* 备注面板：结构化小字段，点哪行开哪行（不参与整表重渲染） */
+function wardNoteHtml(role, id){
+  var ov = wardOkOv(role, id), mt = wardMetaOf(role, id);
+  var lo = (ov.minT === 0 || isFinite(ov.minT)) ? ov.minT : '';
+  var hi = (ov.maxT === 0 || isFinite(ov.maxT)) ? ov.maxT : '';
+  return '<div class="ward-note">'
+    + '<div class="wn-row2">'
+    +   '<label class="wn-f"><span>温区 最低 ℃</span><input class="wn-in wn-min" type="number" inputmode="decimal" step="0.1" value="' + lo + '" placeholder="可空"></label>'
+    +   '<label class="wn-f"><span>温区 最高 ℃</span><input class="wn-in wn-max" type="number" inputmode="decimal" step="0.1" value="' + hi + '" placeholder="可空"></label>'
+    + '</div>'
+    + '<div class="wn-hint">温区填了就按它判定，标「手填」；留空则回到先验/实穿 fit。</div>'
+    + '<div class="wn-row2">'
+    +   '<label class="wn-f"><span>面料成分</span><input class="wn-in wn-fab" value="' + esc(mt.fab || '') + '" placeholder="如 涤纶 92% 氨纶 8%"></label>'
+    +   '<label class="wn-f"><span>克重</span><input class="wn-in wn-gsm" value="' + esc(mt.gsm || '') + '" placeholder="如 200g/m²"></label>'
+    + '</div>'
+    + '<label class="wn-f solo"><span>实测体感</span><input class="wn-in wn-feel" value="' + esc(mt.feel || '') + '" placeholder="如 −5℃ 骑行 20 分钟不冷"></label>'
+    + '<label class="wn-f solo"><span>什么天气穿它 · 显示在今日/明日卡</span><input class="wn-in wn-say" value="' + esc(wardNoteOf(role, id)) + '" placeholder="如 零下无风干冷"></label>'
+    + '<div class="wn-btn"><b data-noteclose="1">取消</b>'
+    + '<b class="ok" data-notesave="' + role + '|' + id + '">保存</b></div>'
+    + '</div>';
+}
+function wardNoteCloseAll(){
+  var all = document.querySelectorAll('.ward-note');
+  for(var i = 0; i < all.length; i++){ if(all[i].parentNode) all[i].parentNode.removeChild(all[i]); }
+  wardNoteOpen = null;
+}
+function wardNoteToggle(b){
+  var row = b && b.closest ? b.closest('.ward-row') : null;
+  if(!row) return;
+  var cur = row.querySelector('.ward-note');
+  wardNoteCloseAll();
+  if(cur) return;
+  var k = String(b.getAttribute('data-note') || ''), p = k.indexOf('|');
+  if(p < 0) return;
+  wardNoteOpen = k;
+  row.insertAdjacentHTML('beforeend', wardNoteHtml(k.slice(0, p), k.slice(p + 1)));
+}
+function wardNoteSet(role, id){
+  var box = document.querySelector('.ward-note');
+  if(!box) return;
+  var k = role + '|' + id;
+  var txt = function(cls){
+    var e = box.querySelector('.' + cls);
+    return e ? String(e.value || '').trim() : '';
+  };
+  var num = function(cls){
+    var e = box.querySelector('.' + cls);
+    if(!e) return null;
+    var raw = String(e.value || '').trim();
+    if(!raw) return null;
+    var v = parseFloat(raw);
+    return isFinite(v) ? v : null;
+  };
+  if(!wardDb.note) wardDb.note = {};
+  var say = txt('wn-say');
+  if(say) wardDb.note[k] = say; else delete wardDb.note[k];
+  if(!wardDb.meta) wardDb.meta = {};
+  var mt = { fab: txt('wn-fab'), gsm: txt('wn-gsm'), feel: txt('wn-feel') };
+  if(mt.fab || mt.gsm || mt.feel) wardDb.meta[k] = mt; else delete wardDb.meta[k];
+  if(!wardDb.okOv) wardDb.okOv = {};
+  var lo = num('wn-min'), hi = num('wn-max');
+  if(lo !== null && hi !== null && lo > hi){ var t0 = lo; lo = hi; hi = t0; }
+  if(lo !== null || hi !== null) wardDb.okOv[k] = { minT: lo, maxT: hi };
+  else delete wardDb.okOv[k];
   wardNoteOpen = null;
   wardSave();
   renderWardPanel();
@@ -20052,6 +20122,24 @@ function wardItemsOf(role, opts){
       it.fitApplied = true;
     }else{
       it.okSrc = 'prior';
+    }
+    var _ovm = (wardDb.okOv || {})[role + '|' + it.id];
+    if(_ovm){
+      var _lo = (_ovm.minT === null || _ovm.minT === undefined || _ovm.minT === '') ? null : +_ovm.minT;
+      var _hi = (_ovm.maxT === null || _ovm.maxT === undefined || _ovm.maxT === '') ? null : +_ovm.maxT;
+      if((_lo !== null && isFinite(_lo)) || (_hi !== null && isFinite(_hi))){
+        var _ob = it.ok || {};
+        var _bLo = (_ob.minT === undefined || _ob.minT === null) ? null : +_ob.minT;
+        var _bHi = (_ob.maxT === undefined || _ob.maxT === null) ? null : +_ob.maxT;
+        it.ok = {
+          minT: (_lo !== null && isFinite(_lo)) ? _lo : (_bLo !== null && isFinite(_bLo) ? _bLo : null),
+          maxT: (_hi !== null && isFinite(_hi)) ? _hi : (_bHi !== null && isFinite(_bHi) ? _bHi : null)
+        };
+        if(_ob.rain === false) it.ok.rain = false;
+        it.okPrior = it.ok;
+        it.okSrc = 'manual';
+        it.fitApplied = false;
+      }
     }
     out.push(it);
   }
@@ -21918,7 +22006,8 @@ function renderWardPanel(){
 
   try{
     var __ws = JSON.stringify([wardDb.day, wardDb.custom, wardDb.fit, wardDb.sockAdd,
-      wardDb.del, wardSeason, wardViewDate, (wardDraft && wardDraft.sel) || null]);
+      wardDb.del, wardSeason, wardViewDate, (wardDraft && wardDraft.sel) || null,
+      wardDb.note, wardDb.meta, wardDb.okOv]);
     if(__ws === __wardSig) return;
     __wardSig = __ws;
   }catch(e0){}
@@ -22045,21 +22134,14 @@ function renderWardPanel(){
             : (it.fitOk
                 ? '｜fit 仅气温 ' + wardRangeText({ minT: it.fitOk.minT, maxT: it.fitOk.maxT }) + '（旧包，仅供判定）'
                 : '｜无 fit'))
-        + ' · ' + (it.okSrc === 'fit' ? '收窄生效' : (it.okSrc === 'fit+' ? '实穿放宽' : '先验')) + '</span>'
+        + ' · ' + (it.okSrc === 'fit' ? '收窄生效' : (it.okSrc === 'fit+' ? '实穿放宽' : (it.okSrc === 'manual' ? '手填' : '先验'))) + '</span>'
         + '<span class="ward-c">' + c + ' 次</span>'
         + '<span class="wctl">'
         + '<b data-r="' + role + '" data-i="' + it.id + '" data-d="0">−</b>'
         + '<b data-r="' + role + '" data-i="' + it.id + '" data-d="1">+</b>'
         + '</span>'
         + '<b class="wdel" data-delask="' + role + '|' + it.id + '">×</b>'
-        + (wardNoteOpen === (role + '|' + it.id)
-            ? '<div class="ward-note">'
-              + '<textarea class="wn-tx" id="wn-tx" rows="3" placeholder="面料成分、克重、实测体感、什么天气该穿它">'
-              + esc(wardNoteOf(role, it.id)) + '</textarea>'
-              + '<div class="wn-btn"><b data-noteclose="1">取消</b>'
-              + '<b class="ok" data-notesave="' + role + '|' + it.id + '">保存</b></div>'
-              + '</div>'
-            : '')
+        
         + '</div>';
     }
     h += '<div class="ward-addrow"><b data-add="' + role + '">＋ 新增单品</b></div>';
@@ -22162,12 +22244,7 @@ function renderWardPanel(){
       renderWardPanel(); return;
     }
     var nNote = wardClimb(t, box, 'data-note');
-    if(nNote){
-      var nk = nNote.getAttribute('data-note');
-      wardNoteOpen = (wardNoteOpen === nk) ? null : nk;
-      renderWardPanel();
-      return;
-    }
+    if(nNote){ wardNoteToggle(nNote); return; }
     var nNoteSave = wardClimb(t, box, 'data-notesave');
     if(nNoteSave){
       var kk = nNoteSave.getAttribute('data-notesave'), bar = kk.indexOf('|');
@@ -22175,7 +22252,7 @@ function renderWardPanel(){
       return;
     }
     var nNoteC = wardClimb(t, box, 'data-noteclose');
-    if(nNoteC){ wardNoteOpen = null; renderWardPanel(); return; }
+    if(nNoteC){ wardNoteCloseAll(); return; }
     var nDelOk = wardClimb(t, box, 'data-delok');
     if(nDelOk){ wardDelApply(nDelOk.getAttribute('data-delok')); return; }
     var nDelNo = wardClimb(t, box, 'data-delno');
