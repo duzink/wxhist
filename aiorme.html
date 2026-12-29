@@ -431,6 +431,7 @@
   .lb-v small{font-size:11px; font-weight:600; color:var(--mute); margin-left:2px;}
   .lb-i{font-size:11.5px; color:var(--dim); font-variant-numeric:tabular-nums;}
   .lb-i b{color:var(--text); font-weight:600;}
+  .lb-fu{font-style:normal; font-size:10px; color:var(--mute); margin-left:4px; font-weight:400;}
   .lb-t{margin-left:auto; font-size:11px; color:var(--mute);}
   
   .lb-src{margin-left:6px; font-size:11px; color:var(--mute); white-space:nowrap;}
@@ -1751,7 +1752,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
       <div class="hero-hour">
         <div class="hh-top">
           <span class="hh-t"><svg class="ic b" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/></svg>明早出门前 8 小时<span class="badge" id="hour-badge">--</span></span>
-          <span class="hh-mm">今日最高 / 最低 <b id="hour-minmax">--</b><em id="hour-8min"></em></span>
+          <span class="hh-mm"><em id="hour-8min"></em></span>
         </div>
         <div class="hour-strip" id="hour-strip"></div>
         <div class="note" id="hour-span">--</div>
@@ -3787,6 +3788,7 @@ function nmcOffRender(o){
   body.innerHTML = h.join('');
   if(badge) badge.textContent = (o.city ? o.city + ' · ' : '') + '只读';
   card.style.display = '';
+  try{ refreshDayRange(window.__todayF); }catch(e){}
 }
 
 function nmcOffTick(){
@@ -4039,7 +4041,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1228_2039';
+var BUILD_VER = '1229_1619';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -10695,6 +10697,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
 
   
   var todayF = (daily && daily[0]) ? dayFuse(daily[0], omDaily, cyDaily, hf) : null;
+  window.__todayF = todayF;
   safeRender('逐时', function(){ renderHourly(qh24, cyDaily, omDaily, fuT.v, skyNow, todayF, hf); });
 
   
@@ -10987,7 +10990,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   safeRender('三日穿搭', function(){ renderThreeDayFit(daily, omDaily, cyDaily, hf); });
 
   
-  safeRender('今日建议', function(){ renderHeroSay(tRaw, lastStack, todayRef && todayRef.o, hf, cyDaily, skyObs); });
+  safeRender('今日建议', function(){ renderHeroSay(tRaw, lastStack, todayRef && todayRef.o, hf, cyDaily, skyObs, todayF); });
 
   
   var alertText = '';   
@@ -11553,7 +11556,39 @@ function dayRide(c){
 
 
 
-function renderHeroSay(t, stack, o0, hf, cyDaily, obs){
+function dayRangeCell(todayF){
+  var hi = NaN, lo = NaN, tag = '';
+  var o = (typeof NMC_OFF !== 'undefined') ? NMC_OFF : null;
+  if(o && o.state === 'ok' && o.data && nmcOffOk(o.ts) && o.ts > 0
+     && o.city === GEO.city
+     && new Date(o.ts).toDateString() === new Date().toDateString()
+     && nmcOffFresh(o.ts, Date.now(), NMC_OFF_TTL)
+     && o.data.days && o.data.days.length){
+    var d0 = o.data.days[0] || {};
+    var h = nmcOffNum(d0.dayT), l = nmcOffNum(d0.nightT);
+    if(nmcOffOk(h) && nmcOffOk(l)){ hi = h; lo = l; tag = 'site'; }
+  }
+  if(tag !== 'site' && todayF && todayF.fuMax && todayF.fuMin
+     && nmcOffOk(todayF.fuMax.v) && nmcOffOk(todayF.fuMin.v)){
+    hi = todayF.fuMax.v; lo = todayF.fuMin.v; tag = 'fu';
+  }
+  if(!isFinite(hi) || !isFinite(lo)) return null;
+  return { hi: hi, lo: lo, tag: tag };
+}
+
+function dayRangeHtml(dr){
+  if(!dr) return '--';
+  return sig1(dr.hi) + ' / ' + sig1(dr.lo) + ' ℃'
+       + (dr.tag === 'fu' ? '<em class="lb-fu">融合</em>' : '');
+}
+
+function refreshDayRange(todayF){
+  var el = $('live-range');
+  if(!el) return;
+  el.innerHTML = dayRangeHtml(dayRangeCell(todayF || window.__todayF));
+}
+
+function renderHeroSay(t, stack, o0, hf, cyDaily, obs, todayF){
   
 
   var sub = $('live-sub'), meta = $('live-meta'), note = $('live-note');
@@ -11579,6 +11614,8 @@ function renderHeroSay(t, stack, o0, hf, cyDaily, obs){
     
     if(mo.length) kv.push(['观测', mo.map(function(t){ return '<span class="nw">' + t + '</span>'; }).join(SEP), 'dim wide']);
   }
+  var dr = dayRangeCell(todayF);
+  if(dr) kv.push(['全天', '<span id="live-range">' + dayRangeHtml(dr) + '</span>', 'wide']);
   sub.innerHTML = kv.length
     ? '<div class="lb-kv">' + kv.map(function(r){
         return '<span class="k">' + r[0] + '</span><span class="v ' + r[2] + '">' + r[1] + '</span>';
@@ -18713,12 +18750,6 @@ function renderHourly(qh24, cyAll, omDaily, nowTemp, weatherText, todayF, hf){
   
 
   
-
-  if(todayF && isFinite(todayF.fuMax.v) && isFinite(todayF.fuMin.v)){
-    $('hour-minmax').textContent = sig1(todayF.fuMax.v) + ' / ' + sig1(todayF.fuMin.v) + ' ℃';
-  } else {
-    $('hour-minmax').textContent = '--';
-  }
 
   var start = new Date();
   start.setMinutes(0, 0, 0);
