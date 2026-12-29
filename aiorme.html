@@ -4041,7 +4041,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1229_1941';
+var BUILD_VER = '1229_2026';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -11598,12 +11598,6 @@ function renderHeroSay(t, stack, o0, hf, cyDaily, obs, todayF){
   
   
   var kv = [];
-  if(o0 && o0.name) kv.push(['今天', '<b>' + esc(o0.name) + '</b> · ' + esc(o0.band), '']);
-  if(lastCompare && isFinite(lastCompare.d)){
-    kv.push(['明天', (Math.abs(lastCompare.d) < 2 ? '和今天差不多'
-      : (lastCompare.d < 0 ? '冷 <b class="r">' + sig1(-lastCompare.d) + '℃</b>'
-                           : '暖 <b class="g">' + sig1(lastCompare.d) + '℃</b>')), '']);
-  }
   
   if(obs){
     var mo = [];
