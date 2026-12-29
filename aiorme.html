@@ -1571,6 +1571,13 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
   .feel-fold>summary .ff-arw{margin-left:auto; flex:0 0 auto; font-size:11px; color:#7f8b99}
   .feel-fold[open]>summary .ff-arw{color:#cfe0f0}
   .feel-fold[open]>summary{border-bottom-left-radius:0; border-bottom-right-radius:0}
+  /* 折叠摘要行的文字层级 */
+  .rain-fold>summary .rf-t{font-size:12px; color:#dbe4ee; font-weight:600; flex:0 0 auto}
+  .rain-fold>summary .rf-e{font-style:normal; font-size:10.5px; color:#7f8b99; flex:0 0 auto}
+  .hour-fold>summary .hh-t{font-size:12px; color:#dbe4ee; font-weight:600}
+  .hour-fold>summary .hh-t .badge{margin-left:6px}
+  .o4-fold>summary .k{font-size:12px; color:#dbe4ee; font-weight:600; flex:0 0 auto}
+  .o4-fold>summary .badge{flex:0 0 auto}
 </style>
 <script>
 
@@ -1774,14 +1781,14 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 
 
     <section class="card" id="now-hour-card">
-      <div class="hero-hour">
-        <div class="hh-top">
+      <details class="fold hour-fold" id="hour-fold">
+        <summary>
           <span class="hh-t"><svg class="ic b" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/></svg>明早出门前 8 小时<span class="badge" id="hour-badge">--</span></span>
-          <span class="hh-mm"><em id="hour-8min"></em></span>
-        </div>
-        <div class="hour-strip" id="hour-strip"></div>
+          <span class="hh-mm" style="margin-left:auto;flex:0 0 auto;"><em id="hour-8min"></em></span>
+        </summary>
+        <div class="hour-strip" id="hour-strip" style="margin-top:8px;"></div>
         <div class="note" id="hour-span">--</div>
-      </div>
+      </details>
       <div class="hero-hour">
         <details class="fold">
           <summary><span class="hh-t" style="display:inline-flex;"><svg class="ic o" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 4.2a7.8 7.8 0 0 1 7.8 7.8"/><path d="M12 8.2a3.8 3.8 0 0 1 3.8 3.8"/></svg>五源综合研判 · 取值与分项</span></summary>
@@ -1810,8 +1817,9 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
     </section>
 
 <div class="rain3-wrap">
-        <div class="rain3-h">通勤窗口雨量<em>mm/h · 只显示不扣温</em></div>
-        <div id="rain3"></div>
+      <details class="fold rain-fold" id="rain-fold">
+        <summary><span class="rf-t">通勤窗口雨量</span><em class="rf-e">mm/h · 只显示不扣温</em></summary>
+        <div id="rain3" style="margin-top:8px;"></div>
         
         <div id="rain3-today" style="margin-top:6px;">
           
@@ -1820,11 +1828,9 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
             <div class="note" id="morning-rain-body" style="margin-top:4px;">--</div>
           </div>
   <div class="o4-rain">
-            <div class="o4-h">
-              <span class="k">今天 08–20 时逐时</span>
-              <span class="badge" id="rain4-badge">--</span>
-            </div>
-            <div class="note" id="rain4-sum" style="margin-top:4px;">--</div>
+          <details class="fold o4-fold" id="rain4-fold">
+            <summary><span class="k">今天 08–20 时逐时</span><span class="badge" id="rain4-badge">--</span></summary>
+            <div class="note" id="rain4-sum" style="margin-top:8px;">--</div>
             <div id="rain4-grid"></div>
             <details class="fold" style="margin-top:8px;">
               <summary>今日雨情判定与提示（点开）</summary>
@@ -1834,21 +1840,22 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
                 <div class="note" id="rain4-line">--</div>
                 <div class="note wrate" id="rain-rule" style="margin-top:4px;"></div>
             </details>
+          </details>
           </div>
         </div>
         <div class="rain-concl" id="rain-concl-today" style="display:none;"></div>
+      </details>
       </div>
 
 <section class="card" id="card-dry">
-      <div class="o4-h">
-        <span class="k">晾晒 · 今天</span>
-        <span class="badge" id="dry-badge">--</span>
-      </div>
-      <div class="dry-say" id="dry-say">--</div>
-      <div class="dry-bar" id="dry-bar"></div>
-      <div class="dry-tick"><span>08</span><span>12</span><span>16</span><span>20</span></div>
-      <div class="note" id="dry-t">--</div>
-      <div class="note" id="dry-tom">--</div>
+      <details class="fold o4-fold" id="dry-fold">
+        <summary><span class="k">晾晒 · 今天</span><span class="badge" id="dry-badge">--</span></summary>
+        <div class="dry-say" id="dry-say" style="margin-top:8px;">--</div>
+        <div class="dry-bar" id="dry-bar"></div>
+        <div class="dry-tick"><span>08</span><span>12</span><span>16</span><span>20</span></div>
+        <div class="note" id="dry-t">--</div>
+        <div class="note" id="dry-tom">--</div>
+      </details>
     </section>
 
     
