@@ -1556,6 +1556,21 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
   #boot4.done .b4-t{color:#3ad29b;}
   #boot4.warn{background:rgba(44,36,18,.92); border-color:rgba(255,194,87,.28);}
   #boot4.warn .b4-t{color:#ffc257;}
+  /* === 全局展示：摘要并入 hero + 体感推演折叠 === */
+  .duo-sum.inhero{margin:0 0 10px !important; border-radius:10px; background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.08)}
+  .feel-fold{margin:11px 0 2px}
+  .feel-fold>summary{display:flex; align-items:center; gap:11px; list-style:none; cursor:pointer;
+    padding:9px 11px; border-radius:10px; background:rgba(255,255,255,.035);
+    border:1px solid rgba(255,255,255,.07); font-size:12px; color:#aab6c4; line-height:1.2}
+  .feel-fold>summary::-webkit-details-marker{display:none}
+  .feel-fold>summary::marker{content:""}
+  .feel-fold>summary .ff-i{display:inline-flex; align-items:baseline; gap:3px; white-space:nowrap}
+  .feel-fold>summary .ff-i b{color:#e8ebef; font-size:14.5px; font-variant-numeric:tabular-nums}
+  .feel-fold>summary .ff-i i{font-style:normal; font-size:10px; color:#7f8b99}
+  .feel-fold>summary .ff-arw{margin-left:auto; flex:0 0 auto; font-size:11px; color:#7f8b99}
+  .feel-fold[open]>summary .ff-arw{color:#cfe0f0}
+  .feel-fold[open]>summary{border-bottom-left-radius:0; border-bottom-right-radius:0}
 </style>
 <script>
 
@@ -1592,7 +1607,6 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 
     
 
-    <div class="duo-sum" id="duo-sum"></div>
     <div class="sync-hint" id="sync-hint"></div>
     <div class="top-alert" id="top-alert" style="display:none;"></div>
 
@@ -1601,6 +1615,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
       
       
 
+      <div class="duo-sum inhero" id="duo-sum"></div>
       <div class="today-fit" id="card-today">
         <div class="today-fit-h"><span class="k">今日穿搭<em class="kn">骑行动态决策</em></span><span class="fit-band" id="today-fit-band">--</span></div>
         <div class="of-items" id="today-fit-items"><span class="of-item">--</span></div>
@@ -1629,6 +1644,8 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
         <div class="lb-meta" id="live-meta" style="display:none;"></div>
         <div class="lb-note" id="live-note" style="display:none;"></div>
       </div>
+      <details class="fold feel-fold" id="feel-fold">
+      <summary><span class="ff-i">迎风 <b id="ff-ride">--</b><i>℃</i></span><span class="ff-i">静止 <b id="ff-daily">--</b><i>℃</i></span><span class="ff-i">明天 <b id="ff-tom">--</b><i>℃</i></span></summary>
       <div class="lb-mid"><span>体感推演</span></div>
       <div class="hero-dual">
         <div class="hd">
@@ -1656,6 +1673,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
           </div>
         </div>
       </div>
+      </details>
       
       
 
@@ -4053,7 +4071,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1229_2313';
+var BUILD_VER = '1229_2323';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -22915,7 +22933,7 @@ function toTopGo(){
         d0=new Date(d1.getTime()-864e5);
       }
       tb=tb.replace(/\s*·\s*[^·]*$/, '');
-      var bd = tb || '待定档';
+      var bd = (tb && tb !== '--' && tb !== '待定档') ? tb : '';
       var umb = '';
       try{
         var tdc = document.querySelector('#rain3 tbody td.r3-day');
@@ -22928,8 +22946,10 @@ function toTopGo(){
           }
         }
       }catch(e){}
-      var lead = '<div class="ds-lead"><b' + (/严寒/.test(bd) ? ' class="hot"' : '') + '>' + bd + '</b>'
-        + (umb ? '<span>· ' + umb + '</span>' : '') + '</div>';
+      var lead = bd
+        ? ('<div class="ds-lead"><b' + (/严寒/.test(bd) ? ' class="hot"' : '') + '>' + bd + '</b>'
+          + (umb ? '<span>· ' + umb + '</span>' : '') + '</div>')
+        : '';
       var h=lead + '<div class="ds-row"><span class="ds-d">今天 '+mmdd(d0)+'</span>'
         + '<span class="ds-b'+(/严寒/.test(tb)?' hot':'')+'">'+(tb||'待定档')+'</span>'
         + '<span class="ds-v">'+(tv?'迎风体感 '+tv+'℃':'')+'</span></div>'
@@ -22949,6 +22969,30 @@ function toTopGo(){
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
   else init();
+})();
+</script>
+<script>
+/* 体感推演折叠摘要同步：只读 DOM，不改任何计算 */
+(function(){
+  function pick(el){ if(!el) return '--'; var t=(el.textContent||'').replace(/℃/g,'').replace(/\s+/g,'').trim(); return t||'--'; }
+  function sync(){
+    var m=[['ff-ride','ride-feel'],['ff-daily','daily-feel'],['ff-tom','ride-tom-val']];
+    for(var i=0;i<m.length;i++){
+      var o=document.getElementById(m[i][0]), s=document.getElementById(m[i][1]);
+      if(o){ var v=pick(s); if(o.textContent!==v) o.textContent=v; }
+    }
+  }
+  function boot(){
+    var host=document.querySelector('.hero-dual');
+    if(host && window.MutationObserver){
+      new MutationObserver(sync).observe(host,{childList:true,subtree:true,characterData:true});
+    }
+    var det=document.getElementById('feel-fold');
+    if(det) det.addEventListener('toggle',sync);
+    sync();
+    setTimeout(sync,1200);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
 </body>
