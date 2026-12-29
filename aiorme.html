@@ -1483,11 +1483,17 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 #toTop:active{background:#33503f;transform:scale(.94);}
 
 
-.hp{position:relative;width:17px;height:17px;border-radius:50%;border:1px solid #3a424e;
-  background:transparent;color:#6f777f;font-size:11px;line-height:1;display:inline-flex;
+.hp{position:relative;width:17px;height:17px;border-radius:50%;border:1px solid #4d5766;
+  background:rgba(255,255,255,.05);color:#9aa6b4;font-size:11px;line-height:1;display:inline-flex;
   align-items:center;justify-content:center;padding:0;margin-left:5px;cursor:pointer;
   flex:0 0 auto;vertical-align:middle;-webkit-appearance:none;font-family:inherit;
   transition:color .15s,border-color .15s,background .15s}
+.card-h .hp{width:auto;min-width:38px;height:19px;border-radius:10px;padding:0 7px;font-size:0}
+.card-h .hp::before{content:"说明";font-size:10px;letter-spacing:.06em}
+@media (max-width:360px){
+  .card-h .hp{width:19px;min-width:0;height:19px;border-radius:50%;padding:0}
+  .card-h .hp::before{content:"?";font-size:11px;letter-spacing:0}
+}
 .hp::after{content:"";position:absolute;inset:-10px}
 .hero-dual .hd{position:relative}
 .hero-dual .hd > .hp{position:absolute;top:1px;right:0;margin:0}
@@ -1981,6 +1987,11 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 .ds-b{font-size:12.5px; font-weight:700; color:#cfe0f0;}
 .ds-b.hot{color:#ff9a78;}
 .ds-v{font-size:11.5px; color:#a6b6c8; font-variant-numeric:tabular-nums; white-space:nowrap;}
+.ds-lead{display:flex; align-items:baseline; gap:8px; padding:10px 12px 9px;
+  font-size:15px; font-weight:600; color:#e8ebef; letter-spacing:.01em;}
+.ds-lead b{font-size:16px; font-weight:700; color:#cfe0f0;}
+.ds-lead b.hot{color:#ff9a78;}
+.ds-lead span{font-size:13px; font-weight:500; color:#a6b6c8;}
 .sec-h{display:flex; align-items:center; gap:8px; margin:14px 2px 8px;
   font-size:11px; letter-spacing:.05em; color:#6f7a86;}
 .sec-h::after{content:''; flex:1; height:1px; background:rgba(255,255,255,.07);}
@@ -4042,7 +4053,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1229_2247';
+var BUILD_VER = '1229_2313';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -22904,7 +22915,22 @@ function toTopGo(){
         d0=new Date(d1.getTime()-864e5);
       }
       tb=tb.replace(/\s*·\s*[^·]*$/, '');
-      var h='<div class="ds-row"><span class="ds-d">今天 '+mmdd(d0)+'</span>'
+      var bd = tb || '待定档';
+      var umb = '';
+      try{
+        var tdc = document.querySelector('#rain3 tbody td.r3-day');
+        if(tdc){
+          var rs = String(tdc.textContent||'').replace(/\s+/g,' ');
+          var m2 = /([\d.]+)\s*\/\s*([\d.]+)%/.exec(rs);
+          if(m2){
+            var mmv = parseFloat(m2[1]), pcv = parseFloat(m2[2]);
+            umb = (mmv >= 0.1 && pcv >= 30) ? '出门带伞' : (pcv >= 30 ? '可能有雨' : '不用带伞');
+          }
+        }
+      }catch(e){}
+      var lead = '<div class="ds-lead"><b' + (/严寒/.test(bd) ? ' class="hot"' : '') + '>' + bd + '</b>'
+        + (umb ? '<span>· ' + umb + '</span>' : '') + '</div>';
+      var h=lead + '<div class="ds-row"><span class="ds-d">今天 '+mmdd(d0)+'</span>'
         + '<span class="ds-b'+(/严寒/.test(tb)?' hot':'')+'">'+(tb||'待定档')+'</span>'
         + '<span class="ds-v">'+(tv?'迎风体感 '+tv+'℃':'')+'</span></div>'
         + '<div class="ds-row"><span class="ds-d">明天 '+mmdd(d1)+'</span>'
