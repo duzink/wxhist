@@ -1375,7 +1375,8 @@
   .r3-day{color:var(--dim);}
   .r3-mm{color:#eef2f6;font-weight:600;white-space:nowrap;}
   .r3-pc{color:#8b93a0;font-weight:400;margin-left:3px;}
-  .r3-tagbox{min-height:14px;margin-top:3px;}
+  .r3-tagbox{min-height:0;margin-top:3px;}
+  .r3-tagbox:empty{display:none;}
   
   .r3-tag{display:block;font-style:normal;font-size:11px;line-height:1.3;color:#7fb0ff;
           margin-top:0;white-space:nowrap;letter-spacing:-.02em;}
@@ -1678,7 +1679,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 <section class="card" id="card-tom">
       <div class="card-h">
         <div class="t"><svg class="ic g" viewBox="0 0 24 24"><path d="M9 3.5L5 5.5l1.8 4.3L9 9v11.5h6V9l2.2.8L19 5.5 15 3.5"/><path d="M9 3.5a3 3 0 0 0 6 0"/></svg>明日穿什么<span class="sub" id="tom-date"></span></div>
-        <span class="badge" id="tom-range">--</span>
+        <span class="badge" id="tom-range" hidden>--</span>
       </div>
       
       <div class="tom-env">
@@ -4041,7 +4042,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1229_2026';
+var BUILD_VER = '1229_2247';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -11215,6 +11216,10 @@ function fillDay(dom, d, label, omDaily, omDailyCached, cyDaily, hf, fuIn){
   if(!isFinite(mn)) mn = fu.qMin;
   if(!isFinite(mx)) mx = fu.qMax;
   if(label === '明日' && isFinite(mn)) lastTomFuMin = mn;   
+  if(label === '明日' && isFinite(mn) && isFinite(mx)){
+    window.__tomRange = { mn: mn, mx: mx };
+    try{ refreshLiveTom(); }catch(e){}
+  }
   
 
   var dComp = RIDE_COMP;
@@ -11582,6 +11587,33 @@ function dayRangeHtml(dr){
        + (dr.tag === 'fu' ? '<em class="lb-fu">· 融合</em>' : '');
 }
 
+function tomRangeHtml(){
+  var s = window.__tomRange;
+  if(!s || !isFinite(s.mn) || !isFinite(s.mx)) return '';
+  return sig1(s.mn) + '–' + sig1(s.mx) + '℃';
+}
+function refreshLiveTom(){
+  var box = document.querySelector('#live-sub .lb-kv');
+  if(!box) return;
+  var html = tomRangeHtml();
+  var holder = box.querySelector('.tomval');
+  if(!html){
+    if(holder){
+      var pv = holder.parentNode;
+      var pk = pv && pv.previousElementSibling;
+      if(pv && pv.parentNode) pv.parentNode.removeChild(pv);
+      if(pk && pk.classList && pk.classList.contains('k') && pk.parentNode) pk.parentNode.removeChild(pk);
+    }
+    return;
+  }
+  if(holder){ holder.innerHTML = html; return; }
+  var k = document.createElement('span');
+  k.className = 'k'; k.textContent = '明天';
+  var v = document.createElement('span');
+  v.className = 'v wide';
+  v.innerHTML = '<span class="tomval">' + html + '</span>';
+  box.appendChild(k); box.appendChild(v);
+}
 function refreshDayRange(todayF){
   var el = $('live-range');
   if(!el) return;
@@ -11610,11 +11642,14 @@ function renderHeroSay(t, stack, o0, hf, cyDaily, obs, todayF){
   }
   var dr = dayRangeCell(todayF);
   if(dr) kv.push(['全天', '<span id="live-range">' + dayRangeHtml(dr) + '</span>', 'wide']);
+  var trh = tomRangeHtml();
+  if(trh) kv.push(['明天', '<span class="tomval">' + trh + '</span>', 'wide']);
   sub.innerHTML = kv.length
     ? '<div class="lb-kv">' + kv.map(function(r){
         return '<span class="k">' + r[0] + '</span><span class="v ' + r[2] + '">' + r[1] + '</span>';
       }).join('') + '</div>'
     : '--';
+  try{ setTimeout(refreshLiveTom, 0); }catch(e){}
   if(meta) meta.style.display = 'none';   
 
   
