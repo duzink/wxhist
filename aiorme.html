@@ -431,7 +431,7 @@
   .lb-v small{font-size:11px; font-weight:600; color:var(--mute); margin-left:2px;}
   .lb-i{font-size:11.5px; color:var(--dim); font-variant-numeric:tabular-nums;}
   .lb-i b{color:var(--text); font-weight:600;}
-  .lb-fu{font-style:normal; font-size:10px; color:var(--mute); margin-left:4px; font-weight:400;}
+  .lb-fu{font-style:normal; font-size:10px; color:var(--mute); margin-left:2px; font-weight:400; letter-spacing:.02em;}
   .lb-t{margin-left:auto; font-size:11px; color:var(--mute);}
   
   .lb-src{margin-left:6px; font-size:11px; color:var(--mute); white-space:nowrap;}
@@ -1986,7 +1986,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 
 
 #top-alert .pre-warn{display:none !important;}
-.lb-kv{grid-template-columns:30px 1fr 34px 1fr !important; gap:3px 8px !important;}
+.lb-kv{grid-template-columns:30px 1fr 32px 1fr !important; gap:4px 10px !important;}
 .lb-sub{margin-top:6px !important; padding-top:6px !important;}
 .lb-note{margin-top:6px !important;}
 
@@ -4041,7 +4041,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1229_1619';
+var BUILD_VER = '1229_1941';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -11225,8 +11225,8 @@ function fillDay(dom, d, label, omDaily, omDailyCached, cyDaily, hf, fuIn){
   }
 
   
-  dom.range.textContent = '气温 ' + sig0(mn) + '–' + sig0(mx) + '℃';
-  if(dom.range) dom.range.title = '明日全天最低–最高气温（含夜间与清晨），不是只在出门那两小时';
+  dom.range.textContent = '全天 ' + sig0(mn) + '–' + sig0(mx) + '℃';
+  if(dom.range) dom.range.removeAttribute('title');
 
   dom.weather.textContent = wx;
   dom.hum.textContent = (isFinite(fuHum.v) ? '湿度 ' + sig0(fuHum.v) + ' %（日均）' : '湿度 --');
@@ -11578,8 +11578,8 @@ function dayRangeCell(todayF){
 
 function dayRangeHtml(dr){
   if(!dr) return '--';
-  return sig1(dr.hi) + ' / ' + sig1(dr.lo) + ' ℃'
-       + (dr.tag === 'fu' ? '<em class="lb-fu">融合</em>' : '');
+  return sig1(dr.lo) + '–' + sig1(dr.hi) + '℃'
+       + (dr.tag === 'fu' ? '<em class="lb-fu">· 融合</em>' : '');
 }
 
 function refreshDayRange(todayF){
@@ -18823,7 +18823,7 @@ function renderHourly(qh24, cyAll, omDaily, nowTemp, weatherText, todayF, hf){
     $('hour-8min').textContent = (!isFinite(vMin) || !isFinite(vMax)) ? ''
       : (okCount < 2
           ? '　8h 仅 ' + okCount + ' 段有数'
-          : '　8h ' + negDash(vMin) + ' ~ ' + negDash(vMax) + '℃');
+          : '　8h ' + negDash(vMin) + '–' + negDash(vMax) + '℃');
   }
   
   if($('hour-badge')){
@@ -22523,8 +22523,8 @@ function toTopGo(){
     safe:{t:'安全红档',b:'只管两件事：路面<b>会不会结冰</b>、会不会结霜。不论舒适，只论摔倒。<br><br>取凌晨 00–09 时最低气温（双源取更冷一侧，不取均值）：<br>· <b>≤ −1.5℃</b> 确定报<br>· <b>−1.5 ～ +1.5℃</b> 灰区：取决于地面有没有水，数据不足时不硬判<br>· <b>&gt; +1.5℃</b> 不报<br><br>桥面悬空更冷，按「气温 − 2.0」单独算。<b>红色只给确定会滑</b>，预判一律琥珀——红色一旦滥用就不再是信号。'},
     nmc:{t:'官方校核',b:'中央气象台官方日预报与预警，<b>只读</b>：不进权重、不扣温度、不改任何逐时数据。<br><br>它的价值是给你一个<b>独立参照</b>：融合结果和官方差得远时，你能看见这件事，然后自己判断信谁。<br><br>定位城市没有对应国家站时整卡隐藏——不显示比显示错的好。'},
     dry:{t:'晾晒',b:'今天适不适合晾衣服：日照时长、连续晴窗、蒸发条件三档。<br><br>和穿搭没有直接关系，但湿冷天衣服晾不干，第二天就没有干爽的打底可穿。<br><br>数据走独立的第三条请求，它挂了只影响这张卡，上面任何东西都不动。'},
-    tom:{t:'明日穿什么',b:'明天的早晚和日间<b>分开给</b>，因为你可能早出晚归，两个时段的体感不是一回事。<br><br>底下「取值依据」交代结论是哪几个数推出来的——觉得结论不对，先看依据，多半能看出是哪一项拖偏了。<br><br>明日恒定按骑行口径，不会因为「明天可能不骑」换成步行。'},
-    hour8:{t:'明早出门前 8 小时',b:'未来八小时的走势，配今日最高/最低。<br><br>用来判断「现在出门，回来的时候会不会变天」。比全天逐时更聚焦眼前这半天有没有拐点。'},
+    tom:{t:'明日穿什么',b:'明天的早晚和日间<b>分开给</b>，因为你可能早出晚归，两个时段的体感不是一回事。<br><br>底下「取值依据」交代结论是哪几个数推出来的——觉得结论不对，先看依据，多半能看出是哪一项拖偏了。<br><br>明日恒定按骑行口径，不会因为「明天可能不骑」换成步行。<br><br>标题右边那个胶囊是<b>全天最低–最高</b>，含夜间与清晨，不是只在出门那两小时。'},
+    hour8:{t:'明早出门前 8 小时',b:'未来八小时的逐时走势。<br><br>右上角「8h 4.4–9.3℃」是这八个钟头自己的最低–最高，不是今明全天的极值。<br><br>用来判断「现在出门，回来的时候会不会变天」。比全天逐时更聚焦眼前这半天有没有拐点。'},
     four:{t:'五源综合研判',b:'五个源位不是并列投票，排序按「站多 + 离定位近」排他，不按厂商：<br>· 中央气象台国家站 <b>锚</b> — 真站点实测，基准权重 2.5，负责定锚<br>· 华风 <b>校</b> — 城市/区级站，1.5，可与国家站一起定锚<br>· 和风 <b>准</b> — 1 km 融合格点，1.2，定基调<br>· 彩云 <b>校</b> — 雷达+站同化格点，1.0<br>· Open-Meteo <b>偏移</b> — 纯模式，只算 Δ，<b>不投票</b><br><br>计票的只有前四个（国家站/华风/和风/彩云），OM 不进票，所以「可用源」按五位算、「投票源」按四位算。实际权重再按各源历史误差在基准 ×0.7–1.3 之间浮动。<br><br>Δ 在两张卡里方向相反（融合卡是「模型 − 观测」，明日对比卡反过来），读之前先看它在哪张卡。'},
     cold:{t:'降温过程',b:'未来五天的冷空气有多强：24h 最大降幅、峰谷摆幅、过程最低、锋面最大风。<br><br>寒潮按国标：<b>48h 内最低气温降 ≥8℃ 且最低 ≤4℃</b>，两条同时满足。还要 850hPa 冷平流 ≤ −3℃/24h 作旁证——地面降温可能只是本地辐射，冷空气真正的信号在高空。<br><br>数据不够整块不出，不给你半真的数。'},
     cmp:{t:'今明对照',b:'今天和明天的<b>出门时段最冷体感</b>，同一口径并排比。<br><br>只在你可能在路上的时间窗口里找最冷，不看凌晨极值——那时候你不在路上，看了只会让你多穿一件。<br><br><b>「五源 vs 模型」那行</b>：五源是四家预报加站点合成，模型是 ECMWF 和 GRAPES 两家的日均。两个体系差多少，直接印在上面。<br><br>右边那个徽章（<b>定档稳 / 留余量 / 建议复核</b>）判的<b>不是</b>这个差值本身。模型自己就常年偏冷或偏暖——成都这边实测 Open-Meteo 偏低 2.4℃，差值天天顶在 2℃ 上下，拿它直接判等于天天报警。所以先把这个常态偏差扣掉，扣完还剩多少才拿来判：<br>· 残差 1℃ 以内 = 定档稳<br>· 1 到 2℃ = 留余量<br>· 超过 2℃，或者两个模型自己差得也多（≥1.5℃ 留余量、≥3℃ 复核）= 建议复核<br><br>这三档<b>不改任何一个数字</b>，只提示你要不要多留一手。'},
