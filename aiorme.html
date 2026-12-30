@@ -4087,7 +4087,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1230_2225';
+var BUILD_VER = '1230_2228';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -19711,7 +19711,7 @@ function renderFuse(fuT, fuH, fuW, fuRain, qwT, cyT, omT, omRainNow, hfT, fuMain
   else if(fm.level === 'excluded' || fm.level === 'adopted'){ badge.textContent = '已剔离群'; badge.className = 'badge warn'; }
   else if(window.__arcNowFilled){ badge.textContent = '档案回填'; badge.className = 'badge'; }
   else if(fm.level === 'single'){ badge.textContent = '单一来源取值'; badge.className = 'badge warn'; }
-  else { badge.textContent = '五源融合'; badge.className = 'badge'; }
+  else { badge.textContent = '融合 · ' + Math.max(0, (fm.avail || 0) - (window.__arcNowFilled ? 1 : 0)) + ' 源'; badge.className = 'badge'; }
 
   var _avShow = Math.max(0, fm.avail - (window.__arcNowFilled ? 1 : 0));
   log('融合实测：气温' + sig1(fuT.v) + '℃（' + fuT.mode + '）；可用 ' + _avShow + '/' + SRC_SLOTS
