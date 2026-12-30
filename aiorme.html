@@ -1639,7 +1639,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
         </details>
         <div class="note fit-note" id="fit-note" style="display:none;"></div>
       </div>
-      <div class="livebar" id="livebar" title="五源融合当前气温（国家站锚 + 和风/彩云/华风格点 + OM 偏移），未做任何体感修正；中央气象台站网实况在下方校核卡，两者口径不同，差 1–2℃ 属正常">
+      <div class="livebar" id="livebar" title="六源融合当前气温（国家站锚 + 和风/彩云/华风格点 + OM/met.no 偏移），未做任何体感修正；中央气象台站网实况在下方校核卡，两者口径不同，差 1–2℃ 属正常">
         <div class="lb-row">
           <span class="lb-k">实况</span>
           <span class="lb-v"><b id="live-t">--</b><small>℃</small></span>
@@ -1798,7 +1798,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
       </details>
       <div class="hero-hour">
         <details class="fold">
-          <summary><span class="hh-t" style="display:inline-flex;"><svg class="ic o" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 4.2a7.8 7.8 0 0 1 7.8 7.8"/><path d="M12 8.2a3.8 3.8 0 0 1 3.8 3.8"/></svg>五源综合研判 · 取值与分项</span></summary>
+          <summary><span class="hh-t" style="display:inline-flex;"><svg class="ic o" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 4.2a7.8 7.8 0 0 1 7.8 7.8"/><path d="M12 8.2a3.8 3.8 0 0 1 3.8 3.8"/></svg>六源综合研判 · 取值与分项</span></summary>
           <div class="fold-body" style="margin-top:8px;">
             <div class="note" id="fu-mode">--</div>
             <div class="vfy-grid">
@@ -1879,7 +1879,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
       </div>
       <div class="cold-band" id="cold-band"></div>
       <div class="cold-tip" id="cold-tip" style="display:none;"></div>
-      <details class="fold" id="cold-fold" style="display:none;"><summary>12/26 清晨谷值穿搭预案</summary><div class="cold-fit" id="cold-fit"></div></details>
+      <details class="fold" id="cold-fold" style="display:none;"><summary>谷值清晨穿搭预案</summary><div class="cold-fit" id="cold-fit"></div></details>
       <details class="fold">
         <summary>过程与标准</summary>
         <div class="fold-body cold-why">
@@ -1924,8 +1924,8 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 
     <section class="card">
       <div class="card-h">
-        <div class="t"><svg class="ic o" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 4.2a7.8 7.8 0 0 1 7.8 7.8"/><path d="M12 8.2a3.8 3.8 0 0 1 3.8 3.8"/></svg>五源综合研判</div>
-        <div class="badges"><span class="badge" id="fuse-badge">五源融合</span><span class="badge omdev" id="qw-flag" style="display:none">核心源存疑</span><span class="badge" id="cor-badge">--</span></div>
+        <div class="t"><svg class="ic o" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 4.2a7.8 7.8 0 0 1 7.8 7.8"/><path d="M12 8.2a3.8 3.8 0 0 1 3.8 3.8"/></svg>六源综合研判</div>
+        <div class="badges"><span class="badge" id="fuse-badge">六源融合</span><span class="badge omdev" id="qw-flag" style="display:none">核心源存疑</span><span class="badge" id="cor-badge">--</span></div>
       </div>
       <details class="fold">
         <summary>展开四家来源 · 实况与明日</summary>
@@ -2084,13 +2084,13 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
     
     <section class="card" id="card-obs4">
       <details class="fold">
-        <summary><svg class="ic g" viewBox="0 0 24 24"><path d="M4 18V9M10 18V5M16 18v-6M21 18V3"/></svg>实况 · 五源原始观测（点开）</summary>
+        <summary><svg class="ic g" viewBox="0 0 24 24"><path d="M4 18V9M10 18V5M16 18v-6M21 18V3"/></svg>实况 · 六源原始观测（点开）</summary>
       
       <div class="obs4" id="obs4">
         
         <div id="o4-main" style="display:none;">
         <div class="o4-h">
-          <span class="k">五源实况</span>
+          <span class="k">六源实况</span>
           <span class="o4-src" id="o4-n">--</span>
           <span class="o4-t" id="o4-t">--</span>
         </div>
@@ -2547,7 +2547,7 @@ function isDaytimeNow(){
   return (hr >= 6 && hr < 18);
 }
 var lastDayCtx = null;   // 明日/后天卡入参缓存，今明对照复算用
-var lastChillLag = NaN;  // 标准风寒落差（stdDrop−modelDrop），renderCorr 写入
+var lastChillLag = NaN;  // 标准风寒落差（stdDrop-modelDrop），renderCorr 写入
 var lastChillT = NaN;    // 写入落差时的气温
 var lastUpperCold = NaN; // 850hPa 24h 变温，高空冷暖异步写入
 var lastSiteHum = null;    // 最近一次站点实测湿度
@@ -2594,7 +2594,7 @@ function negDash(v){
   if(typeof v !== 'number' || !isFinite(v)) return '--';
   
   if(Math.abs(v) < 0.05) return '0.0';
-  return v < 0 ? '−' + Math.abs(v).toFixed(1) : v.toFixed(1);
+  return v < 0 ? '-' + Math.abs(v).toFixed(1) : v.toFixed(1);
 }
 
 
@@ -2716,7 +2716,7 @@ function boot4Paint(){
 function boot4Mark(msg){
   if(!B4.on || B4.closed) return;
   var m = String(msg || '');
-  if(/失败|超时|异常|错误/.test(m)) return;
+  if(/失败|超时|异常|错误|跳过|未配置/.test(m)) return;
   var k = '';
   if(/华风/.test(m)) k = 'hf';
   else if(/和风/.test(m)) k = 'qw';
@@ -3806,17 +3806,18 @@ function nmcOffRender(o){
 
     var _wv = nmcOffOk(o.windSpeed) ? windKmhOf('nmc', o.windSpeed) : NaN;
     live.push('风 ' + (o.windPower || '--')
-        + (isFinite(_wv) ? ' ' + sig1(_wv) + 'km/h' : ''));
+        + (isFinite(_wv) ? ' ' + sig1(_wv) + ' km/h' : ''));
   }
-  if(nmcOffOk(o.rain)) live.push('降水 ' + sig1(o.rain) + 'mm');
+  if(nmcOffOk(o.rain)) live.push('降水 ' + sig1(o.rain) + ' mm');
   if(live.length) h.push('<div>' + esc(live.join(' · ')) + '</div>');
   else h.push('<div>实况 --</div>');            
   var LAB = ['今天', '明天', '后天'];
   for(var i = 0; i < o.days.length; i++){
     var d = o.days[i];
-    var s = LAB[i] + '：' + (d.dayText || '--') + ' ' + (nmcOffOk(d.dayT) ? sig0(d.dayT) + '℃' : '--')
-          + ' / ' + (d.nightText || '--') + ' ' + (nmcOffOk(d.nightT) ? sig0(d.nightT) + '℃' : '--');
-    if(nmcOffOk(d.prec) && d.prec > 0) s += ' · 降水 ' + sig1(d.prec) + 'mm';
+    var _dp = (d.dayText ? d.dayText + ' ' : '') + (nmcOffOk(d.dayT) ? sig0(d.dayT) + '℃' : (d.dayText ? '' : '--'));
+    var _np = (d.nightText ? d.nightText + ' ' : '') + (nmcOffOk(d.nightT) ? sig0(d.nightT) + '℃' : (d.nightText ? '' : '--'));
+    var s = LAB[i] + '：白天 ' + _dp + ' / 夜间 ' + _np;
+    if(nmcOffOk(d.prec) && d.prec > 0) s += ' · 降水 ' + sig1(d.prec) + ' mm';
     h.push('<div>' + esc(s) + '</div>');
   }
   if(o.warn){
@@ -3960,7 +3961,7 @@ function trendWarn(omDaily){
     var d = new Date(String(dateStr) + 'T12:00:00');
     return isFinite(d.getTime()) ? wk[d.getDay()] : '';
   }
-  function mmdd(dateStr){ return String(dateStr).slice(5).replace('-', '/'); }
+  function mmdd(dateStr){ return String(dateStr).slice(5); }
 
   var i, day, hitA = null, hitB = null, hitC = null;
   for(i = 1; i < tx.length; i++){
@@ -4085,7 +4086,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1230_2010';
+var BUILD_VER = '1230_2112';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -4494,7 +4495,7 @@ function buildTopAlert(){
     if(st.ice.prec === 'none'){
       iceWetTxt = (st.ice.wet !== null)
         ? '小时降水字段两源都缺，但分钟级见到降水，按结冰处理。'
-        : '降水两源都缺、成因未知，但气温已在 −1.5℃ 以下，有无液态水都会结，按结冰处理。';
+        : '降水两源都缺、成因未知，但气温已在 -1.5℃ 以下，有无液态水都会结，按结冰处理。';
     } else if(st.ice.prec === 'partial'){
       iceWetTxt = '部分时段降水数据缺失，已有数据见到液态水（当天 ' + sig1(st.ice.rain || 0) + 'mm、前夜 ' + sig1(st.ice.nightRain || 0) + 'mm）。';
     } else {
@@ -4509,7 +4510,7 @@ function buildTopAlert(){
         + (st.ice.wetSrc === 'om15' || st.ice.wetSrc === 'qf5'
             ? '（按 ' + (st.ice.wetSrc === 'qf5' ? '5' : '15') + ' 分钟降水实况）' : ''),
       t:'凌晨到 09 时最低 ' + sig1(st.ice.lo) + '℃，' + iceWetTxt
-        + '判定：气温 ≤+1.5℃ 时桥面（气温 −2）已到 −0.5℃，越过冰点；'
+        + '判定：气温 ≤+1.5℃ 时桥面（气温 -2）已到 -0.5℃，越过冰点；'
         + '不看 8:30–20:30 这段：冰在凌晨形成，出门时桥面未必化。'
         + '温度来源：' + (srcTag(st.ice.tSrc) || '两家取更低') + '。'
         + '湿滑时你降到 25–40 km/h，那只是减少摔出去的动能，不改变会不会摔：'
@@ -4534,7 +4535,7 @@ function buildTopAlert(){
   
   if(st.freeze && isFinite(st.freeze.min)
      && !(st.ice && st.ice.date && st.ice.date === st.freeze.date)){
-    var md5 = String(st.freeze.date).slice(5).replace('-','/');
+    var md5 = String(st.freeze.date).slice(5);
     
 
     var fzOmOnly = false;
@@ -4570,7 +4571,7 @@ function buildTopAlert(){
         + srcTag(st.freeze.tSrc)
         + (st.freeze.wetSrc === 'om15' || st.freeze.wetSrc === 'qf5'
             ? '（按 ' + (st.freeze.wetSrc === 'qf5' ? '5' : '15') + ' 分钟降水实况）' : ''),
-      t:'凌晨到 09 时最低 ≤−1.5℃（桥面约 ' + (isFinite(st.freeze.bridge) ? sig1(st.freeze.bridge) : '--')
+      t:'凌晨到 09 时最低 ≤-1.5℃（桥面约 ' + (isFinite(st.freeze.bridge) ? sig1(st.freeze.bridge) : '--')
         + '℃），' + fzWetTxt
         + '降速到 25–40 只能减冲击，减不了打滑概率——伸缩缝与隧道口的水膜没有过渡段，也没有反应时间。'
         + '这里不看"当天降水概率"：跨夜的水膜是前一天留下的，概率字段看不出来。'
@@ -4587,7 +4588,7 @@ function buildTopAlert(){
       v:unkDay + ' 最低 ' + sig1(st.unk.lo) + '℃'
         + (isFinite(st.unk.bridge) ? '（桥面约 ' + sig1(st.unk.bridge) + '℃）' : '')
         + '，降水数据缺失，判不了冰',
-      t:'气温落在 −1.5～+1.5℃ 临界区：这一档是否结冰取决于有没有液态水，而和风与 OM 的降水字段都没取到。'
+      t:'气温落在 -1.5～+1.5℃ 临界区：这一档是否结冰取决于有没有液态水，而和风与 OM 的降水字段都没取到。'
         + '不套「按有水侧判冰」——那是拿缺失数据触发红色，红色在这里只留给确定会滑。'
         + '也别把「没红卡」读成「不滑」：临界区凌晨到 08 时，桥面、背阴段与隧道口仍可能挂薄冰，'
         + '出门先直线上试一脚，别在弯里探。' });
@@ -4916,7 +4917,7 @@ function buildSafetyCand(tom, aft){
     for(var k = 0; k < tl.length && extra < want; k++){
       var ds = String(tl[k]).slice(0, 10);
       if(!(ds > lastD)) continue;
-      var tag3 = ds.slice(5).replace('-','/') + ' 清晨';
+      var tag3 = ds.slice(5) + ' 清晨';
       if(extra === 0) cand.push({ tag: tag3, d: ds });
       else add(tag3, ds, true);
       lastD = ds;
@@ -6488,16 +6489,16 @@ function refreshConf(){
       + '℃ 已扣除，判档看的是扣完之后的残差 ' + (r.resid > 0 ? '+' : '') + r.resid.toFixed(1) + '℃）'
     : '';
   if(fe){
-    fe.innerHTML = '<span class="fl">明日日均</span> 五源 <b>' + r.four.toFixed(1) + '</b> vs 模型 <b>'
+    fe.innerHTML = '<span class="fl">明日日均</span> 融合 <b>' + r.four.toFixed(1) + '</b> vs 模型 <b>'
       + r.mdl.toFixed(1) + '</b>'
       + '<span class="fd">ECMWF ' + r.e.toFixed(1) + ' / GRAPES ' + r.g.toFixed(1) + ' · ' + dir
-      + (r.n < 5 ? ' · 五源 ' + r.n + ' 家' : '') + '</span>'
+      + (r.n < 5 ? ' · 融合 ' + r.n + ' 家' : '') + '</span>'
       + '<span class="' + cls + '">' + CONF_TEXT[r.level] + '</span>';
     fe.title = CONF_TIP[r.level] + baseTip;
     fe.style.display = '';
   }
   if(ne){
-    ne.innerHTML = '<span class="fl">明日日均</span> 五源 <b>' + r.four.toFixed(1) + '</b>℃ / 模型 <b>'
+    ne.innerHTML = '<span class="fl">明日日均</span> 融合 <b>' + r.four.toFixed(1) + '</b>℃ / 模型 <b>'
       + r.mdl.toFixed(1) + '</b>℃<span class="fd">' + dir + '</span>'
       + '<span class="' + cls + '">' + CONF_TEXT[r.level] + '</span>';
     ne.title = CONF_TIP[r.level] + baseTip;
@@ -8805,6 +8806,7 @@ function skinVerdict(lo, hi, n){
   if(!isFinite(a) || !isFinite(b)) return null;
   if(a > b){ var t0 = a; a = b; b = t0; }
   var span = b - a, m = (a + b) / 2, B = BODY_REF;
+  m = Math.round(m * 10) / 10;   // 与界面显示同精度，避免显示 28.0 却判成偏凉
   
 
   var multi = isFinite(n) && n >= 2;
@@ -9285,14 +9287,14 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
     + cell('风力', wMain, '级',
            wSub,
            isFinite(spW) && spW >= 8,
-           dW.tip + '；' + (isFinite(medW) ? '约 ' + sig1(medW) + ' km/h' : '') + (isFinite(gInfo.v) ? '，阵风 ' + sig1(gInfo.v) + ' km/h' : '') + '，彩云 km/h 无需换算；全顶风迎面≈' + (isFinite(medW) ? sig0(medW + 55) + ' km/h（55＋风速直加，仅参考）' : '--'))
+           dW.tip + '；' + (isFinite(medW) ? '约 ' + sig1(medW) + ' km/h' : '') + (isFinite(gInfo.v) ? '，阵风 ' + sig1(gInfo.v) + ' km/h' : '') + '；全顶风迎面≈' + (isFinite(medW) ? sig0(medW + 55) + ' km/h（55＋风速直加，仅参考）' : '--'))
     + cell('湿度', isFinite(medH) ? sig0(medH) : '--', '%',
            hSub,
            isFinite(spH) && spH >= 20,
            dH.tip + '；彩云原始 0~1 已 ×100')
     + cell('露点', isFinite(dew) ? sig1(dew) : '--', '℃',
            dSub, dWarn,
-           '融合温湿按 Magnus 折算（折算值，不是实测）；差值＝气温−露点，越小越接近结露；'
+           '融合温湿按 Magnus 折算（折算值，不是实测）；差值＝气温-露点，越小越接近结露；'
            + '骑行迎面风会吹散水汽，主要看停车、等灯、推行')
     + cell('气压', isFinite(medP) ? sig0(medP) : '--', 'hPa',
            isFinite(medP)
@@ -9384,13 +9386,13 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
   if(pvEl){
     var cntOf = function(list){ var n = 0; for(var q = 0; q < list.length; q++){ if(isFinite(list[q])) n++; } return n; };
     var segs = [];
-    segs.push((cntOf(tL) > 1 ? cntOf(tL) + '源中位' : (cntOf(tL) ? '单一来源' : '缺')));
-    segs.push((cntOf(wL) > 1 ? cntOf(wL) + '源中位' : (cntOf(wL) ? '单一来源' : '缺')));
-    segs.push((cntOf(hL) > 1 ? cntOf(hL) + '源中位' : (cntOf(hL) ? '单一来源' : '缺')));
+    segs.push((cntOf(tL) > 1 ? cntOf(tL) + ' 源中位' : (cntOf(tL) ? '单一来源' : '缺')));
+    segs.push((cntOf(wL) > 1 ? cntOf(wL) + ' 源中位' : (cntOf(wL) ? '单一来源' : '缺')));
+    segs.push((cntOf(hL) > 1 ? cntOf(hL) + ' 源中位' : (cntOf(hL) ? '单一来源' : '缺')));
     segs.push((isFinite(dew) ? '折算' : '缺'));
-    segs.push((cntOf(pL) > 1 ? cntOf(pL) + '源中位' : (cntOf(pL) ? '单一来源' : '缺')));
+    segs.push((cntOf(pL) > 1 ? cntOf(pL) + ' 源中位' : (cntOf(pL) ? '单一来源' : '缺')));
     var gTag = isFinite(gInfo.v)
-        ? (gInfo.src === 'om' ? 'OM实测' : (gInfo.src === 'hf' ? '华风实测' : '1.4倍估算'))
+        ? (gInfo.src === 'om' ? 'OM 实测' : (gInfo.src === 'hf' ? '华风实测' : '1.4倍估算'))
         : '缺';
     pvEl.innerHTML = '<span class="b">出处</span> 温 ' + segs[0] + '｜风 ' + segs[1]
       + '｜湿 ' + segs[2] + '｜露点 ' + segs[3] + '｜压 ' + segs[4] + '｜阵风 ' + gTag
@@ -9777,7 +9779,7 @@ function renderSkyCal(){
   var h = '<div class="sv-h"><span class="k">现象阴晴 · 你看到的</span>'
     + '<span class="badge' + ((nBad || _nearCap) ? ' warn' : '') + '">' + a.length + ' 条 · 标 ' + nLab
     + (nLab ? (nBad ? ' · 不符 ' + nBad : ' · 全符') : '')
-    + (_nearCap ? ' · 近上限 ' + a.length + '/300，先导出（没接云端备份）' : '') + '</span></div>';
+    + (_nearCap ? ' · 近上限 ' + a.length + '/300，先导出或存到 GitHub' : '') + '</span></div>';
   for(var j = rows.length - 1; j >= 0; j--){
     var x = rows[j], idx = a.length - rows.length + j;
     var hhmm = String(x.t || '').split(' ')[1] || x.t;   
@@ -10502,7 +10504,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   }
   $('ride-feel').innerHTML = (stack.ride.floored ? '≥' : '') + sig1(rideFeels) + '<small>℃</small>';
   if(stack.ride.floored){
-    $('ride-feel').title = '已触及体感地板（气温 ' + sig1(fuT.v) + '℃ − 8℃）。'
+    $('ride-feel').title = '已触及体感地板（气温 ' + sig1(fuT.v) + '℃ - 8℃）。'
       + '原始叠加值 ' + sig1(stack.ride.rideRaw) + '℃ 已被截断，避免出现失真低温';
   }
   $('daily-feel').innerHTML = sig1(feelBase) + '<small>℃</small>';
@@ -10576,7 +10578,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   $('qw-temp').textContent = sig1(tRaw) + '℃';
   $('qw-hum').textContent  = sig0(hRaw) + '%';
   $('qw-wind').textContent = isFinite(w) ? sig1(w) + ' km/h' : '--';
-  $('qw-wind').title = isFinite(gust) ? '阵风 ' + gustTxt : '风速缺失，阵风不可推算';
+  $('qw-wind').title = isFinite(gust) ? '阵风 ' + gustTxt + '（OM 实测，和风本身无阵风字段）' : '风速缺失，阵风不可推算';
   $('qw-badge').textContent = now.obsTime ? '实况' : '近似';
   $('qw-rain').textContent = isFinite(qwRain) ? (qwRain < 0.1 ? '无雨' : sigRain(qwRain) + ' mm') : '--';
 
@@ -10941,8 +10943,8 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
         if(_oldRain) _oldRain.parentNode.removeChild(_oldRain);
         var _ri = document.createElement('i');
         _ri.className = 'of-rain';
-        _ri.title = '顶部是物理迎风体感；定档依据 = 迎风体感 − 雨扣 ' + sig1(_dEff0) + '℃，穿搭卡按扣后值定档';
-        _ri.textContent = '雨 −' + sig1(_dEff0) + '℃';
+        _ri.title = '顶部是物理迎风体感；定档依据 = 迎风体感 - 雨扣 ' + sig1(_dEff0) + '℃，穿搭卡按扣后值定档';
+        _ri.textContent = '雨 -' + sig1(_dEff0) + '℃';
         _rf0.appendChild(_ri);
       }
       $('today-fit-items').innerHTML = pl.length
@@ -10996,7 +10998,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
           sb.title = '静止算法 comp=0，只留自然风 ' + (isFinite(todayF.qWind) ? sig0(todayF.qWind) + ' km/h' : '未知')
             + '；骑行动态决策按 55 km/h 迎风 +' + sig1(compOf()) + ' km/h 计。'
             + '静止 raw 体感 ' + sig1(ss.staticFeel) + '℃（含云量、湿冷、自然风冷），'
-            + '定档不再叠加 static 的 −1.2℃ 产热惩罚，避免二次惩罚抵消去掉迎风带来的暖差。'
+            + '定档不再叠加 static 的 -1.2℃ 产热惩罚，避免二次惩罚抵消去掉迎风带来的暖差。'
             + '两种算法档位差 ' + dRank + ' 档。这套算法只读过今日融合日均，不回写 band、不计入档案；'
             + '不对建筑、采暖、着装场景做任何假设，只回答"同一份户外实况下，不套迎风会怎样"';
         } else {
@@ -11237,7 +11239,7 @@ function tickCache(){
   var t = new Date(_fetchedAt), hh = t.getHours(), mm = t.getMinutes();
   var m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
   bm.textContent = hh + ':' + (mm < 10 ? '0' : '') + mm + ' · '
-                 + (left > 0 ? '缓存 ' + m + ':' + (s < 10 ? '0' : '') + s : '可刷新');
+                 + (left > 0 ? (m > 0 ? '缓存 ' + m + ' 分 ' + (s < 10 ? '0' : '') + s + ' 秒' : '缓存 ' + s + ' 秒') : '可刷新');
   if(btn){
     btn.classList.toggle('cache', left > 0);
     btn.classList.toggle('stale', left === 0);
@@ -11300,7 +11302,7 @@ function fillDay(dom, d, label, omDaily, omDailyCached, cyDaily, hf, fuIn){
 
   dom.weather.textContent = wx;
   dom.hum.textContent = (isFinite(fuHum.v) ? '湿度 ' + sig0(fuHum.v) + ' %（日均）' : '湿度 --');
-  if(dom.weather) dom.weather.title = '天气现象取五源文本多数，与云量不是同一指标';
+  if(dom.weather) dom.weather.title = '天气现象取多源文本多数，与云量不是同一指标';
 
   if(dom.wind){
     if(isFinite(fu.qWind)){
@@ -11497,7 +11499,7 @@ function fillDay(dom, d, label, omDaily, omDailyCached, cyDaily, hf, fuIn){
     
 
     var rainHtml = (isFinite(dEffShow) && dEffShow > 0.05)
-      ? ' <i class="of-rain">雨扣 −' + sig1(dEffShow) + '</i>' : '';
+      ? ' <i class="of-rain">雨扣 -' + sig1(dEffShow) + '</i>' : '';
     if(rainHtml) dom.ride.insertAdjacentHTML('beforeend', '　' + rainHtml);
   }
   dom.upper.innerHTML =
@@ -11561,7 +11563,7 @@ function fillDay(dom, d, label, omDaily, omDailyCached, cyDaily, hf, fuIn){
 
 
 function fmtTerm(v, why){
-  var num = (v === 0 ? '0.0' : sig1(v)) + ' ℃';
+  var num = (v === 0 ? '0.0' : sig1(v)) + '℃';
   var tag = '';
   var w = String(why || '');
   if(w.indexOf('降水') >= 0) tag = '降水';
@@ -11592,7 +11594,7 @@ function restoreOutdoorView(){
   var i = lastCorrInput;
   if(!i) return;
   var s = computeFeelStack(i.t, i.h, i.w, i.hf, i.text, compOf(), i.siteHum);
-  if($('cor-static')) $('cor-static').textContent = sig1(s.staticFeel) + ' ℃';
+  if($('cor-static')) $('cor-static').textContent = sig1(s.staticFeel) + '℃';
   setCloudRow(s.cloud);
   if($('cor-wet'))    $('cor-wet').textContent    = fmtTerm(s.wet.v, s.wet.why);
   if($('cor-wind'))   $('cor-wind').textContent   = fmtTerm(s.wind.v, s.wind.why);
@@ -11779,9 +11781,9 @@ function renderHeroSay(t, stack, o0, hf, cyDaily, obs, todayF){
     }
   }catch(e){}
   if(anchorState() === 'site_single'){
-    diagLine = diagLine ? diagLine + ' · 只有单站点实况' : '只有单站点实况';
+    diagLine = diagLine ? diagLine + ' · 锚点仅单站点' : '锚点仅单站点';
   } else if(anchorState() === 'site_nmc'){
-    diagLine = diagLine ? diagLine + ' · 只有国家站实测' : '只有国家站实测';
+    diagLine = diagLine ? diagLine + ' · 锚点仅国家站' : '锚点仅国家站';
   } else if(anchorState() === 'site_grid'){
     diagLine = diagLine ? diagLine + ' · 无站点，仅格点源' : '无站点，仅格点源';
   }
@@ -11922,7 +11924,7 @@ function renderCompare(ctx){
   var tWxOk = !!(text && SKY5[text]);
   $('cmp-t-wx').textContent   = tWxOk ? text : ((today && today.textDay) ? today.textDay : '--');
   $('cmp-t-wx').title = tWxOk ? '实况 · 云量裁决（与首屏同一来源）'
-                              : '日级预报 · 五源文本多数（此刻云量不可用）';
+                              : '日级预报 · 多源文本多数（此刻云量不可用）';
   $('cmp-t-air').textContent  = tc ? (sig0(tc.min) + '–' + sig0(tc.max) + '℃') : '--';
   
 
@@ -11933,7 +11935,7 @@ function renderCompare(ctx){
       + '20:30 之后的降温不计入；风速为逐时小时均值，短时阵风未计入'
                                 : '明天日均体感（逐时不足，退回日均）';
   $('cmp-m-wx').textContent   = (tom && tom.textDay) ? tom.textDay : '--';
-  $('cmp-m-wx').title = '日级预报 · 五源文本多数（明日没有此刻实况可用）';
+  $('cmp-m-wx').title = '日级预报 · 多源文本多数（明日没有此刻实况可用）';
   $('cmp-m-air').textContent  = mc ? (sig0(mc.min) + '–' + sig0(mc.max) + '℃') : '--';
 
   
@@ -12264,7 +12266,7 @@ function dayOutfit(rideT, hum, text, rainPct, speed, act, dateKey, opts){
 
   var fix = [];
   if(deltaEff > 0.05){
-    fix.push('雨扣 −' + sig1(deltaEff) + '℃'
+    fix.push('雨扣 -' + sig1(deltaEff) + '℃'
       + (opts.rainMmSrc === 'proxy_lower'
           ? '（明日有雨的下限档 0.1 mm/h，保守取最小）'
           : (isFinite(rEff) && rEff > 0 ? '（雨强 ' + sig1(rEff) + ' mm/h，湿态 ' + (opts.wetState ? '是' : '否') + '）' : '')));
@@ -12373,7 +12375,7 @@ function dayOutfit(rideT, hum, text, rainPct, speed, act, dateKey, opts){
     
 
     var rCold = rT - gain;   
-    fix.push('定档 ' + sig1(rT) + '℃（已扣骑行产热 −1.0）'
+    fix.push('定档 ' + sig1(rT) + '℃（已扣骑行产热 -1.0）'
       + (isFinite(rCold) ? '｜不含产热 ' + sig1(rCold) + '℃（含雨扣，物理下限）' : '')
       + ' → 按 ' + sig1(rT) + '℃ 落 ' + (rT < 4 ? '严寒档（<4℃）' : '冷档（4–8℃）') + '：中层要到 T棉 这档，'
       + '你现在是 ' + (midOk ? 'T棉，已达档' : (mid || '无中层') + '，偏薄')
@@ -12627,7 +12629,7 @@ function renderDrop(daily, omDaily, cyDaily, hf){
       if(tip){ tip.className = 'cor-chips'; tip.innerHTML = '<span class="cf c-a">日均降温 <b>' + sig1(worst) + '℃</b> · 未到 6℃ 强降温线</span>'; }
     } else {
       if(badge) badge.textContent = '平稳';
-      if(tip){ tip.className = 'cor-chips'; tip.innerHTML = '<span class="cf c-b">两日小幅波动 · 出门前复核一次</span>'; }
+      if(tip){ tip.className = 'cor-chips'; tip.innerHTML = '<span class="cf c-b">出门前复核一次</span>'; }
     }
   } else if(worst >= 8){
     if(badge){ badge.textContent = '断崖'; badge.className = 'chip cold'; }
@@ -12790,7 +12792,7 @@ function coldDayLabel(dateStr, idx){
   if(idx === 0) return '今天';
   if(idx === 1) return '明天';
   if(idx === 2) return '后天';
-  return String(dateStr).slice(5).replace('-', '/');
+  return String(dateStr).slice(5);
 }
 
 
@@ -12843,14 +12845,14 @@ function renderColdEvent(daily, omDaily, cyDaily, hf, qh24){
     var dtxt = '';
     if(j > 0){
       var dd = days[j - 1].max - d.max;
-      if(Math.abs(dd) >= 0.5) dtxt = (dd > 0 ? '−' : '+') + sig1(Math.abs(dd)) + '°';
+      if(Math.abs(dd) >= 0.5) dtxt = (dd > 0 ? '-' : '+') + sig1(Math.abs(dd)) + '℃';
     }
     cells += '<div class="cb' + (d.trend ? ' trend' : '') + '">'
       + '<div class="cb-bar"><i style="top:' + Math.max(0, Math.min(H, top)).toFixed(1)
       + 'px;height:' + Math.max(2, hgt).toFixed(1) + 'px"></i></div>'
       + '<div class="cb-d">' + esc(coldDayLabel(d.date, j)) + '</div>'
-      + '<div class="cb-v">' + sigT(d.max) + '°</div>'
-      + '<div class="cb-l">低 ' + sigT(d.min) + '°</div>'
+      + '<div class="cb-v">' + sigT(d.max) + '℃</div>'
+      + '<div class="cb-l">最低 ' + sigT(d.min) + '℃</div>'
       + '<div class="cb-dt">' + dtxt + '</div>'
       + '</div>';
   }
@@ -12866,7 +12868,7 @@ function renderColdEvent(daily, omDaily, cyDaily, hf, qh24){
   if(tipEl){
     var tips = [];
     if(ev.trendLow){
-      tips.push('趋势段还有更冷：<b>' + esc(ev.trendLow.date.slice(5).replace('-', '/')) + ' 最低 '
+      tips.push('趋势段还有更冷：<b>' + esc(ev.trendLow.date.slice(5)) + ' 最低 '
         + sig1(ev.trendLow.min) + '℃</b>，比这张卡的过程最低再低 '
         + sig1(ev.tmin - ev.trendLow.min) + '℃。和风与彩云日预报只到 3 天，这天只有 OM 单一来源，'
         + '所以不并进"峰谷摆幅"与"24h 降幅"，只作方向看；那天清晨按更低一档准备');
@@ -12881,7 +12883,7 @@ function renderColdEvent(daily, omDaily, cyDaily, hf, qh24){
   var dv24 = $('cold-d24');
   if(dv24){
     if(isFinite(ev.d24) && ev.d24 >= 0.5){
-      dv24.textContent = '−' + sig1(ev.d24) + '℃';
+      dv24.textContent = '-' + sig1(ev.d24) + '℃';
       dv24.className = 'ck-v cold';
       dv24.title = ev.basis === 'hour'
         ? '和风逐时序列中，任意 24 小时内最大的跌幅，含发生时刻'
@@ -12931,10 +12933,13 @@ function renderColdEvent(daily, omDaily, cyDaily, hf, qh24){
   
   var say = $('cold-say');
   if(say){
-    var s = days[ev.peak].date.slice(5).replace('-', '/') + ' 暖峰 ' + sig1(days[ev.peak].max) + '℃'
-          + ' → ' + days[ev.trough].date.slice(5).replace('-', '/') + ' 低至 ' + sig1(ev.tmin) + '℃'
-          + '，' + (ev.trough - ev.peak + 1) + ' 天累计 −' + sig1(ev.sum) + '℃';
-    if(isFinite(ev.d24) && ev.d24 >= 0.5) s += '，24h 最大 −' + sig1(ev.d24) + '℃';
+    var s = (ev.trough === ev.peak)
+          ? (days[ev.peak].date.slice(5) + ' 单日 ' + sig1(days[ev.peak].max) + '℃ → 最低 ' + sig1(ev.tmin) + '℃'
+             + '，同日峰谷差 -' + sig1(ev.sum) + '℃（含日较差，不是过程降温）')
+          : (days[ev.peak].date.slice(5) + ' 暖峰 ' + sig1(days[ev.peak].max) + '℃'
+             + ' → ' + days[ev.trough].date.slice(5) + ' 低至 ' + sig1(ev.tmin) + '℃'
+             + '，' + (ev.trough - ev.peak + 1) + ' 天累计 -' + sig1(ev.sum) + '℃');
+    if(isFinite(ev.d24) && ev.d24 >= 0.5) s += '，24h 最大 -' + sig1(ev.d24) + '℃';
     say.textContent = s;   
   }
 
@@ -12946,7 +12951,7 @@ function renderColdEvent(daily, omDaily, cyDaily, hf, qh24){
     if(f && f.part && f.band && f.band !== '--'){
       fitBox.style.display = '';
       var fitWrap = document.getElementById('cold-fold'); if(fitWrap) fitWrap.style.display = '';
-      fitBox.innerHTML = '谷值时段（' + esc(days[ev.trough].date.slice(5).replace('-', '/')) + ' 清晨）骑行体感 <b>'
+      fitBox.innerHTML = '谷值时段（' + esc(days[ev.trough].date.slice(5)) + ' 清晨）骑行体感 <b>'
         + sig1(ev.rideTrough) + '℃</b>'
         + (ev.troughSrc === 'fuse' ? '' : (ev.troughSrc === '830' ? '（8:30 单点补位）'
             : (ev.troughSrc === 'day' ? '（日值补位，逐时不可用）' : '（无逐时）')))
@@ -14591,9 +14596,9 @@ function runSelfCheckInner(){
     }catch(e){ return false; }
   })());
 
-  t('擦零不显示负号：−0.04 读作 0.0', (function(){
+  t('擦零不显示负号：-0.04 读作 0.0', (function(){
     return sig1(-0.04) === '0.0' && sigT(-0.04) === '0.0' && negDash(-0.04) === '0.0'
-        && negDash(-2.3) === '−2.3' && sigT(-1.6) === '-2';
+        && negDash(-2.3) === '-2.3' && sigT(-1.6) === '-2';
   })());
 
   t('degReason：华风纯配额 + 逐时单独失败 记 quota，不记 fail', (function(){
@@ -16071,17 +16076,15 @@ function renderThreeDayFit(daily, omDaily, cyDaily, hf){
     
 
 
-    var showA = (oA.picks && isFinite(oA.picks.teff))
-        ? (oA.picks.teff - (isFinite(oA.picks.gain) ? oA.picks.gain : 0)) : rA830;
-    var showL = (oL.picks && isFinite(oL.picks.teff))
-        ? (oL.picks.teff - (isFinite(oL.picks.gain) ? oL.picks.gain : 0)) : stL.ride.rideFeels;
+    var showA = isFinite(rA830) ? rA830 : NaN;            /* 左列＝出门时段最冷体感，不用选件温区中心代 */
+    var showL = isFinite(stL.ride.rideFeels) ? stL.ride.rideFeels : NaN;
     var rainA = isFinite(rA830 - showA) ? (rA830 - showA) : 0;
     var rainL = isFinite(stL.ride.rideFeels - showL) ? (stL.ride.rideFeels - showL) : 0;
 
     picked.push({ d: d, a: oA, l: oL, stA: stA, stL: stL, rA: rA830, show: showA });
 
     html += '<div class="f3-row">'
-      + '<div class="f3-d">' + labels[i] + '<em>' + esc(d.date.slice(5).replace('-', '/')) + '</em></div>'
+      + '<div class="f3-d">' + labels[i] + '<em>' + esc(d.date.slice(5)) + '</em></div>'
       + '<div class="f3-b" title="出门时段 8:30–20:30 最冷点，体感 ' + sig1(showA) + '℃'
       +   (rainA > 0.05 ? '（已扣雨 ' + sig1(rainA) + '℃）' : '') + '">'
       
@@ -16116,13 +16119,13 @@ function renderThreeDayFit(daily, omDaily, cyDaily, hf){
       var txt = '', cls = '';
       if(rkB === rkA){
         var nm = A0.a.name || A0.a.band;
-        txt = '今明同为「' + nm + '」档' + (dtxt ? '，明天出门体感再低 ' + dtxt + '℃' : '');
+        txt = '今明同为「' + nm + '」档' + (dtxt ? '，出门体感差 ' + dtxt + '℃（明天更' + (dB >= dA ? '高' : '低') + '）' : '');
         if(dtxt && parseFloat(dtxt) < 0.5) txt = '今明同为「' + nm + '」档，出门体感基本持平';
       }else if(rkB > rkA){
-        txt = '明天升温 ' + (rkB - rkA) + ' 档（' + (B0.a.name || B0.a.band) + '）' + (dtxt ? '，体感高 ' + dtxt + '℃' : '');
+        txt = '明天档位升 ' + (rkB - rkA) + ' 档（' + (B0.a.name || B0.a.band) + '）' + (dtxt ? '，出门体感却更' + (dB >= dA ? '高 ' : '低 ') + dtxt + '℃' : '');
         cls = 'warm';
       }else{
-        txt = '明天降温 ' + (rkA - rkB) + ' 档（' + (B0.a.name || B0.a.band) + '）' + (dtxt ? '，体感低 ' + dtxt + '℃' : '');
+        txt = '明天档位降 ' + (rkA - rkB) + ' 档（' + (B0.a.name || B0.a.band) + '）' + (dtxt ? '，出门体感更' + (dB >= dA ? '高 ' : '低 ') + dtxt + '℃' : '');
         cls = 'cold';
       }
       cc.textContent = txt;
@@ -16820,7 +16823,7 @@ function renderTomAudit(picked){
     }
     if(baseDk && isFinite(baseF) && isFinite(F)){
       var dT = F - baseF;
-      var mmdd = baseDk.slice(5).replace('-', '/');
+      var mmdd = baseDk.slice(5);
       var cmpTxt;
       if(dT <= -1.5){
         cmpTxt = '较 ' + mmdd + ' 冷 ' + sig1(-dT) + '℃（'
@@ -18515,7 +18518,7 @@ function dayRainBarHTML(rows, nowHour){
     bar += '<span class="' + cls.trim() + '" title="' + pad2(r.hour) + ' 时 · '
         + (isFinite(mm) && mm >= 0 ? sigRain(mm) + ' mm/h' : '--')
         + ' · ' + rainMagFull(mm)
-        + ' · 概率 ' + (isFinite(rowPop(r)) ? sig0(rowPop(r)) + '%' : '--') + '">'
+        + ' · 概率 ' + (isFinite(rowPop(r)) && rowPop(r) >= 0 ? sig0(rowPop(r)) + '%' : '--') + '">'
         + rainMag(mm) + '</span>';
   }
   return '<div class="dayrain"><div class="bar">' + bar + '</div>'
@@ -19486,8 +19489,8 @@ function renderCorr(t, h, w, hf, text){
   setCloudRow(ct);
   $('cor-wet').textContent   = fmtTerm(wt.v, wt.why);
   $('cor-wind').textContent  = fmtTerm(dt.v, dt.why);
-  $('cor-static').textContent = sig1(st.staticFeel) + ' ℃';
-  $('cor-ride').textContent   = sig1(st.ride.rideFeels) + ' ℃';
+  $('cor-static').textContent = sig1(st.staticFeel) + '℃';
+  $('cor-ride').textContent   = sig1(st.ride.rideFeels) + '℃';
   $('cor-cloud').title = ct.why;
   $('cor-wet').title   = wt.why + (wt.siteHum ? '　站点 ' + sig0(wt.humUsed) + '%' : '');
   $('cor-wind').title  = dt.why + (isFinite(w) && w > 0 ? '　实况风 ' + sig0(w) + ' km/h（' + windScaleOf(w) + ' 级），迎面等效 ' + sig0(w + comp) + ' km/h（' + windScaleOf(w + comp) + ' 级）' : '');
@@ -19502,7 +19505,7 @@ function renderCorr(t, h, w, hf, text){
   paintWetChip(wt);
 
   var isNight = (st.isDay === false);
-  var cfWet = '<span class="cf c-b">湿冷 <b>−1.5 封顶</b> ≤12℃</span>';
+  var cfWet = '<span class="cf c-b">湿冷 <b>-1.5 封顶</b> ≤12℃</span>';
   
 
 
@@ -19590,7 +19593,7 @@ function renderFuse(fuT, fuH, fuW, fuRain, qwT, cyT, omT, omRainNow, hfT, fuMain
   setSrcSt('qw-badge',
     window.__arcNowFilled ? 'warn' : (fm.status.qw === 'out' ? 'warn' : (fm.status.qw === 'miss' ? 'warn' : 'ok')),
     window.__arcNowFilled ? '档案补 · 不计源'
-      : (fm.status.qw === 'out' ? '离群已剔' : (fm.status.qw === 'miss' ? '缺失' : '准 · 权重 ' + wTxt(fm, 'qw'))));
+      : (fm.status.qw === 'out' ? '离群已剔' : (fm.status.qw === 'miss' ? (window.__nowFallback ? '代 · 站网' : '缺失') : '准 · 权重 ' + wTxt(fm, 'qw'))));
   setSrcSt('om-badge', fm.status.om === 'miss' ? 'warn' : 'ok',
     fm.status.om === 'miss' ? '缺失' : '仅算 Δ');
   setSrcSt('cy-badge', fm.status.cy === 'out' ? 'warn' : (fm.status.cy === 'miss' ? 'warn' : 'ok'),
@@ -19647,7 +19650,7 @@ function renderFuse(fuT, fuH, fuW, fuRain, qwT, cyT, omT, omRainNow, hfT, fuMain
   } else {
     $('fu-mode').title = '';
   }
-  $('fu-t').textContent = isFinite(fuT.v) ? sig1(fuT.v) + ' ℃' : '--';
+  $('fu-t').textContent = isFinite(fuT.v) ? sig1(fuT.v) + '℃' : '--';
 
   
 
@@ -19666,12 +19669,12 @@ function renderFuse(fuT, fuH, fuW, fuRain, qwT, cyT, omT, omRainNow, hfT, fuMain
     }
     if(!parts.length){
       el.textContent = '偏差方向：暂无满 8 笔的源' + (lacking.length ? '（' + lacking.join('，') + '）' : '');
-      el.title = '带符号偏差＝Σ(预报−实况)/笔数，满 8 笔才评估。样本一少符号会翻，不给结论。';
+      el.title = '带符号偏差＝Σ(预报-实况)/笔数，满 8 笔才评估。样本一少符号会翻，不给结论。';
       return;
     }
     el.textContent = '偏差方向 ' + parts.join('，')
       + (lacking.length ? '｜未满 8 笔：' + lacking.join('，') : '');
-    el.title = '带符号偏差＝Σ(预报−实况)÷笔数，正=报得偏暖、负=偏冷。'
+    el.title = '带符号偏差＝Σ(预报-实况)÷笔数，正=报得偏暖、负=偏冷。'
       + 'OM 那一项就是「明天」气温区间订正的平移量：|偏差|≥1℃ 且样本≥8 才启用，否则区间保持原样。';
   })();
 
@@ -19681,7 +19684,7 @@ function renderFuse(fuT, fuH, fuW, fuRain, qwT, cyT, omT, omRainNow, hfT, fuMain
   else $('fu-delta').textContent = oknum(fm.delta)
     ? (fm.delta >= 0 ? '+' : '') + sig1(fm.delta) + ' ℃'
     : (fm.status && fm.status.om === 'miss' ? 'OM 缺失·不计' : '--');
-  $('fu-delta').title = 'Δ = OM 模型值 − 观测加权值；OM 缺失时不计算，融合值只由和风/彩云/华风决定';
+  $('fu-delta').title = 'Δ = OM 模型值 - 观测加权值；OM 缺失时不计算，融合值只由和风/彩云/华风决定';
 
   var badge = $('fuse-badge');
   if(fm.level === 'insufficient' && window.__arcNowFilled){ badge.textContent = '档案回填 · 源不足'; badge.className = 'badge warn'; }
@@ -20007,7 +20010,7 @@ function wardNoteHtml(role, id){
     +   '<label class="wn-f"><span>面料成分</span><input class="wn-in wn-fab" value="' + esc(mt.fab || '') + '" placeholder="如 涤纶 92% 氨纶 8%"></label>'
     +   '<label class="wn-f"><span>克重</span><input class="wn-in wn-gsm" value="' + esc(mt.gsm || '') + '" placeholder="如 200g/m²"></label>'
     + '</div>'
-    + '<label class="wn-f solo"><span>实测体感</span><input class="wn-in wn-feel" value="' + esc(mt.feel || '') + '" placeholder="如 −5℃ 骑行 20 分钟不冷"></label>'
+    + '<label class="wn-f solo"><span>实测体感</span><input class="wn-in wn-feel" value="' + esc(mt.feel || '') + '" placeholder="如 -5℃ 骑行 20 分钟不冷"></label>'
     + '<label class="wn-f solo"><span>什么天气穿它 · 显示在今日/明日卡</span><input class="wn-in wn-say" value="' + esc(wardNoteOf(role, id)) + '" placeholder="如 零下无风干冷"></label>'
     + '<div class="wn-btn"><b data-noteclose="1">取消</b>'
     + '<b class="ok" data-notesave="' + role + '|' + id + '">保存</b></div>'
@@ -20212,7 +20215,10 @@ function wardRangeText(ok){
 
   var lo = num(o.minT, NaN), hi = num(o.maxT, NaN);
   if(!isFinite(lo) && !isFinite(hi)) return '未设';
-  if(isFinite(lo) && isFinite(hi)) return sig1(lo) + '–' + sig1(hi) + '℃';
+  if(isFinite(lo) && isFinite(hi)){
+    if(Math.abs(hi - lo) < 0.05) return sig1(lo) + '℃';
+    return sig1(lo) + ((lo < 0 || hi < 0) ? ' ~ ' : '–') + sig1(hi) + '℃';
+  }
   if(isFinite(lo)) return '≥' + sig1(lo) + '℃';
   return '≤' + sig1(hi) + '℃';
 }
@@ -21879,7 +21885,7 @@ function wardClimb(node, box, attr){
 function wardDateLabel(dateKey){
   var t = ymd(new Date());
   var d = new Date(dateKey + 'T12:00:00');
-  var md = (d.getMonth() + 1) + '/' + d.getDate();
+  var md = (d.getMonth() + 1) + '-' + d.getDate();
   var wd = '日一二三四五六'.charAt(d.getDay());
   return md + ' 周' + wd;
 }
@@ -22223,7 +22229,7 @@ function renderWardPanel(){
         + ' · ' + (it.okSrc === 'fit' ? '收窄生效' : (it.okSrc === 'fit+' ? '实穿放宽' : (it.okSrc === 'manual' ? '手填' : '先验'))) + '</span>'
         + '<span class="ward-c">' + c + ' 次</span>'
         + '<span class="wctl">'
-        + '<b data-r="' + role + '" data-i="' + it.id + '" data-d="0">−</b>'
+        + '<b data-r="' + role + '" data-i="' + it.id + '" data-d="0">-</b>'
         + '<b data-r="' + role + '" data-i="' + it.id + '" data-d="1">+</b>'
         + '</span>'
         + '<b class="wdel" data-delask="' + role + '|' + it.id + '">×</b>'
@@ -22743,19 +22749,19 @@ function toTopGo(){
 
 (function(){
   var HELP = {
-    ride:{t:'迎风体感',b:'<b>骑在车上</b>时的等效温度，决定你穿什么。它等于「静止体感 − 迎面风那一刀」，通常比气温低 3–6 度。<br><br>风冷 <span class="num">↓3.1℃</span> 读作「降低了 3.1 度」，<b>不是零下</b>；真零下会在大数字上直接显示负数。<br><br>迎面风按 55 km/h 折算成 19.5 km/h 等效风速：基础扣 1 度起、封顶 5 度，气温越低咬得越狠（以 6℃ 为标定点，每降 1 度系数加 0.12）。<br><br>地板：不会低于「气温 − 8℃」，防止分项叠加算出「气温 0℃ 体感 −8.5℃」这种失真值。'},
-    still:{t:'静止体感',b:'<b>停下来站着</b>时的体感：等灯、下车、进屋前。<br><br>它 = 气温 + 云量项 + 湿冷项 + 自然风项，四项都是减分——天晴不会让体感高于气温，太阳晒那点热衣服一挡就没了。<br><br>「比气温 <span class="num">↓2.0℃</span>」是这四项加起来的结果，不是单独某一项。<br><br>云量缺失时按阴天 <b>−2.0</b> 保守算：偏冷最多多穿一件，偏暖就是少穿，而少穿在 55 km/h 上是失温。'},
+    ride:{t:'迎风体感',b:'<b>骑在车上</b>时的等效温度，决定你穿什么。它等于「静止体感 - 迎面风那一刀」，通常比气温低 3–6 度。<br><br>风冷 <span class="num">↓3.1℃</span> 读作「降低了 3.1 度」，<b>不是零下</b>；真零下会在大数字上直接显示负数。<br><br>迎面风按 55 km/h 折算成 19.5 km/h 等效风速：基础扣 1 度起、封顶 5 度，气温越低咬得越狠（以 6℃ 为标定点，每降 1 度系数加 0.12）。<br><br>地板：不会低于「气温 - 8℃」，防止分项叠加算出「气温 0℃ 体感 -8.5℃」这种失真值。'},
+    still:{t:'静止体感',b:'<b>停下来站着</b>时的体感：等灯、下车、进屋前。<br><br>它 = 气温 + 云量项 + 湿冷项 + 自然风项，四项都是减分——天晴不会让体感高于气温，太阳晒那点热衣服一挡就没了。<br><br>「比气温 <span class="num">↓2.0℃</span>」是这四项加起来的结果，不是单独某一项。<br><br>云量缺失时按阴天 <b>-2.0</b> 保守算：偏冷最多多穿一件，偏暖就是少穿，而少穿在 55 km/h 上是失温。'},
     wear:{t:'今日穿搭',b:'定档看的是<b>骑行体感，不是气温</b>。气温 8℃ 干燥，和气温 8℃ 湿冷加风，穿的不是一套。<br><br>六档：&lt;4 严寒 / 4–8 冷 / 8–12 凉 / 12–16 微凉 / 16–20 舒适 / ≥20 暖。<br><br>雨强会换算成降温量直接加进定档温度，单次封顶 <span class="num">6.0</span>，与湿冷扣合计封 <span class="num">7.5</span>，防止两个惩罚叠爆。雨停后不会立刻变干，仍按 0.1 mm/h 计。<br><br>外壳不由温度决定，取你穿得最多的那件。'},
     rain:{t:'通勤窗口雨量',b:'出门窗口每小时的雨量，单位 mm/h。<br><br><b>只显示不扣温</b>：雨扣已经在穿搭定档那一步算过了。这里再扣一次，同一场雨会被算两遍，衣服就多穿一档。<br><br>一个物理量只在一处生效——否则改一处，另一处的结果会悄悄变，而且没人知道。'},
     hour:{t:'今天 08–20 时逐时',b:'你今天在路上的这段时间，逐小时怎么变。<br><br>看三件事：哪一小时最低（决定穿多厚）、哪一小时有雨（要不要带雨具）、拐点在哪（早上穿的到中午还合不合适）。'},
-    safe:{t:'安全红档',b:'只管两件事：路面<b>会不会结冰</b>、会不会结霜。不论舒适，只论摔倒。<br><br>取凌晨 00–09 时最低气温（双源取更冷一侧，不取均值）：<br>· <b>≤ −1.5℃</b> 确定报<br>· <b>−1.5 ～ +1.5℃</b> 灰区：取决于地面有没有水，数据不足时不硬判<br>· <b>&gt; +1.5℃</b> 不报<br><br>桥面悬空更冷，按「气温 − 2.0」单独算。<b>红色只给确定会滑</b>，预判一律琥珀——红色一旦滥用就不再是信号。'},
+    safe:{t:'安全红档',b:'只管两件事：路面<b>会不会结冰</b>、会不会结霜。不论舒适，只论摔倒。<br><br>取凌晨 00–09 时最低气温（双源取更冷一侧，不取均值）：<br>· <b>≤ -1.5℃</b> 确定报<br>· <b>-1.5 ～ +1.5℃</b> 灰区：取决于地面有没有水，数据不足时不硬判<br>· <b>&gt; +1.5℃</b> 不报<br><br>桥面悬空更冷，按「气温 - 2.0」单独算。<b>红色只给确定会滑</b>，预判一律琥珀——红色一旦滥用就不再是信号。'},
     nmc:{t:'官方校核',b:'中央气象台官方日预报与预警，<b>只读</b>：不进权重、不扣温度、不改任何逐时数据。<br><br>它的价值是给你一个<b>独立参照</b>：融合结果和官方差得远时，你能看见这件事，然后自己判断信谁。<br><br>定位城市没有对应国家站时整卡隐藏——不显示比显示错的好。'},
     dry:{t:'晾晒',b:'今天适不适合晾衣服：日照时长、连续晴窗、蒸发条件三档。<br><br>和穿搭没有直接关系，但湿冷天衣服晾不干，第二天就没有干爽的打底可穿。<br><br>数据走独立的第三条请求，它挂了只影响这张卡，上面任何东西都不动。'},
     tom:{t:'明日穿什么',b:'明天的早晚和日间<b>分开给</b>，因为你可能早出晚归，两个时段的体感不是一回事。<br><br>底下「取值依据」交代结论是哪几个数推出来的——觉得结论不对，先看依据，多半能看出是哪一项拖偏了。<br><br>明日恒定按骑行口径，不会因为「明天可能不骑」换成步行。<br><br>标题右边那个胶囊是<b>全天最低–最高</b>，含夜间与清晨，不是只在出门那两小时。'},
     hour8:{t:'明早出门前 8 小时',b:'未来八小时的逐时走势。<br><br>右上角「8h 4.4–9.3℃」是这八个钟头自己的最低–最高，不是今明全天的极值。<br><br>用来判断「现在出门，回来的时候会不会变天」。比全天逐时更聚焦眼前这半天有没有拐点。'},
-    four:{t:'五源综合研判',b:'五个源位不是并列投票，排序按「站多 + 离定位近」排他，不按厂商：<br>· 中央气象台国家站 <b>锚</b> — 真站点实测，基准权重 2.5，负责定锚<br>· 华风 <b>校</b> — 城市/区级站，1.5，可与国家站一起定锚<br>· 和风 <b>准</b> — 1 km 融合格点，1.2，定基调<br>· 彩云 <b>校</b> — 雷达+站同化格点，1.0<br>· Open-Meteo <b>偏移</b> — 纯模式，只算 Δ，<b>不投票</b><br><br>计票的只有前四个（国家站/华风/和风/彩云），OM 不进票，所以「可用源」按五位算、「投票源」按四位算。实际权重再按各源历史误差在基准 ×0.7–1.3 之间浮动。<br><br>Δ 在两张卡里方向相反（融合卡是「模型 − 观测」，明日对比卡反过来），读之前先看它在哪张卡。'},
-    cold:{t:'降温过程',b:'未来五天的冷空气有多强：24h 最大降幅、峰谷摆幅、过程最低、锋面最大风。<br><br>寒潮按国标：<b>48h 内最低气温降 ≥8℃ 且最低 ≤4℃</b>，两条同时满足。还要 850hPa 冷平流 ≤ −3℃/24h 作旁证——地面降温可能只是本地辐射，冷空气真正的信号在高空。<br><br>数据不够整块不出，不给你半真的数。'},
-    cmp:{t:'今明对照',b:'今天和明天的<b>出门时段最冷体感</b>，同一口径并排比。<br><br>只在你可能在路上的时间窗口里找最冷，不看凌晨极值——那时候你不在路上，看了只会让你多穿一件。<br><br><b>「五源 vs 模型」那行</b>：五源是四家预报加站点合成，模型是 ECMWF 和 GRAPES 两家的日均。两个体系差多少，直接印在上面。<br><br>右边那个徽章（<b>定档稳 / 留余量 / 建议复核</b>）判的<b>不是</b>这个差值本身。模型自己就常年偏冷或偏暖——成都这边实测 Open-Meteo 偏低 2.4℃，差值天天顶在 2℃ 上下，拿它直接判等于天天报警。所以先把这个常态偏差扣掉，扣完还剩多少才拿来判：<br>· 残差 1℃ 以内 = 定档稳<br>· 1 到 2℃ = 留余量<br>· 超过 2℃，或者两个模型自己差得也多（≥1.5℃ 留余量、≥3℃ 复核）= 建议复核<br><br>这三档<b>不改任何一个数字</b>，只提示你要不要多留一手。'},
+    four:{t:'五源综合研判',b:'五个源位不是并列投票，排序按「站多 + 离定位近」排他，不按厂商：<br>· 中央气象台国家站 <b>锚</b> — 真站点实测，基准权重 2.5，负责定锚<br>· 华风 <b>校</b> — 城市/区级站，1.5，可与国家站一起定锚<br>· 和风 <b>准</b> — 1 km 融合格点，1.2，定基调<br>· 彩云 <b>校</b> — 雷达+站同化格点，1.0<br>· Open-Meteo <b>偏移</b> — 纯模式，只算 Δ，<b>不投票</b><br><br>计票的只有前四个（国家站/华风/和风/彩云），OM 不进票，所以「可用源」按五位算、「投票源」按四位算。实际权重再按各源历史误差在基准 ×0.7–1.3 之间浮动。<br><br>Δ 在两张卡里方向相反（融合卡是「模型 - 观测」，明日对比卡反过来），读之前先看它在哪张卡。'},
+    cold:{t:'降温过程',b:'未来五天的冷空气有多强：24h 最大降幅、峰谷摆幅、过程最低、锋面最大风。<br><br>寒潮按国标：<b>48h 内最低气温降 ≥8℃ 且最低 ≤4℃</b>，两条同时满足。还要 850hPa 冷平流 ≤ -3℃/24h 作旁证——地面降温可能只是本地辐射，冷空气真正的信号在高空。<br><br>数据不够整块不出，不给你半真的数。'},
+    cmp:{t:'今明对照',b:'今天和明天的<b>出门时段最冷体感</b>，同一口径并排比。<br><br>只在你可能在路上的时间窗口里找最冷，不看凌晨极值——那时候你不在路上，看了只会让你多穿一件。<br><br><b>「融合 vs 模型」那行</b>：融合是五家预报加站点合成，模型是 ECMWF 和 GRAPES 两家的日均。两个体系差多少，直接印在上面。<br><br>右边那个徽章（<b>定档稳 / 留余量 / 建议复核</b>）判的<b>不是</b>这个差值本身。模型自己就常年偏冷或偏暖——成都这边实测 Open-Meteo 偏低 2.4℃，差值天天顶在 2℃ 上下，拿它直接判等于天天报警。所以先把这个常态偏差扣掉，扣完还剩多少才拿来判：<br>· 残差 1℃ 以内 = 定档稳<br>· 1 到 2℃ = 留余量<br>· 超过 2℃，或者两个模型自己差得也多（≥1.5℃ 留余量、≥3℃ 复核）= 建议复核<br><br>这三档<b>不改任何一个数字</b>，只提示你要不要多留一手。'},
     idx:{t:'穿衣指数',b:'国标 QX/T 385-2017，按服装厚薄度算保暖等级。<b>只作外部标尺，不参与定档。</b><br><br>三个原因：<br>· 按<b>最高气温</b>定档，而你在清晨和傍晚骑车<br>· 基准是<b>步行静止</b>，完全没算迎面风——那是这里最大的一笔扣分<br>· 单值静态，不随湿度、降水、云实时调整'},
     obs4:{t:'五源原始观测',b:'五个源位各自报的原始读数，<b>不做任何加工</b>：和风、彩云、华风、国家站，加 Open-Meteo 与 met.no 两个参考位。<br><br>上面任何一个合成数字你觉得可疑，就下来对这里。<br><br>也能看到数据清洗的痕迹：风速单位怎么换算的、气压有没有被过滤（有些源会回 9999 这种占位值）。'},
     skin:{t:'皮肤温度样本',b:'你手动填的袖下皮温和体温，用来标定这套模型<b>对你个人</b>的偏差。<br><br>一天可以量几次就录几次：同一天的读数自动并成区间并记次数，不会互相覆盖。<br><br>模型是给「一般人 + 55 km/h」标定的，但每个人的冷感不一样。有了你的反馈，它才知道该往哪边修。'}
