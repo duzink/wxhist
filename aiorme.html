@@ -1526,7 +1526,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 
 
 .top-line{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
-.top-line .term-chip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-line .term-chip{flex:0 0 auto;white-space:nowrap}
 .top-line .geo-chip{flex:0 0 auto;padding:5px 10px;font-size:11px;gap:4px}
 .top-line .geo-add{flex:0 0 auto;width:26px;height:26px;border-radius:8px;font-size:13px;line-height:24px}
 .top .sub{flex-basis:100%;align-self:flex-start}
@@ -1602,7 +1602,6 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
     <div class="top-line">
       <h1>AIorMe-zink</h1>
       <button class="term-chip" id="term-chip" type="button" aria-label="当前节气"></button>
-      <button class="geo-chip" id="geo-tag" onclick="locateCity()">⌖ 成都</button>
       <button class="geo-add" id="geo-add" onclick="openCityPick()" aria-label="添加或切换城市">＋</button>
     </div>
   </div>
@@ -1610,6 +1609,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
   <div class="panel">
     <div class="bar">
       <button class="btn" id="go" onclick="startApp()">获取天气 · 开始推演</button>
+      <button class="geo-chip" id="geo-tag" onclick="locateCity()">⌖ 成都</button>
       <span class="bar-meta" id="bar-meta"></span>
     </div>
     <div class="hint" id="hint">并行拉取 和风实况 / 预报 / 穿衣指数 / Open-Meteo / 彩云 / 华风</div>
@@ -2016,7 +2016,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
   padding:9px 12px; border-top:1px solid rgba(255,255,255,.055);}
 .ds-row:first-child{border-top:0;}
 .ds-d{font-size:11px; color:#8b96a3; white-space:nowrap;}
-.ds-b{font-size:12.5px; font-weight:700; color:#cfe0f0;}
+.ds-b{font-size:12.5px; font-weight:700; color:#cfe0f0; white-space:nowrap;}
 .ds-b.hot{color:#ff9a78;}
 .ds-v{font-size:11.5px; color:#a6b6c8; font-variant-numeric:tabular-nums; white-space:nowrap;}
 .ds-lead{display:flex; align-items:baseline; gap:8px; padding:10px 12px 9px;
@@ -4085,7 +4085,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1230_1831';
+var BUILD_VER = '1230_1950';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -23040,6 +23040,10 @@ function toTopGo(){
         d0=new Date(d1.getTime()-864e5);
       }
       tb=tb.replace(/\s*·\s*[^·]*$/, '');
+      /* 这两行是窄列（76px 日期 + auto 值列之后只剩约 130px），带「档」字会把「档」挤到第二行；
+         统一去掉尾部「档」，与明日卡徽标同档位，语义由上一行结论行与「今日穿搭」标题承担 */
+      tb=String(tb||'').replace(/\s*档$/,'');
+      mb=String(mb||'').replace(/\s*档$/,'');
       var bd = (tb && tb !== '--' && tb !== '待定档') ? tb : '';
       var umb = '';
       try{
