@@ -4087,7 +4087,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1230_2118';
+var BUILD_VER = '1230_2121';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -16123,7 +16123,7 @@ function renderThreeDayFit(daily, omDaily, cyDaily, hf){
         txt = '今明同为「' + nm + '」档' + (dtxt ? '，出门体感差 ' + dtxt + '℃（明天更' + (dB >= dA ? '高' : '低') + '）' : '');
         if(dtxt && parseFloat(dtxt) < 0.5) txt = '今明同为「' + nm + '」档，出门体感基本持平';
       }else if(rkB > rkA){
-        txt = '明天档位升 ' + (rkB - rkA) + ' 档（' + (B0.a.name || B0.a.band) + '）' + (dtxt ? '，出门体感却更' + (dB >= dA ? '高 ' : '低 ') + dtxt + '℃' : '');
+        txt = '明天档位升 ' + (rkB - rkA) + ' 档（' + (B0.a.name || B0.a.band) + '）' + (dtxt ? '，出门体感更' + (dB >= dA ? '高 ' : '低 ') + dtxt + '℃' : '');
         cls = 'warm';
       }else{
         txt = '明天档位降 ' + (rkA - rkB) + ' 档（' + (B0.a.name || B0.a.band) + '）' + (dtxt ? '，出门体感更' + (dB >= dA ? '高 ' : '低 ') + dtxt + '℃' : '');
