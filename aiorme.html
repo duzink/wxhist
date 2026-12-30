@@ -4087,7 +4087,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1230_2123';
+var BUILD_VER = '1230_2135';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -16129,6 +16129,19 @@ function renderThreeDayFit(daily, omDaily, cyDaily, hf){
         txt = '明天档位降 ' + (rkA - rkB) + ' 档（' + (B0.a.name || B0.a.band) + '）' + (dtxt ? '，出门体感更' + (dB >= dA ? '高 ' : '低 ') + dtxt + '℃' : '');
         cls = 'cold';
       }
+      /* 日高日低对比：白天最高升温是彩云这类源最先报出的信号，原来结论只看体感档位，升 3–5 度完全静默 */
+      try{
+        var mM0 = A0.d && A0.d.max, mM1 = B0.d && B0.d.max;
+        var mN0 = A0.d && A0.d.min, mN1 = B0.d && B0.d.min;
+        if(isFinite(mM0) && isFinite(mM1)){
+          var dvM = Math.round((mM1 - mM0) * 10) / 10;
+          txt += (txt ? '；' : '') + '白天最高 ' + sig1(mM0) + '→' + sig1(mM1) + '℃（' + (dvM > 0 ? '+' : '') + sig1(dvM) + '℃）';
+        }
+        if(isFinite(mN0) && isFinite(mN1)){
+          var dvN = Math.round((mN1 - mN0) * 10) / 10;
+          txt += (txt ? '，' : '') + '最低 ' + sig1(mN0) + '→' + sig1(mN1) + '℃（' + (dvN > 0 ? '+' : '') + sig1(dvN) + '℃）';
+        }
+      }catch(e){}
       cc.textContent = txt;
       cc.className = 'f3-concl ' + cls;
       cc.style.display = '';
