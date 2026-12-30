@@ -4086,7 +4086,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1230_2112';
+var BUILD_VER = '1230_2115';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -23132,7 +23132,7 @@ function toTopGo(){
         : '';
       var h=lead + '<div class="ds-row"><span class="ds-d">今天 '+mmdd(d0)+'</span>'
         + '<span class="ds-b'+(/严寒/.test(tb)?' hot':'')+'">'+(tb||'待定档')+'</span>'
-        + '<span class="ds-v">'+(tv?'迎风体感 '+tv+'℃':'')+'</span></div>'
+        + '<span class="ds-v">'+(tv?'此刻体感 '+tv+'℃':'')+'</span></div>'
         + '<div class="ds-row"><span class="ds-d">明天 '+mmdd(d1)+'</span>'
         + '<span class="ds-b'+(/严寒/.test(mb)?' hot':'')+'">'+(mb||'待定档')+'</span>'
         + '<span class="ds-v">'+(mv?'出门最冷 '+mv+'℃':'')+'</span></div>';
