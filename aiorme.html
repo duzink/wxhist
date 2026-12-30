@@ -4087,7 +4087,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1230_2154';
+var BUILD_VER = '1230_2203';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -10707,6 +10707,10 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
     eTm.title = okTm ? '该源自身预报的明日最低 / 最高气温' : '该源未给出明日日级气温';
   }
   
+  try{ window.__tomSrcs = { qw:{lo:fuTm?fuTm.qMin:NaN, hi:fuTm?fuTm.qMax:NaN},
+                            om:{lo:fuTm?fuTm.omMin:NaN, hi:fuTm?fuTm.omMax:NaN},
+                            cy:{lo:fuTm?fuTm.cyMin:NaN, hi:fuTm?fuTm.cyMax:NaN},
+                            hf:{lo:fuTm?fuTm.hfMin:NaN, hi:fuTm?fuTm.hfMax:NaN} }; }catch(e){}
   pairLoad();
   var pairNow = Date.now(), pairToday = ymd(new Date());
   pairObsTick(pairToday, fuT.v, pairNow);
@@ -16184,6 +16188,23 @@ function renderThreeDayFit(daily, omDaily, cyDaily, hf){
     if(dTx >= 5) rows.push({ k: 'TxUp', t: '白天骤升', d: '白天最高 ' + sig1(m0) + '→' + sig1(m1) + '℃（+' + sig1(dTx) + '℃）', p: '出门可以少穿一层，但清晨照旧冷，别一次减到底。' });
     if(dTx <= -5) rows.push({ k: 'TxDown', t: '白天骤降', d: '白天最高 ' + sig1(m0) + '→' + sig1(m1) + '℃（' + sig1(dTx) + '℃）', p: '加厚一层；风大再叠外壳。' });
     if(dTn <= -4) rows.push({ k: 'TnDown', t: '清晨更冷', d: '最低 ' + sig1(n0) + '→' + sig1(n1) + '℃（' + sig1(dTn) + '℃）', p: '比今天早上更冷，手套和护耳别落下。' });
+    /* 单源口径：彩云常年偏暖，用户看彩云报 +5 而融合只 +3 时会觉得「页面没体现」。
+       单源达阈值、融合没到，单独出一条并写明两个数，不替用户下结论。 */
+    try{
+      var ts = window.__tomSrcs || {};
+      var cyH1 = ts.cy ? ts.cy.hi : NaN, cyH0 = t.cyMax;
+      if(isFinite(cyH0) && isFinite(cyH1)){
+        var dCy = Math.round((cyH1 - cyH0) * 10) / 10;
+        if(dCy >= 5 && dTx < 5){
+          rows.push({ k: 'CyUp', t: '彩云报升温', d: '白天最高 ' + sig1(cyH0) + '→' + sig1(cyH1) + '℃（+' + sig1(dCy) + '℃），融合取 ' + sig1(m1) + '℃（+' + sig1(dTx) + '℃）',
+                      p: '彩云比融合暖一档：融合把离群源压下来了。出门按融合定，但知道彩云这个方向。' });
+        }
+        if(dCy <= -5 && dTx > -5){
+          rows.push({ k: 'CyDown', t: '彩云报降温', d: '白天最高 ' + sig1(cyH0) + '→' + sig1(cyH1) + '℃（' + sig1(dCy) + '℃），融合取 ' + sig1(m1) + '℃（' + sig1(dTx) + '℃）',
+                      p: '彩云比融合冷一档：融合没认这个降幅。出门按融合定，风大时留一手。' });
+        }
+      }
+    }catch(e){}
     var gv = nextDayGale();
     if(isFinite(gv) && gv >= 40) rows.push({ k: 'Gale', t: '大风', d: '出门时段最大风 ' + sig1(gv) + ' km/h', p: '顶风路段体感再降一档。' });
     return rows;
@@ -16200,7 +16221,7 @@ function renderThreeDayFit(daily, omDaily, cyDaily, hf){
       if(prev && prev.indexOf(fp) >= 0) return;
       var html = '<div style="font-weight:700;margin-bottom:6px;">明天（' + ds.slice(5) + '）和今天不一样：</div>';
       for(var i = 0; i < rows.length; i++){
-        html += '<div style="margin:8px 0 2px;font-weight:700;color:' + (rows[i].k === 'TxUp' ? '#7ee0b0' : '#ff9d94') + ';">' + esc(rows[i].t) + '　' + esc(rows[i].d) + '</div>'
+        html += '<div style="margin:8px 0 2px;font-weight:700;color:' + ((rows[i].k === 'TxUp' || rows[i].k === 'CyUp') ? '#7ee0b0' : '#ff9d94') + ';">' + esc(rows[i].t) + '　' + esc(rows[i].d) + '</div>'
              + '<div style="opacity:.85;line-height:1.5;">' + esc(rows[i].p) + '</div>';
       }
       try{
@@ -16211,7 +16232,7 @@ function renderThreeDayFit(daily, omDaily, cyDaily, hf){
           html += '<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.12);opacity:.9;">出门时段最冷体感：今天 ' + sig1(fe) + '℃ → 明天 ' + sig1(wo) + '℃（' + (dv > 0 ? '+' : '') + sig1(dv) + '℃）</div>';
         }
       }catch(e2){}
-      html += '<div style="margin-top:10px;opacity:.6;font-size:12px;">判据：融合日高日低与出门时段风速；阈值 白天 ±5℃ / 最低 -4℃ / 风 40 km/h。同一天同一内容只弹一次。</div>';
+      html += '<div style="margin-top:10px;opacity:.6;font-size:12px;">判据：融合日高日低为主，单源达阈值时并列显示；阈值 白天 ±5℃ / 最低 -4℃ / 风 40 km/h。同一天同一内容只弹一次。</div>';
       if(window.__openSheet){ window.__openSheet('明天有变', html); }
       try{ localStorage.setItem(key, fp); }catch(e3){}
     }catch(e){}
