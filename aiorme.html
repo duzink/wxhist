@@ -4088,7 +4088,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1231_0050';
+var BUILD_VER = '1231_0103';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -8671,12 +8671,16 @@ function skinAdd(){
     if(saved) skinTouchNow();
     skDateAutoSet(d);            /* 记下这次用的日期：下次打开表单若还停在这个值，说明不是手选的，就跟随今天 */
     renderSkin();
-    var t = (hit >= 0 ? ('已合并（当日第 ' + mergedN + ' 次） ') : '已录入 ') + d
+    var _tds = (function(){ var z = new Date(), q = function(n){ return ('0' + n).slice(-2); };
+      return z.getFullYear() + '-' + q(z.getMonth() + 1) + '-' + q(z.getDate()); })();
+    var _late = (d !== _tds);
+    var t = (_late ? ('⚠ 记到的是 ' + d + '，不是今天 · ') : '')
+        + (hit >= 0 ? ('已合并（当日第 ' + mergedN + ' 次） ') : '已录入 ') + d
         + ' · 气温 ' + (env === null ? '取不到（不计入配对）' : sig1(env) + '℃')
         + ' · 穿搭 ' + (outfit ? '已关联' : '无记录')
         + (saved ? ' · 已存本机' : ' · 本机存储不可用')
         + (autoFrom ? ' · 日期框原停在 ' + autoFrom.slice(5) + '，已按今天 ' + d.slice(5) + ' 记' : '');
-    skinSay(t, env === null ? 'warn' : 'ok');
+    skinSay(t, (env === null || _late) ? 'warn' : 'ok');
     
     if(ghHas()){
       skinSay(t + ' · 正在同步云端…', 'ok');
@@ -8842,6 +8846,13 @@ function skinLastState(){
     return { d: x.d, vd: vd };
   }catch(e){ return null; }
 }
+/* 长驻标签页跨过零点时没人触发重绘，日期框会一直停在昨天；回到前台就再跟一次（正在编辑某条时不打扰） */
+try{
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible' && !SKIN_EDIT){ try{ renderSkin(); }catch(e){} }
+  });
+}catch(e){}
+
 function renderSkin(){
   var dEl = $('sk-date');
   if(dEl){
@@ -15299,6 +15310,29 @@ function runSelfCheckInner(){
   t('显示 负零归一（-0.04 不显示成 -0.0）', sig1(-0.04) === '0', sig1(-0.04));
   t('显示 真负值不被吞（-0.4 仍是 -0.4）', sig1(-0.4) === '-0.4', sig1(-0.4));
 
+  /* 皮温日期框必须跟随今天：标记为空、或标记与框内旧值相同（浏览器恢复表单值的典型情形）都要自动置为今天。
+     这一条以前没有，录入端停在旧日期导致记录错位，只能靠用户截图发现；现在每次打开自检就会红字报出来。 */
+  (function(){
+    var el = document.getElementById('sk-date');
+    if(!el){ t('皮温日期框跟随今天', false, '找不到 #sk-date'); return; }
+    var oldV = el.value, oldA = SK_DATE_AUTO, oldE = SKIN_EDIT;
+    var p2 = function(n){ return ('0' + n).slice(-2); };
+    var d0 = new Date(), today = d0.getFullYear() + '-' + p2(d0.getMonth() + 1) + '-' + p2(d0.getDate());
+    var d1 = new Date(d0.getTime() - 86400000), yestr = d1.getFullYear() + '-' + p2(d1.getMonth() + 1) + '-' + p2(d1.getDate());
+    var r1 = '', r2 = '';
+    try{
+      SKIN_EDIT = ''; skDateAutoSet('');
+      el.value = yestr; renderSkin(); r1 = el.value;
+      skDateAutoSet(yestr);
+      el.value = yestr; renderSkin(); r2 = el.value;
+    }catch(exA){}
+    try{
+      skDateAutoSet(oldA); SKIN_EDIT = oldE; el.value = oldV; renderSkin();
+    }catch(exB){}
+    t('皮温日期框跟随今天（标记空 / 标记等于旧值）', r1 === today && r2 === today,
+      '空标记→' + (r1 || '?') + '，标记同旧值→' + (r2 || '?') + '，今天 ' + today);
+  })();
+
   var msg = '自检 ' + (fail ? ('失败 ' + fail + ' 项 / ') : '全部通过 / ') + '共 ' + (pass + fail) + ' 项';
   
 
@@ -21446,8 +21480,8 @@ function syncHealthRun(){
     for(var z = 0; z < stale.length; z++){
       parts.push(stale[z].label
         + (stale[z].d >= 2 ? '已 ' + stale[z].d + ' 天没记' : '今天还没记')
-        + '（上次 ' + stale[z].day.slice(5)
-        + (stale[z].ln !== undefined ? ' · 本机 ' + stale[z].ln + ' 条' : '') + '）');
+        + '（最近一条 ' + stale[z].day.slice(5)
+        + (stale[z].ln !== undefined ? ' · 共 ' + stale[z].ln + ' 条' : '') + '）');
     }
     segs.push('<b>' + parts.join('；') + '</b>');
   }
