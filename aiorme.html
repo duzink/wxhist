@@ -1582,7 +1582,8 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
   /* 折叠摘要行的文字层级 */
   .rain-fold>summary .rf-t{font-size:12px; color:#dbe4ee; font-weight:600; flex:0 0 auto}
   .rain-fold>summary .rf-e{font-style:normal; font-size:10.5px; color:#7f8b99; flex:0 0 auto}
-  .hour-fold>summary .hh-t{font-size:12px; color:#dbe4ee; font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;flex-wrap:nowrap}
+  .hour-fold>summary .hh-t{font-size:12px; color:#dbe4ee; font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;flex-wrap:nowrap;min-width:0;overflow:hidden}
+  .hour-fold>summary .hh-mm{flex:0 0 auto;white-space:nowrap}
   .hour-fold>summary .hh-t .badge{margin-left:6px}
   .o4-fold>summary .k{font-size:12px; color:#dbe4ee; font-weight:600; flex:0 0 auto}
   .o4-fold>summary .badge{flex:0 0 auto}
@@ -1790,7 +1791,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
     <section class="card" id="now-hour-card">
       <details class="fold hour-fold" id="hour-fold">
         <summary>
-          <span class="hh-t"><svg class="ic b" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/></svg>明早出门前 8 小时<span class="badge" id="hour-badge">--</span></span>
+          <span class="hh-t"><svg class="ic b" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/></svg>未来 8 小时<span class="badge" id="hour-badge">--</span></span>
           <span class="hh-mm" style="margin-left:auto;flex:0 0 auto;"><em id="hour-8min"></em></span>
         </summary>
         <div class="hour-strip" id="hour-strip" style="margin-top:8px;"></div>
@@ -4087,7 +4088,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1230_2228';
+var BUILD_VER = '1230_2324';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -14051,7 +14052,8 @@ function runSelfCheckInner(){
     OM_LATE.cur = oldL; if(SRC_FAIL) SRC_FAIL.om.cur = oldF;
     if(a === b) return false;
     if(/判不了冰/.test(a + b)) return false;
-    return /待补/.test(a) && /未取到/.test(b);
+    /* cur=2 有两态：met.no 有值时代位算出 Δ（“… · met”），没有才写「未取到」 */
+    return /待补/.test(a) && (/未取到/.test(b) || /·\s*met/.test(b));
   })());
 
   t('OM 在途不置缺源标记（在途≠缺源）', (function(){
@@ -22777,7 +22779,7 @@ function toTopGo(){
     nmc:{t:'官方校核',b:'中央气象台官方日预报与预警，<b>只读</b>：不进权重、不扣温度、不改任何逐时数据。<br><br>它的价值是给你一个<b>独立参照</b>：融合结果和官方差得远时，你能看见这件事，然后自己判断信谁。<br><br>定位城市没有对应国家站时整卡隐藏——不显示比显示错的好。'},
     dry:{t:'晾晒',b:'今天适不适合晾衣服：日照时长、连续晴窗、蒸发条件三档。<br><br>和穿搭没有直接关系，但湿冷天衣服晾不干，第二天就没有干爽的打底可穿。<br><br>数据走独立的第三条请求，它挂了只影响这张卡，上面任何东西都不动。'},
     tom:{t:'明日穿什么',b:'明天的早晚和日间<b>分开给</b>，因为你可能早出晚归，两个时段的体感不是一回事。<br><br>底下「取值依据」交代结论是哪几个数推出来的——觉得结论不对，先看依据，多半能看出是哪一项拖偏了。<br><br>明日恒定按骑行口径，不会因为「明天可能不骑」换成步行。<br><br>标题右边那个胶囊是<b>全天最低–最高</b>，含夜间与清晨，不是只在出门那两小时。'},
-    hour8:{t:'明早出门前 8 小时',b:'未来八小时的逐时走势。<br><br>右上角「8h 4.4–9.3℃」是这八个钟头自己的最低–最高，不是今明全天的极值。<br><br>用来判断「现在出门，回来的时候会不会变天」。比全天逐时更聚焦眼前这半天有没有拐点。'},
+    hour8:{t:'未来 8 小时',b:'从现在起八小时的逐时走势（晚上打开就是到明早）。<br><br>右上角「8h 4.4–9.3℃」是这八个钟头自己的最低–最高，不是今明全天的极值。<br><br>用来判断「现在出门，回来的时候会不会变天」。比全天逐时更聚焦眼前这半天有没有拐点。'},
     four:{t:'五源综合研判',b:'五个源位不是并列投票，排序按「站多 + 离定位近」排他，不按厂商：<br>· 中央气象台国家站 <b>锚</b> — 真站点实测，基准权重 2.5，负责定锚<br>· 华风 <b>校</b> — 城市/区级站，1.5，可与国家站一起定锚<br>· 和风 <b>准</b> — 1 km 融合格点，1.2，定基调<br>· 彩云 <b>校</b> — 雷达+站同化格点，1.0<br>· Open-Meteo <b>偏移</b> — 纯模式，只算 Δ，<b>不投票</b><br><br>计票的只有前四个（国家站/华风/和风/彩云），OM 不进票，所以「可用源」按五位算、「投票源」按四位算。实际权重再按各源历史误差在基准 ×0.7–1.3 之间浮动。<br><br>Δ 在两张卡里方向相反（融合卡是「模型 - 观测」，明日对比卡反过来），读之前先看它在哪张卡。'},
     cold:{t:'降温过程',b:'未来五天的冷空气有多强：24h 最大降幅、峰谷摆幅、过程最低、锋面最大风。<br><br>寒潮按国标：<b>48h 内最低气温降 ≥8℃ 且最低 ≤4℃</b>，两条同时满足。还要 850hPa 冷平流 ≤ -3℃/24h 作旁证——地面降温可能只是本地辐射，冷空气真正的信号在高空。<br><br>数据不够整块不出，不给你半真的数。'},
     cmp:{t:'今明对照',b:'今天和明天的<b>出门时段最冷体感</b>，同一口径并排比。<br><br>只在你可能在路上的时间窗口里找最冷，不看凌晨极值——那时候你不在路上，看了只会让你多穿一件。<br><br><b>「融合 vs 模型」那行</b>：融合是五家预报加站点合成，模型是 ECMWF 和 GRAPES 两家的日均。两个体系差多少，直接印在上面。<br><br>右边那个徽章（<b>定档稳 / 留余量 / 建议复核</b>）判的<b>不是</b>这个差值本身。模型自己就常年偏冷或偏暖——成都这边实测 Open-Meteo 偏低 2.4℃，差值天天顶在 2℃ 上下，拿它直接判等于天天报警。所以先把这个常态偏差扣掉，扣完还剩多少才拿来判：<br>· 残差 1℃ 以内 = 定档稳<br>· 1 到 2℃ = 留余量<br>· 超过 2℃，或者两个模型自己差得也多（≥1.5℃ 留余量、≥3℃ 复核）= 建议复核<br><br>这三档<b>不改任何一个数字</b>，只提示你要不要多留一手。'},
