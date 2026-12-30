@@ -2581,10 +2581,10 @@ function numArgsOk(v){
 function sig0(v){ return numArgsOk(v) ? String(Math.round(v)) : '--'; }
 function sig1(v){
   if(!numArgsOk(v)) return '--';
-  var s = v.toFixed(1);
-  
-
-  return s === '-0.0' ? '0.0' : s;
+  var r = Math.round(v * 10) / 10;
+  /* 整数不补小数位：8 而不是 8.0，避免同屏「<8℃」与「≤8.0℃」并存 */
+  if(Math.abs(r - Math.round(r)) < 0.05) return String(Math.round(r) === 0 ? 0 : Math.round(r));
+  return r.toFixed(1);
 }
 
 
@@ -2593,17 +2593,18 @@ function negDash(v){
 
   if(typeof v !== 'number' || !isFinite(v)) return '--';
   
-  if(Math.abs(v) < 0.05) return '0.0';
-  return v < 0 ? '-' + Math.abs(v).toFixed(1) : v.toFixed(1);
+  var r = Math.round(v * 10) / 10;
+  if(Math.abs(r - Math.round(r)) < 0.05) return String(Math.round(r) === 0 ? 0 : Math.round(r));
+  return r < 0 ? '-' + Math.abs(r).toFixed(1) : r.toFixed(1);
 }
 
 
 function sigT(v){
   if(!numArgsOk(v)) return '--';
   if(Math.abs(v) >= 1) return String(Math.round(v));
-  var s = v.toFixed(1);
-  
-  return s === '-0.0' ? '0.0' : s;
+  var r = Math.round(v * 10) / 10;
+  if(Math.abs(r) < 0.05) return '0';
+  return r.toFixed(1);
 }
 function windText(v){
   if(!numArgsOk(v)) return '--';
@@ -4086,7 +4087,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1230_2115';
+var BUILD_VER = '1230_2118';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -13936,8 +13937,8 @@ function runSelfCheckInner(){
     var r1, r2;
     try{ r1 = wardRangeText({ minT: null, maxT: null }); }catch(e){ r1 = 'THROW:' + e.name; }
     try{ r2 = wardRangeText({ minT: null, maxT: 8 }); }catch(e){ r2 = 'THROW:' + e.name; }
-    t('D2③ 温区 null 出「未设」/「≤8.0℃」不抛',
-      r1 === '未设' && r2 === '≤8.0℃', r1 + ' / ' + r2);
+    t('D2③ 温区 null 出「未设」/「≤8℃」不抛',
+      r1 === '未设' && r2 === '≤8℃', r1 + ' / ' + r2);
     var nulPri = { minT: null, maxT: null }, nulList = [{ id: 'n', okPrior: { minT: null, maxT: null } }];
     var nulHit = null;
     try{ nulHit = wardPickBySig(nulList, 'n', nulPri); }catch(e){ nulHit = 'THROW'; }
@@ -14331,7 +14332,7 @@ function runSelfCheckInner(){
 
   t('风速抗离群：旁证不足时维持原口径，不擅自改判', (function(){
     var r = fuseWindRobust(13.0, 2.8, NaN, NaN, NaN, NaN);
-    return isFinite(r.v) && r.v === 13 && /旁证不足/.test(r.mode) && r.mode.indexOf('风 13.0') === 0;
+    return isFinite(r.v) && r.v === 13 && /旁证不足/.test(r.mode) && r.mode.indexOf('风 13') === 0;
   })());
 
   t('风速回填值不冒名和风：有旁证也要标明值取自档案', (function(){
@@ -14597,7 +14598,7 @@ function runSelfCheckInner(){
   })());
 
   t('擦零不显示负号：-0.04 读作 0.0', (function(){
-    return sig1(-0.04) === '0.0' && sigT(-0.04) === '0.0' && negDash(-0.04) === '0.0'
+    return sig1(-0.04) === '0' && sigT(-0.04) === '0' && negDash(-0.04) === '0'
         && negDash(-2.3) === '-2.3' && sigT(-1.6) === '-2';
   })());
 
@@ -14949,7 +14950,7 @@ function runSelfCheckInner(){
       }
       var bothOut = run({ v:-2.5, src:'fuse' }, { v:-6.0, src:'fuse' });
       t('对照卡 两侧有逐时 → 都用出门口径',
-        bothOut.t === '-2.5℃' && bothOut.m === '-6.0℃', bothOut.t + ' / ' + bothOut.m);
+        bothOut.t === '-2.5℃' && bothOut.m === '-6℃', bothOut.t + ' / ' + bothOut.m);
       t('对照卡 出门口径时片头写明口径', bothOut.cal.indexOf('出门时段最冷') === 0, bothOut.cal);
       t('对照卡 差值按出门口径算',
         bothOut.title.indexOf('明天冷 3.5℃') === 0, bothOut.title);
@@ -15281,7 +15282,7 @@ function runSelfCheckInner(){
   })();
 
   
-  t('显示 负零归一（-0.04 不显示成 -0.0）', sig1(-0.04) === '0.0', sig1(-0.04));
+  t('显示 负零归一（-0.04 不显示成 -0.0）', sig1(-0.04) === '0', sig1(-0.04));
   t('显示 真负值不被吞（-0.4 仍是 -0.4）', sig1(-0.4) === '-0.4', sig1(-0.4));
 
   var msg = '自检 ' + (fail ? ('失败 ' + fail + ' 项 / ') : '全部通过 / ') + '共 ' + (pass + fail) + ' 项';
