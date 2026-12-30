@@ -67,7 +67,7 @@
 
   
   .top{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:flex-start;
-       gap:2px 10px; margin:2px 2px 12px;}
+       gap:2px 10px; margin:2px 2px 8px;}
   .top h1{font-size:17px; margin:0; font-weight:600; letter-spacing:.01em;
           white-space:nowrap; flex:0 0 auto;}
   .top .sub{font-size:11px; color:var(--mute); text-align:left; line-height:1.45; white-space:nowrap;
@@ -1525,7 +1525,10 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 #hp-b .num{color:#e9c98f;font-variant-numeric:tabular-nums}
 
 
-.top-line{display:flex;align-items:center;gap:9px;flex-wrap:nowrap}
+.top-line{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.top-line .term-chip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-line .geo-chip{flex:0 0 auto;padding:5px 10px;font-size:11px;gap:4px}
+.top-line .geo-add{flex:0 0 auto;width:26px;height:26px;border-radius:8px;font-size:13px;line-height:24px}
 .top .sub{flex-basis:100%;align-self:flex-start}
 .term-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:11px;
   border:1px solid #2a303a;background:#161a20;color:#9aa2ad;font-size:11.5px;
@@ -1599,15 +1602,14 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
     <div class="top-line">
       <h1>AIorMe-zink</h1>
       <button class="term-chip" id="term-chip" type="button" aria-label="当前节气"></button>
+      <button class="geo-chip" id="geo-tag" onclick="locateCity()">⌖ 成都</button>
+      <button class="geo-add" id="geo-add" onclick="openCityPick()" aria-label="添加或切换城市">＋</button>
     </div>
-    <div class="sub">多源实测 · 体感推演</div>
   </div>
 
   <div class="panel">
     <div class="bar">
       <button class="btn" id="go" onclick="startApp()">获取天气 · 开始推演</button>
-      <button class="geo-chip" id="geo-tag" onclick="locateCity()">⌖ 成都</button>
-      <button class="geo-add" id="geo-add" onclick="openCityPick()" title="添加或切换城市">＋</button>
       <span class="bar-meta" id="bar-meta"></span>
     </div>
     <div class="hint" id="hint">并行拉取 和风实况 / 预报 / 穿衣指数 / Open-Meteo / 彩云 / 华风</div>
@@ -4083,7 +4085,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1230_0009';
+var BUILD_VER = '1230_1831';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -8494,6 +8496,7 @@ function skinFindDate(d){
 }
 
 var SKIN_EDIT = '';
+var SK_DATE_AUTO = '';   // 上次由程序自动填进日期框的值；用户手改过就不再跟随
 function skinSay(t, lv){
   var msg = $('sk-msg');
   if(!msg) return;
@@ -8604,6 +8607,18 @@ function skinAdd(){
   if(v.err) return skinSay(v.err, 'bad');
   if(v.warn) skinSay(v.warn, 'warn');
   if(SKIN_EDIT) return skinApplyEdit(v);
+  /* 日期框可能停在页面打开那天：值是程序自动填的、且不是今天 → 按今天记，并明说改了哪个 */
+  var autoFrom = '';
+  try{
+    var _ndT = new Date();
+    var _todayT = _ndT.getFullYear() + '-' + ('0' + (_ndT.getMonth() + 1)).slice(-2) + '-' + ('0' + _ndT.getDate()).slice(-2);
+    if(v.d !== _todayT && (!SK_DATE_AUTO || v.d === SK_DATE_AUTO)){
+      autoFrom = v.d;
+      v.d = _todayT;
+      SK_DATE_AUTO = _todayT;
+      if($('sk-date')) $('sk-date').value = _todayT;
+    }
+  }catch(e){}
   var d = v.d, skin = v.skin, core = v.core;
   skinSay('正在取 ' + d + ' 的日均温…');
   var url = 'https://archive-api.open-meteo.com/v1/archive?latitude=30.57&longitude=104.07'
@@ -8647,7 +8662,8 @@ function skinAdd(){
     var t = (hit >= 0 ? ('已合并（当日第 ' + mergedN + ' 次） ') : '已录入 ') + d
         + ' · 气温 ' + (env === null ? '取不到（不计入配对）' : sig1(env) + '℃')
         + ' · 穿搭 ' + (outfit ? '已关联' : '无记录')
-        + (saved ? ' · 已存本机' : ' · 本机存储不可用');
+        + (saved ? ' · 已存本机' : ' · 本机存储不可用')
+        + (autoFrom ? ' · 日期框原停在 ' + autoFrom.slice(5) + '，已按今天 ' + d.slice(5) + ' 记' : '');
     skinSay(t, env === null ? 'warn' : 'ok');
     
     if(ghHas()){
@@ -8815,9 +8831,15 @@ function skinLastState(){
 }
 function renderSkin(){
   var dEl = $('sk-date');
-  if(dEl && !dEl.value){       
+  if(dEl){
     var nd = new Date();
-    dEl.value = nd.getFullYear() + '-' + ('0' + (nd.getMonth() + 1)).slice(-2) + '-' + ('0' + nd.getDate()).slice(-2);
+    var todayS = nd.getFullYear() + '-' + ('0' + (nd.getMonth() + 1)).slice(-2) + '-' + ('0' + nd.getDate()).slice(-2);
+    /* 只在「空」或「还是上次自动填的那个值」时才跟随今天；用户手改过（值不等于 SK_DATE_AUTO）就不动；
+       正在编辑某条（SKIN_EDIT 非空）时也不动，否则会把编辑目标的日期顶掉 */
+    if(!dEl.value || (!SKIN_EDIT && dEl.value === SK_DATE_AUTO)){
+      dEl.value = todayS;
+      SK_DATE_AUTO = todayS;
+    }
   }
   var vEl = $('verline');
   if(vEl && BUILD_VER) vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>';
@@ -11465,7 +11487,8 @@ function fillDay(dom, d, label, omDaily, omDailyCached, cyDaily, hf, fuIn){
   if(bandEl){
     bandEl.className = 'of-band sm b' + (bandRank(oDay.band) || 0);
     bandEl.title = '穿搭档位按「出门那段」的迎风体感定档，不是气温区间';
-    bandEl.textContent = oDay.name + ' ' + oDay.band;
+    bandEl.textContent = (oDay.name && oDay.name !== '--' && oDay.band && oDay.band !== '--')
+      ? (oDay.name + ' · ' + oDay.band + ' 档') : '--';
     bandEl.style.display = '';
   }
   if(dom.ride){
