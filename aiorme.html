@@ -4085,7 +4085,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1230_1950';
+var BUILD_VER = '1230_2010';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -5632,7 +5632,7 @@ function ghPushNow(which, cb){
       var d = String((it[i] && it[i].date) || '');
       if(/^\d{4}-\d{2}-\d{2}$/.test(d) && d > mx) mx = d;
     }
-    if(mx) syncMark('skin', mx);
+    if(mx) syncMark('skin', mx, it, base && base.at);
     
 
     try{
@@ -8569,6 +8569,7 @@ function skinApplyEdit(v){
     if(env !== undefined) rec.env = env;
     SKIN_SAMPLES.sort(function(a, b){ return String(a.date).localeCompare(String(b.date)); });
     var saved = skinPersistSave();
+    if(saved) skinTouchNow();
     SKIN_EDIT = '';
     if($('sk-submit')) $('sk-submit').textContent = '录入';
     if($('sk-cancel')) $('sk-cancel').style.display = 'none';
@@ -8658,6 +8659,7 @@ function skinAdd(){
       SKIN_SAMPLES.sort(function(a, b){ return String(a.date).localeCompare(String(b.date)); });
     }
     var saved = skinPersistSave();
+    if(saved) skinTouchNow();
     renderSkin();
     var t = (hit >= 0 ? ('已合并（当日第 ' + mergedN + ' 次） ') : '已录入 ') + d
         + ' · 气温 ' + (env === null ? '取不到（不计入配对）' : sig1(env) + '℃')
@@ -8766,7 +8768,7 @@ function skinPullRemote(){
       try{
         var it = (o.items || o.rec || []), mx = '';
         for(var q = 0; q < it.length; q++){ var dq = String((it[q] && it[q].date) || ''); if(/^\d{4}-\d{2}-\d{2}$/.test(dq) && dq > mx) mx = dq; }
-        syncMark('skin', mx);
+        syncMark('skin', mx, it, o && o.at);
       }catch(e2){}
     });
     return;
@@ -8785,7 +8787,7 @@ function skinPullRemote(){
       try{
         var it = (o && o.items) || [], mx = '';
         for(var q = 0; q < it.length; q++){ var dq = String((it[q] && it[q].date) || ''); if(/^\d{4}-\d{2}-\d{2}$/.test(dq) && dq > mx) mx = dq; }
-        syncMark('skin', mx);
+        syncMark('skin', mx, it, o && o.at);
       }catch(e2){}
     }).catch(function(){ next(); });
   }
@@ -17344,6 +17346,26 @@ function skinLoadImported(){
 
 
 var SKIN_ALL_KEY = 'AIORME_SKIN_SAMPLES';
+/* 「今天有没有记过皮温」的判据用墙钟，不用样本 date：
+   日期框曾长期停在旧日期（见口径 21.3），那段时间的记录 date 是错的，
+   但录入这件事当天确实发生了。用墙钟兜底，才不会把「今天记了」误报成「今天还没记」 */
+var SKIN_LAST_KEY = 'AIORME_SKIN_LAST';
+function skinTouchNow(){
+  try{
+    var d0 = new Date(), p0 = function(n){ return ('0' + n).slice(-2); };
+    localStorage.setItem(SKIN_LAST_KEY, d0.getFullYear() + '-' + p0(d0.getMonth() + 1) + '-' + p0(d0.getDate())
+      + 'T' + p0(d0.getHours()) + ':' + p0(d0.getMinutes()));
+    return true;
+  }catch(e){ return false; }
+}
+function skinTouchedToday(){
+  try{
+    var v = localStorage.getItem(SKIN_LAST_KEY);
+    if(!v) return false;
+    var d0 = new Date(), p0 = function(n){ return ('0' + n).slice(-2); };
+    return String(v).slice(0, 10) === (d0.getFullYear() + '-' + p0(d0.getMonth() + 1) + '-' + p0(d0.getDate()));
+  }catch(e){ return false; }
+}
 function skinPersistSave(){
   try{
     if(!window.localStorage) return 0;
@@ -21240,19 +21262,58 @@ function syncLocalDays(){
   return { ward: w, skin: s, sky: k };
 }
 
-function syncMark(src, remoteDay){
+function syncMark(src, remoteDay, cloudItems, cloudAt){
   var L = syncLocalDays();
   var rec = { r: String(remoteDay || ''), l: String(L[src] || ''), ok: 1 };
+  if(src === 'skin') rec.cnAt = String(cloudAt || '');
+  if(src === 'skin' && Array.isArray(cloudItems)){
+    var cn0 = {};
+    for(var qc = 0; qc < cloudItems.length; qc++){
+      var dc = String((cloudItems[qc] && cloudItems[qc].date) || '');
+      if(/^\d{4}-\d{2}-\d{2}$/.test(dc)) cn0[dc] = Number(cloudItems[qc].n || 1);
+    }
+    rec.cnByDate = cn0;
+  }
   
 
   if(src === 'skin'){
-    try{ rec.ln = (JSON.parse(localStorage.getItem('AIORME_SKIN_SAMPLES') || '[]') || []).length; }catch(e){ rec.ln = 0; }
+    try{
+      var arrS = JSON.parse(localStorage.getItem('AIORME_SKIN_SAMPLES') || '[]') || [];
+      rec.ln = arrS.length;
+      var byd = {};
+      for(var qa = 0; qa < arrS.length; qa++){
+        var da = String((arrS[qa] && arrS[qa].date) || '');
+        if(/^\d{4}-\d{2}-\d{2}$/.test(da)) byd[da] = Number(arrS[qa].n || 1);
+      }
+      rec.lnByDate = byd;
+    }catch(e){ rec.ln = 0; }
   }
   SYNC_SEEN[src] = rec;
 }
 
 
 
+/* 云端 skin.json 的 at 落在今天 = 今天有过一次上传动作，而上传是由录入触发的，
+   所以它同样能证明「今天记过」，用来兜「日期框停在旧日期」且云端已同步的情形 */
+function skinCloudTouchedToday(m){
+  try{
+    if(!m || !m.cnAt) return false;
+    var d0 = new Date(), p0 = function(n){ return ('0' + n).slice(-2); };
+    return String(m.cnAt).slice(0, 10) === (d0.getFullYear() + '-' + p0(d0.getMonth() + 1) + '-' + p0(d0.getDate()));
+  }catch(e){ return false; }
+}
+/* 本机某天的合并次数 > 云端同一天的次数 = 那天之后又录过。
+   日期框曾停在旧日期时，今天的录入会被并进旧日期，靠这一条把「今天记了」认出来，不报「今天还没记」 */
+function skinDayHasNewRecord(m){
+  try{
+    if(!m || !m.lnByDate || !m.cnByDate) return false;
+    var d = String(m.l || '');
+    if(!d) return false;
+    var cn = m.cnByDate[d];
+    if(cn === undefined) return false;
+    return Number(m.lnByDate[d] || 0) > Number(cn);
+  }catch(e){ return false; }
+}
 function dayDiffLocal(ds){
   var mm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ds || ''));
   if(!mm) return -1;
@@ -21305,6 +21366,8 @@ function syncHealthRun(){
       
 
       if(dDay >= 2 || curMin >= 12 * 60){
+        /* 皮温：样本日期可能因为日期框停旧日期而错位，但今天确实录过 —— 用墙钟兜底，不再报「今天还没记」 */
+        if(k === 'skin' && (skinTouchedToday() || skinDayHasNewRecord(m) || skinCloudTouchedToday(m))) continue;
         stale.push({ label: label, day: base, d: dDay, ln: (k === 'skin' ? m.ln : undefined) });
       }
     }
