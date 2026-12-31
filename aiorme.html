@@ -224,6 +224,8 @@
   .wnote:active{background:rgba(127,166,224,.16);}
   .ward-note{flex:1 1 100%; order:9; margin:6px 0 8px; padding:7px 8px; border-radius:7px;
     background:rgba(127,166,224,.05); border:1px solid rgba(127,166,224,.22);}
+  .wn-err{font-size:10.5px; line-height:1.4; color:#e08a8a; background:rgba(224,138,138,.09);
+    border:1px solid rgba(224,138,138,.3); border-radius:6px; padding:4px 7px; margin-bottom:7px;}
   .wn-btn{display:flex; gap:7px; margin-top:6px;}
   .wn-btn b{flex:1 1 0; text-align:center; font-size:11px; font-weight:400; padding:4px 0;
     border-radius:6px; border:1px solid var(--line); color:var(--mute); cursor:pointer;
@@ -4088,7 +4090,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1231_0103';
+var BUILD_VER = '1231_1336';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -19896,7 +19898,7 @@ function wardSeedApply(){
   if(g.day){ for(var d in g.day){ if(!wardDb.day[d]) wardDb.day[d]=g.day[d]; } }
   if(g.note){ for(var n in g.note){ if(!(n in wardDb.note)) wardDb.note[n]=g.note[n]; } }
 }
-var wardDb = { day: {}, count: {}, custom: {}, del: {}, note: {}, fit: {}, fitImp: {}, meta: {}, okOv: {} };
+var wardDb = { day: {}, count: {}, custom: {}, del: {}, note: {}, fit: {}, fitImp: {}, meta: {}, okOv: {}, rename: {} };
 var wardLoaded = false;
 
 
@@ -20062,7 +20064,10 @@ function wardNoteHtml(role, id){
   var ov = wardOkOv(role, id), mt = wardMetaOf(role, id);
   var lo = (ov.minT === 0 || isFinite(ov.minT)) ? ov.minT : '';
   var hi = (ov.maxT === 0 || isFinite(ov.maxT)) ? ov.maxT : '';
+  var _curNm = (function(){ var _o = wardItemById(role, id); return _o ? String(_o.name || '') : ''; })();
   return '<div class="ward-note">'
+    + '<label class="wn-f solo"><span>名称 · 改这里就是改名，今日卡与列表跟着变</span>'
+    +   '<input class="wn-in wn-name" value="' + esc(_curNm) + '" placeholder="这件叫什么"></label>'
     + '<div class="wn-row2">'
     +   '<label class="wn-f"><span>温区 最低 ℃</span><input class="wn-in wn-min" type="number" inputmode="decimal" step="0.1" value="' + lo + '" placeholder="可空"></label>'
     +   '<label class="wn-f"><span>温区 最高 ℃</span><input class="wn-in wn-max" type="number" inputmode="decimal" step="0.1" value="' + hi + '" placeholder="可空"></label>'
@@ -20110,6 +20115,22 @@ function wardNoteSet(role, id){
     var v = parseFloat(raw);
     return isFinite(v) ? v : null;
   };
+  var _nmNew = txt('wn-name'), _nmo = wardItemById(role, id);
+  var _nmCur = _nmo ? String(_nmo.name || '') : '';
+  if(_nmNew && _nmNew !== _nmCur){
+    var _dup = false, _lst = wardItemsOf(role, { useFit: true });
+    for(var _q = 0; _q < _lst.length; _q++){
+      if(_lst[_q].id !== id && String(_lst[_q].name || '') === _nmNew){ _dup = true; break; }
+    }
+    if(_dup){
+      var _old = box.querySelector('.wn-err');
+      if(_old && _old.parentNode) _old.parentNode.removeChild(_old);
+      box.insertAdjacentHTML('afterbegin', '<div class="wn-err">同一层已经有叫「' + esc(_nmNew) + '」的件了，换个名字再存。</div>');
+      return;
+    }
+    if(!wardDb.rename) wardDb.rename = {};
+    wardDb.rename[k] = _nmNew;
+  }
   if(!wardDb.note) wardDb.note = {};
   var say = txt('wn-say');
   if(say) wardDb.note[k] = say; else delete wardDb.note[k];
@@ -20169,6 +20190,9 @@ function wardItemsOf(role, opts){
     
     var it = {};
     for(var kk in src){ if(Object.prototype.hasOwnProperty.call(src, kk)) it[kk] = src[kk]; }
+    /* 改名走 rename 映射而不是改源对象：出厂件每次加载都会重建，只有映射能活过刷新 */
+    var _rnm = (wardDb.rename || {})[role + '|' + it.id];
+    if(_rnm) it.name = _rnm;
     
     if(it.custom){
       var o0 = it.ok || {};
@@ -20340,6 +20364,7 @@ function wardLoad(){
     }
     if(o.del){ for(var k in o.del){ wardDb.del[k]=o.del[k]; } }
     if(o.note){ for(var n in o.note){ wardDb.note[n]=o.note[n]; } }
+    if(o.rename && typeof o.rename === 'object'){ for(var rn in o.rename){ if(o.rename[rn]) wardDb.rename[rn] = o.rename[rn]; } }
     wardDb.fit = (o.fit && typeof o.fit === 'object' && !Array.isArray(o.fit)) ? o.fit : {};
     wardDb.fitImp = (o.fitImp && typeof o.fitImp === 'object' && !Array.isArray(o.fitImp)) ? o.fitImp : {};
   }catch(e){
@@ -21533,7 +21558,7 @@ function wardDataSig(){
   try{
     return JSON.stringify({ d: wardDb.day || {}, b: wardDb.base || {}, c: wardDb.custom || {},
       x: wardDb.del || {}, n: wardDb.note || {}, f: wardDb.fit || {},
-      s: wardDb.sockAdd || {}, i: wardDb.fitImp || {} });
+      s: wardDb.sockAdd || {}, i: wardDb.fitImp || {}, r: wardDb.rename || {} });
   }catch(e){ return ''; }
 }
 function wardSave(keepAt){
@@ -22161,7 +22186,7 @@ function renderWardPanel(){
   try{
     var __ws = JSON.stringify([wardDb.day, wardDb.custom, wardDb.fit, wardDb.sockAdd,
       wardDb.del, wardSeason, wardViewDate, (wardDraft && wardDraft.sel) || null,
-      wardDb.note, wardDb.meta, wardDb.okOv]);
+      wardDb.note, wardDb.meta, wardDb.okOv, wardDb.rename]);
     if(__ws === __wardSig) return;
     __wardSig = __ws;
   }catch(e0){}
