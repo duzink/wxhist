@@ -1458,6 +1458,12 @@
   .of-item.c-r .lb{color:#ffbe63; font-weight:700;}
   .of-adj .of-item.c-r .lb{color:#ffbe63;}
   .of-adj .of-item.c-r{color:#ffdaa2; background:rgba(255,194,87,.09); border-color:rgba(255,194,87,.42);}
+  .of-chips{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px;}
+  .of-chips .of-item{cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  .of-chips .of-item .cq{display:inline-block; margin-left:6px; width:13px; height:13px; line-height:13px;
+    text-align:center; font-size:10px; font-style:normal; border-radius:50%;
+    background:rgba(255,255,255,.14); color:#c9d2dc; vertical-align:1px;}
+  .of-chips .of-item:active{filter:brightness(1.18);}
   
   .of-meta.warn{color:#ffb0a6; font-weight:600;
     background:linear-gradient(180deg,rgba(255,80,60,.17),rgba(255,80,60,.07));
@@ -1635,6 +1641,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
       <div class="duo-sum inhero" id="duo-sum"></div>
       <div class="today-fit" id="card-today">
         <div class="today-fit-h"><span class="k">今日穿搭<em class="kn">骑行动态决策</em></span><span class="fit-band" id="today-fit-band">--</span></div>
+        <div class="of-chips" id="today-fit-chips" style="display:none;"></div>
         <div class="of-items" id="today-fit-items"><span class="of-item">--</span></div>
         <details class="fold" id="fitstatic-fold" style="display:none;">
           <summary>静止档与骑行档差在哪（点开）</summary>
@@ -4090,7 +4097,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0101_0214';
+var BUILD_VER = '0101_0243';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -19527,20 +19534,29 @@ function renderSrcDev(qw, om, cy, hw){
 
 
 function applyColdSnapChips(){
-  var box = $('today-fit-items');
-  if(!box) return;
+  var box = $('today-fit-items'), host = $('today-fit-chips');
+  if(!box || !host) return;
   var olds = box.querySelectorAll('[data-coldsnap-chip]');
   for(var i = 0; i < olds.length; i++){
     if(olds[i].parentNode) olds[i].parentNode.removeChild(olds[i]);
   }
   box.removeAttribute('data-coldsnap');
-  if(/暂无今日数据|无可推荐单品/.test(box.textContent)) return;   
+  host.innerHTML = ''; host.style.display = 'none';
+  if(/暂无今日数据|无可推荐单品/.test(box.textContent)) return;
   if(!(typeof lastUpperCold === 'number' && isFinite(lastUpperCold) && lastUpperCold <= -4)) return;
-  box.insertAdjacentHTML('beforeend',
-    '<span class="of-item c-r" data-coldsnap-chip="1" title="850hPa 约 1500 米高空，气温已低于 -4℃，冷平流真实存在：地面降温还没到，但冷空气已经在头顶">'
-    + '<span class="lb">预警</span>高空强冷已就位</span>');
-  box.insertAdjacentHTML('beforeend',
-    '<span class="of-item c-r" data-coldsnap-chip="1"><span class="lb">红线</span>外壳完全闭合</span>');
+  host.innerHTML =
+      '<span class="of-item c-r" data-coldsnap-chip="1" data-help="coldair" role="button" tabindex="0">'
+    + '<span class="lb">预警</span>高空冷空气已到位<i class="cq">?</i></span>'
+    + '<span class="of-item c-r" data-coldsnap-chip="1" data-help="shell" role="button" tabindex="0">'
+    + '<span class="lb">红线</span>外层必须全闭合<i class="cq">?</i></span>';
+  host.style.display = '';
+  var its = host.querySelectorAll('[data-help]');
+  for(var j = 0; j < its.length; j++){
+    its[j].addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      if(window.__openHelp) window.__openHelp(this.getAttribute('data-help'));
+    });
+  }
 }
 
 function renderCorr(t, h, w, hf, text){
@@ -22847,7 +22863,9 @@ function toTopGo(){
     cmp:{t:'今明对照',b:'今天和明天的<b>出门时段最冷体感</b>，同一口径并排比。<br><br>只在你可能在路上的时间窗口里找最冷，不看凌晨极值——那时候你不在路上，看了只会让你多穿一件。<br><br><b>「融合 vs 模型」那行</b>：融合是五家预报加站点合成，模型是 ECMWF 和 GRAPES 两家的日均。两个体系差多少，直接印在上面。<br><br>右边那个徽章（<b>定档稳 / 留余量 / 建议复核</b>）判的<b>不是</b>这个差值本身。模型自己就常年偏冷或偏暖——成都这边实测 Open-Meteo 偏低 2.4℃，差值天天顶在 2℃ 上下，拿它直接判等于天天报警。所以先把这个常态偏差扣掉，扣完还剩多少才拿来判：<br>· 残差 1℃ 以内 = 定档稳<br>· 1 到 2℃ = 留余量<br>· 超过 2℃，或者两个模型自己差得也多（≥1.5℃ 留余量、≥3℃ 复核）= 建议复核<br><br>这三档<b>不改任何一个数字</b>，只提示你要不要多留一手。'},
     idx:{t:'穿衣指数',b:'国标 QX/T 385-2017，按服装厚薄度算保暖等级。<b>只作外部标尺，不参与定档。</b><br><br>三个原因：<br>· 按<b>最高气温</b>定档，而你在清晨和傍晚骑车<br>· 基准是<b>步行静止</b>，完全没算迎面风——那是这里最大的一笔扣分<br>· 单值静态，不随湿度、降水、云实时调整'},
     obs4:{t:'五源原始观测',b:'五个源位各自报的原始读数，<b>不做任何加工</b>：和风、彩云、华风、国家站，加 Open-Meteo 与 met.no 两个参考位。<br><br>上面任何一个合成数字你觉得可疑，就下来对这里。<br><br>也能看到数据清洗的痕迹：风速单位怎么换算的、气压有没有被过滤（有些源会回 9999 这种占位值）。'},
-    skin:{t:'皮肤温度样本',b:'你手动填的袖下皮温和体温，用来标定这套模型<b>对你个人</b>的偏差。<br><br>一天可以量几次就录几次：同一天的读数自动并成区间并记次数，不会互相覆盖。<br><br>模型是给「一般人 + 55 km/h」标定的，但每个人的冷感不一样。有了你的反馈，它才知道该往哪边修。'}
+    skin:{t:'皮肤温度样本',b:'你手动填的袖下皮温和体温，用来标定这套模型<b>对你个人</b>的偏差。<br><br>一天可以量几次就录几次：同一天的读数自动并成区间并记次数，不会互相覆盖。<br><br>模型是给「一般人 + 55 km/h」标定的，但每个人的冷感不一样。有了你的反馈，它才知道该往哪边修。'},
+    coldair:{t:'高空冷空气已到位',b:'说的是 <b>850hPa（约 1500 米高）这一层的气温已经低于 -4℃</b>，不是地面。<br><br>为什么单独看这一层：地面降温有时候只是本地夜里辐射散热，冷空气本体到底来没来，信号在高空。<b>这一层先冷、地面后冷</b>，所以它到位而地面数字还没跌下来时，就是在提醒你——接下来几小时到一夜，地面可能掉得比预报快。<br><br>要做什么：出门按「今天的数字再往冷里压一档」准备，别按此刻的气温穿。<br><br>它不改任何温度数值，只给提前量。'},
+    shell:{t:'外层必须全闭合',b:'指今天最外面那件，所有开口都收起来：<b>拉链拉到顶、领口立起、袖口和下摆收紧</b>。<br><br>理由：这种天最外层挡的是<b>迎面风</b>——55 km/h 车速折算上来，风会顺任何一条缝往里灌，中层再厚也白搭。<br><br>所以它不是穿搭建议，是<b>红线</b>：这一条做不到，下面层数配得再对也不算数。<br><br>只有高空冷空气到位时才会跟着出现，平时不要求这么严。'}
   };
 
   var OPEN = null;
@@ -22866,6 +22884,7 @@ function toTopGo(){
     OPEN = k; openSheet(d.t, d.b);
   }
   try{ window.__openSheet = openSheet; }catch(e){}
+  try{ window.__openHelp = openHelp; }catch(e){}
   function closeHelp(){
     mask.classList.remove('on'); sheet.classList.remove('on'); OPEN = null;
   }
