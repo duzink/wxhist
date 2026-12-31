@@ -21386,15 +21386,7 @@ function syncMark(src, remoteDay, cloudItems, cloudAt){
 
 
 
-/* 云端 skin.json 的 at 落在今天 = 今天有过一次上传动作，而上传是由录入触发的，
-   所以它同样能证明「今天记过」，用来兜「日期框停在旧日期」且云端已同步的情形 */
-function skinCloudTouchedToday(m){
-  try{
-    if(!m || !m.cnAt) return false;
-    var d0 = new Date(), p0 = function(n){ return ('0' + n).slice(-2); };
-    return String(m.cnAt).slice(0, 10) === (d0.getFullYear() + '-' + p0(d0.getMonth() + 1) + '-' + p0(d0.getDate()));
-  }catch(e){ return false; }
-}
+
 /* 本机某天的合并次数 > 云端同一天的次数 = 那天之后又录过。
    日期框曾停在旧日期时，今天的录入会被并进旧日期，靠这一条把「今天记了」认出来，不报「今天还没记」 */
 function skinDayHasNewRecord(m){
