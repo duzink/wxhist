@@ -1,45 +1,45 @@
 {
-"ts": "2027-01-01T03:00+08:00",
+"ts": "2027-01-01T04:00+08:00",
 "city": "成都",
 "qw": {
 "t": 4.0,
-"h": 67.0,
-"w": 5.0,
+"h": 64.0,
+"w": 3.0,
 "txt": "阴"
 },
 "cy": {
-"t": 4.8,
-"h": 71.0,
+"t": 5.0,
+"h": 70.0,
 "sky": "CLOUDY"
 },
 "om": {
-"t": 5.2,
-"h": 75,
-"w": 6.6
+"t": 5.4,
+"h": 73,
+"w": 7.9
 },
 "hf": {
 "t": 4.0,
-"h": 69.0,
+"h": 66.0,
 "txt": "阴"
 },
 "met": {
-"t": 6.3,
-"h": 59.7,
-"w": 2.7,
+"t": 5.2,
+"h": 74.3,
+"w": 1.8,
 "p": 1029.5,
 "at": "2026-12-31T19:00:00Z"
 },
 "nmc": {
-"t": 4.5,
-"h": 65.0,
-"w": 0.1,
+"t": 4.8,
+"h": 63.0,
+"w": 0.0,
 "dir": "9999",
 "p": null,
-"pub": "2027-01-01 02:25"
+"pub": "2027-01-01 03:25"
 },
 "qw3d": {
 "code": "200",
-"updateTime": "2027-01-01T02:56+08:00",
+"updateTime": "2027-01-01T03:59+08:00",
 "fxLink": "https://www.qweather.com/weather/wuhou-101270119.html",
 "daily": [
 {
@@ -141,25 +141,9 @@
 },
 "qw24h": {
 "code": "200",
-"updateTime": "2027-01-01T02:56+08:00",
+"updateTime": "2027-01-01T03:59+08:00",
 "fxLink": "https://www.qweather.com/weather/wuhou-101270119.html",
 "hourly": [
-{
-"fxTime": "2027-01-01T04:00+08:00",
-"temp": "5",
-"icon": "150",
-"text": "晴",
-"wind360": "16",
-"windDir": "北风",
-"windScale": "1-3",
-"windSpeed": "10",
-"humidity": "59",
-"precip": "0.0",
-"pressure": "966",
-"cloud": "19",
-"dew": "-1",
-"pop": "0"
-},
 {
 "fxTime": "2027-01-01T05:00+08:00",
 "temp": "5",
@@ -169,11 +153,11 @@
 "windDir": "北风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "58",
+"humidity": "53",
 "precip": "0.0",
 "pressure": "966",
 "cloud": "12",
-"dew": "-1",
+"dew": "-2",
 "pop": "0"
 },
 {
@@ -185,11 +169,11 @@
 "windDir": "北风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "56",
+"humidity": "53",
 "precip": "0.0",
 "pressure": "965",
 "cloud": "26",
-"dew": "-2",
+"dew": "-3",
 "pop": "0"
 },
 {
@@ -201,7 +185,7 @@
 "windDir": "东北风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "54",
+"humidity": "51",
 "precip": "0.0",
 "pressure": "966",
 "cloud": "40",
@@ -217,11 +201,11 @@
 "windDir": "东北风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "54",
+"humidity": "53",
 "precip": "0.0",
 "pressure": "966",
 "cloud": "54",
-"dew": "-3",
+"dew": "-4",
 "pop": "0"
 },
 {
@@ -233,11 +217,11 @@
 "windDir": "东北风",
 "windScale": "1-3",
 "windSpeed": "3",
-"humidity": "51",
+"humidity": "48",
 "precip": "0.0",
 "pressure": "967",
 "cloud": "49",
-"dew": "-3",
+"dew": "-4",
 "pop": "0"
 },
 {
@@ -249,11 +233,11 @@
 "windDir": "东北风",
 "windScale": "1-3",
 "windSpeed": "0",
-"humidity": "49",
+"humidity": "44",
 "precip": "0.0",
 "pressure": "967",
 "cloud": "44",
-"dew": "-3",
+"dew": "-4",
 "pop": "0"
 },
 {
@@ -265,11 +249,11 @@
 "windDir": "东北风",
 "windScale": "1-3",
 "windSpeed": "7",
-"humidity": "45",
+"humidity": "39",
 "precip": "0.0",
 "pressure": "968",
 "cloud": "40",
-"dew": "-3",
+"dew": "-4",
 "pop": "0"
 },
 {
@@ -281,11 +265,11 @@
 "windDir": "东风",
 "windScale": "1-3",
 "windSpeed": "7",
-"humidity": "43",
+"humidity": "38",
 "precip": "0.0",
 "pressure": "967",
 "cloud": "39",
-"dew": "-3",
+"dew": "-4",
 "pop": "0"
 },
 {
@@ -297,11 +281,11 @@
 "windDir": "东风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "45",
+"humidity": "39",
 "precip": "0.0",
 "pressure": "966",
 "cloud": "39",
-"dew": "-2",
+"dew": "-3",
 "pop": "2"
 },
 {
@@ -313,11 +297,11 @@
 "windDir": "西南风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "46",
+"humidity": "40",
 "precip": "0.0",
 "pressure": "964",
 "cloud": "38",
-"dew": "-1",
+"dew": "-2",
 "pop": "2"
 },
 {
@@ -329,11 +313,11 @@
 "windDir": "东风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "45",
+"humidity": "39",
 "precip": "0.0",
 "pressure": "964",
 "cloud": "56",
-"dew": "-1",
+"dew": "-2",
 "pop": "3"
 },
 {
@@ -345,11 +329,11 @@
 "windDir": "东风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "42",
+"humidity": "40",
 "precip": "0.0",
 "pressure": "964",
 "cloud": "74",
-"dew": "-1",
+"dew": "-2",
 "pop": "4"
 },
 {
@@ -361,11 +345,11 @@
 "windDir": "东北风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "44",
+"humidity": "43",
 "precip": "0.0",
 "pressure": "964",
 "cloud": "92",
-"dew": "-1",
+"dew": "-2",
 "pop": "4"
 },
 {
@@ -377,7 +361,7 @@
 "windDir": "东北风",
 "windScale": "1-3",
 "windSpeed": "3",
-"humidity": "45",
+"humidity": "44",
 "precip": "0.0",
 "pressure": "965",
 "cloud": "95",
@@ -393,7 +377,7 @@
 "windDir": "东北风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "47",
+"humidity": "45",
 "precip": "0.0",
 "pressure": "967",
 "cloud": "97",
@@ -409,7 +393,7 @@
 "windDir": "东风",
 "windScale": "1-3",
 "windSpeed": "7",
-"humidity": "49",
+"humidity": "47",
 "precip": "0.0",
 "pressure": "968",
 "cloud": "100",
@@ -425,8 +409,8 @@
 "windDir": "东北风",
 "windScale": "1-3",
 "windSpeed": "7",
-"humidity": "54",
-"precip": "0.17",
+"humidity": "55",
+"precip": "0.26",
 "pressure": "969",
 "cloud": "99",
 "dew": "-1",
@@ -441,12 +425,12 @@
 "windDir": "东北风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "66",
+"humidity": "67",
 "precip": "0.8",
 "pressure": "970",
 "cloud": "99",
-"dew": "0",
-"pop": "61"
+"dew": "1",
+"pop": "60"
 },
 {
 "fxTime": "2027-01-01T23:00+08:00",
@@ -457,12 +441,12 @@
 "windDir": "东北风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "72",
+"humidity": "75",
 "precip": "0.5",
 "pressure": "971",
 "cloud": "99",
-"dew": "1",
-"pop": "57"
+"dew": "2",
+"pop": "56"
 },
 {
 "fxTime": "2027-01-02T00:00+08:00",
@@ -473,11 +457,11 @@
 "windDir": "西风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "76",
-"precip": "0.17",
+"humidity": "78",
+"precip": "0.23",
 "pressure": "971",
 "cloud": "98",
-"dew": "1",
+"dew": "2",
 "pop": "70"
 },
 {
@@ -489,11 +473,11 @@
 "windDir": "东南风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "78",
-"precip": "0.48",
+"humidity": "80",
+"precip": "0.34",
 "pressure": "971",
 "cloud": "96",
-"dew": "1",
+"dew": "2",
 "pop": "70"
 },
 {
@@ -505,11 +489,11 @@
 "windDir": "西北风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "81",
-"precip": "0.23",
+"humidity": "82",
+"precip": "0.28",
 "pressure": "971",
 "cloud": "95",
-"dew": "1",
+"dew": "2",
 "pop": "70"
 },
 {
@@ -521,10 +505,26 @@
 "windDir": "东南风",
 "windScale": "1-3",
 "windSpeed": "10",
-"humidity": "81",
-"precip": "0.12",
+"humidity": "83",
+"precip": "0.41",
 "pressure": "970",
 "cloud": "94",
+"dew": "2",
+"pop": "70"
+},
+{
+"fxTime": "2027-01-02T04:00+08:00",
+"temp": "3",
+"icon": "305",
+"text": "小雨",
+"wind360": "92",
+"windDir": "东风",
+"windScale": "1-3",
+"windSpeed": "10",
+"humidity": "83",
+"precip": "0.35",
+"pressure": "971",
+"cloud": "93",
 "dew": "1",
 "pop": "70"
 }
