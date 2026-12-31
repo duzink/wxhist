@@ -4090,7 +4090,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '1231_1336';
+var BUILD_VER = '0101_0214';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -21459,8 +21459,12 @@ function syncHealthRun(){
       
 
       if(dDay >= 2 || curMin >= 12 * 60){
-        /* 皮温：样本日期可能因为日期框停旧日期而错位，但今天确实录过 —— 用墙钟兜底，不再报「今天还没记」 */
-        if(k === 'skin' && (skinTouchedToday() || skinDayHasNewRecord(m) || skinCloudTouchedToday(m))) continue;
+        /* 皮温：样本日期可能因为日期框停旧日期而错位，但今天确实录过 —— 用墙钟兜底，不再报「今天还没记」。
+           两条证据：本机今天有过一次录入动作（SKIN_LAST），或本机某天的合并次数已超过云端同一天。
+           原来还有第三条「云端 at 落今天」，已删：at 只证明「今天改动过皮温数据」，编辑/恢复旧记录同样会刷新它，
+           而那不是当天的新数据；留着它会让「今天真没记、只改过旧条」的情形被放过。跨设备+日期错位这一极窄场景
+           会因此多报一次，代价可以接受，也由 t_skin_alert_loop.py 长期守着。 */
+        if(k === 'skin' && (skinTouchedToday() || skinDayHasNewRecord(m))) continue;
         stale.push({ label: label, day: base, d: dDay, ln: (k === 'skin' ? m.ln : undefined) });
       }
     }
