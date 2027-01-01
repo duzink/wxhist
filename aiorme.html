@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0d0f12">
 <meta name="format-detection" content="telephone=no,email=no,address=no">
+<meta name="description" content="AIorMe 个人天气穿搭推演：多源融合实况与预报，给出今日与明日的档位、体感与整套穿搭建议。">
 <title>AIorMe-zink · 天气穿搭</title>
 <link rel="preconnect" href="https://mh4qbnhec4.re.qweatherapi.com" crossorigin>
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
@@ -1758,7 +1759,7 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
 </script>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
   
 
   <div id="boot4"><span class="b4-t">取数中</span><span class="b4-s"></span><span class="b4-n">0/4</span></div>
@@ -1766,7 +1767,7 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
   <div class="top">
     <div class="top-line">
       <h1>AIorMe-zink</h1>
-      <button class="term-chip" id="term-chip" type="button" aria-label="当前节气"></button>
+      <button class="term-chip" id="term-chip" type="button"></button>
       <button class="geo-add" id="geo-add" onclick="openCityPick()" aria-label="添加或切换城市">＋</button>
     </div>
   </div>
@@ -4275,7 +4276,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0101_1944';
+var BUILD_VER = '0101_2352';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -23330,7 +23331,7 @@ function toTopGo(){
         + '<div class="ts-row"><span class="ts-k">宜</span><span class="ts-v">' + dc.yi + '</span></div>'
         + '<div class="ts-row"><span class="ts-k">忌</span><span class="ts-v">' + dc.ji + '</span></div>'
         + (ntxt ? '<div class="ts-row"><span class="ts-k">下一节气</span><span class="ts-v">' + ntxt + '</span></div>' : '')
-        + '<div style="margin-top:6px;font-size:10.5px;line-height:1.6;color:#5d646d">'
+        + '<div style="margin-top:6px;font-size:10.5px;line-height:1.6;color:#868e99">'
         + '建除按日支与节气月之差排，属民俗口径，不作择日依据。</div>';
       openSheet('农历' + lunarMonText(l) + lunarDayText(l.d) + ' · ' + dc.jn + '日', hh);
       return;
@@ -23359,14 +23360,16 @@ function toTopGo(){
 
     if(dc && !dc.isTermDay){
       btn.innerHTML = '<span class="dot" style="background:#8fa6c4"></span>' + lunarMonText(dc.l) + lunarDayText(dc.l.d)
-        + '<span style="color:#5d646d">\u00b7' + dc.jn + '</span><span class="arw">\u203a</span>';
+        + '<span style="color:#868e99">\u00b7' + dc.jn + '</span><span class="arw">\u203a</span>';
+      btn.setAttribute('aria-label', btn.textContent.replace(/\s+/g,' ').trim());
       btn.addEventListener('click', openTerm);
       return;
     }
     if(!c || !f){ btn.style.display = 'none'; return; }
     var col = SEA_CLR[f.s] || '#a2a9b2';
     btn.innerHTML = '<span class="dot" style="background:' + col + '"></span>' + c.t.n
-      + '<span style="color:#5d646d">\u00b7' + f.s + '</span><span class="arw">\u203a</span>';
+      + '<span style="color:#868e99">\u00b7' + f.s + '</span><span class="arw">\u203a</span>';
+    btn.setAttribute('aria-label', btn.textContent.replace(/\s+/g,' ').trim());
     btn.addEventListener('click', openTerm);
   })();
 
