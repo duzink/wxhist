@@ -95,6 +95,33 @@ def main():
 
     items = [x.strip() for x in (d.get("items") or "").split("\n") if x.strip()]
 
+    # ---- 实况（温度/湿度/风/降水） ----
+    now = {}
+    now_line = next((ln for ln in lines if ln.startswith("实况") and "降水" in ln), None)
+    if now_line:
+        for key, pat in (("temp", r"实况\s*([-\d.]+℃)"), ("feels", r"体感\s*([-\d.]+℃)"),
+                         ("humidity", r"湿度\s*(\d+%)"), ("wind", r"风\s*([^·]+)"),
+                         ("precip_mm", r"降水\s*([\d.]+)\s*mm")):
+            m = re.search(pat, now_line)
+            if m:
+                now[key] = m.group(1).strip()
+    rain_flag = next((ln for ln in lines if ln.strip() in ("实况 无雨", "实况 有雨")), None)
+    if rain_flag:
+        now["rain"] = "无雨" if "无雨" in rain_flag else "有雨"
+
+    # ---- 今日天气：白天 x / 夜间 y · 降水 z mm ----
+    sky_line = next((ln for ln in lines if ln.startswith("今天：白天")), None)
+    fusion_line = next((ln for ln in lines if "融合" in ln and "℃" in ln), None)
+    fusion_range = None
+    if fusion_line:
+        m = re.search(r"([-\d.]+\s*[–-]\s*[-\d.]+℃)", fusion_line)
+        fusion_range = m.group(1).replace(" ", "") if m else fusion_line
+
+    weather = {
+        "sky": sky_line,
+        "fusion_range": fusion_range,
+    }
+
     out = {
         "generated_at": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(timespec="seconds"),
         "source_url": URL,
@@ -109,6 +136,9 @@ def main():
         "warning": warn,
         "today_line": today,
         "tomorrow_line": tomorrow,
+        "now": now,
+        "weather": weather,
+        "rain_now": ("有雨" if (now.get("rain") == "有雨") else ("无雨" if now.get("rain") == "无雨" else None)),
         "outfit": items,
         "page_errors": errs[:3],
         "note": "由无头浏览器真实渲染线上页面后抓取；key 来自 AIORME_CFG，衣库来自 data/x7q2m9vk/wardrobe.json",
