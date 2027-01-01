@@ -1644,7 +1644,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
       
       
 
-      <div class="duo-sum inhero" id="duo-sum"></div>
+      <div class="verdict" id="verdict-bar" style="display:none;"></div>
       <div class="today-fit" id="card-today">
         <div class="today-fit-h"><span class="k">今日穿搭<em class="kn">骑行动态决策</em></span><span class="fit-band" id="today-fit-band">--</span></div>
         <div class="of-chips" id="today-fit-chips" style="display:none;"></div>
@@ -1655,6 +1655,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
         </details>
         <div class="note fit-note" id="fit-note" style="display:none;"></div>
       </div>
+      <div class="duo-sum inhero" id="duo-sum"></div>
       <div class="livebar" id="livebar" title="六源融合当前气温（国家站锚 + 和风/彩云/华风格点 + OM/met.no 偏移），未做任何体感修正；中央气象台站网实况在下方校核卡，两者口径不同，差 1–2℃ 属正常">
         <div class="lb-row">
           <span class="lb-k">实况</span>
@@ -2078,7 +2079,14 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 .duo-sum .ds-row{padding:6px 12px !important;}
 .hero-dual{gap:6px !important;}
 .hero-dual .hd{padding:8px 12px !important;}
-#card-today.today-fit{margin-top:8px !important; padding-top:0 !important;}
+#card-today.today-fit{margin-top:8px !important; padding-top:0 !important; border-top:0 !important;}
+.verdict{margin:2px 0 10px; font-size:clamp(16px,4.3vw,19px); line-height:1.5; font-weight:800;
+  letter-spacing:.2px; color:var(--fg); word-break:break-word;}
+.verdict b{color:#fbbf24; font-weight:800;}
+.verdict .k{color:var(--dim); font-weight:600; font-size:.86em;}
+.verdict .r{color:#fda4af; font-weight:800;}
+.verdict .sep{color:var(--dim); opacity:.5; margin:0 5px;}
+.verdict .rm{white-space:nowrap;}
 </style>
         <div class="sk-in">
           <input type="date" id="sk-date">
@@ -4103,7 +4111,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0101_1045';
+var BUILD_VER = '0101_1652';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -10916,6 +10924,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
     }catch(e){ todayRef.s = null; }
   }
   window.LAST_TODAY = todayRef;
+  try{ setTimeout(renderVerdict, 200); }catch(e){}
   
   if($('muggy-chip')){
     var _mgT = (todayRef && todayRef.o && todayRef.o.picks) ? todayRef.o.picks.teff : NaN;   
@@ -12295,11 +12304,11 @@ function dayOutfit(rideT, hum, text, rainPct, speed, act, dateKey, opts){
 
 
 
-  if(low.indexOf('短裤') >= 0){
+  if(/短裤/.test(low.replace(/（不穿短裤）/g, ''))){
     var shortsNote = '（不穿短裤）';
     var hasNote = low.indexOf(shortsNote) >= 0;
     if(hasNote) low = low.replace(shortsNote, '');
-    low = low.replace(/内层\s*短裤/, '内层 无').replace(/短裤/g, '轻薄长裤');
+    low = low.replace(/内层\s*短裤/, '内层 无').replace(/短裤/g, '轻薄长裤').replace(/（不穿短裤）/g, '');
     if(hasNote) low = low + shortsNote;
   }
 
@@ -18459,6 +18468,21 @@ function siteHumidity(qwHum, hf, nmcHum){
 }
 
 
+function renderVerdict(){
+  var vb = $('verdict-bar'); if(!vb) return;
+  var bd = $('today-fit-band');
+  var b = bd ? bd.textContent.trim() : '';
+  if(!b || b === '--'){ vb.style.display = 'none'; return; }
+  b = b.split(/[·<（(]/)[0].trim();
+  if(!b){ vb.style.display = 'none'; return; }
+  var f = (window.LAST_TODAY && window.LAST_TODAY.s) ? window.LAST_TODAY.s.feels : NaN;
+  var lb = $('livebar');
+  var rm = lb ? lb.textContent.match(/降水\s*([0-9]{2}:[0-9]{2})\s*[-–~]\s*([0-9]{2}:[0-9]{2})/) : null;
+  var h = '穿<b>' + b + '档</b>';
+  if(isFinite(f)) h += '<span class="sep">·</span><span class="k">出门体感</span> <b>' + sig1(f) + '℃</b>';
+  if(rm) h += '<span class="sep">·</span><span class="rm">' + rm[1] + '–' + rm[2] + '</span> <span class="r">有雨</span>';
+  vb.innerHTML = h; vb.style.display = '';
+}
 function computeFeelStack(t, h, w, hf, text, rideComp, siteHum){
   var isDay = null;
   if(hf && typeof hf.isDay === 'boolean') isDay = hf.isDay;   
@@ -18470,7 +18494,7 @@ function computeFeelStack(t, h, w, hf, text, rideComp, siteHum){
   var wt = wetTerm(t, humUse);
   wt.siteHum = !!(sh && oknum(sh.v));
   wt.humUsed = humUse;
-  wt.humNote = sh ? sh.note : '';
+  wt.humNote = wt.siteHum ? sh.note : '';
   var dt = windTerm(w);
   var staticFeel = t + ct.v + wt.v + dt.v;
   
@@ -21530,7 +21554,6 @@ function syncHealthRun(){
   }
   var html = segs.join('　');
   if(okSeg && !ahead.length) html = okSeg + (html ? '　' + html : '');
-  else if(okSeg && ahead.length) html = html;   
   if(GH_LAST_ERR){
     box.className = 'sync-hint hot';
     box.style.display = 'block';
