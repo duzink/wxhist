@@ -2609,7 +2609,10 @@ var HF_LOC_SRC  = '';        // 'geo' = 按坐标取到最近点；'name' = 坐�
 var DAY_WET = false;   
 var RIDE_SPEED = 55;      // 骑行速度：单一档位，不再按 50/60/70 分档
 var RIDE_COMP  = 19.5;
-var HUM_WET    = 85;      // 湿闷判定的唯一阈值：湿度达此值即算「湿」（8 处判定统一引用，不再各写 85）    // 55 km/h 的迎面等效风速增量，由原 50→17 / 60→22 线性插值得来
+var HUM_WET    = 85;      // 湿闷判定的唯一阈值：湿度达此值即算「湿」（8 处判定统一引用，不再各写 85）
+var RAIN_ON    = 0.1;     // 判定口径：这一小时算不算「有雨」（mm）。改它会影响红档/雨扣/时段判定
+var RAIN_SHOW  = 0.1;     // 显示口径：卡片写「无雨」还是写具体毫米数。改它只影响文案
+var RAIN_FLOOR = 0.1;     // 雨扣计算里有效雨强的下限（rEffOf 用），与上面两者不同源，勿合并    // 55 km/h 的迎面等效风速增量，由原 50→17 / 60→22 线性插值得来
 var lastCorrInput = null; // 体感校核输入，切换速度时重算
 var lastStack = null;     // 最近一次体感链路结果
 var lastCompare = null;   // 今明对比结果（供首屏结论句复用）
@@ -4176,7 +4179,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0101_1840';
+var BUILD_VER = '0101_1853';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -4194,7 +4197,7 @@ var CLOTH_DESC = {
 function clothProps(lvl, windKmh, humPct, rainMm){
   var windy = isFinite(windKmh) && windKmh >= 12;
   var damp  = isFinite(humPct)  && humPct  >= HUM_WET;
-  var rain  = isFinite(rainMm)  && rainMm  >= 0.1;
+  var rain  = isFinite(rainMm)  && rainMm  >= RAIN_ON;
   var wet = windy || damp || rain;
   var list = [];
 
@@ -10633,17 +10636,17 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
         obsAge = '和风 ' + (age0 >= 120 ? Math.round(age0 / 60) + ' 小时前' : Math.round(age0) + ' 分钟前');
     }
   }
-  var rainTxt = isFinite(fuRain.v) ? (fuRain.v < 0.1 ? '无雨' : sigRain(fuRain.v) + ' mm') : '';
+  var rainTxt = isFinite(fuRain.v) ? (fuRain.v < RAIN_SHOW ? '无雨' : sigRain(fuRain.v) + ' mm') : '';
   
 
   var aheadTxt = '';
   if(typeof rainRows === 'function'){
     var rsA = rainRows(hf, cyDaily, 4), ahead = null, aheadIdx = -1;
     for(var ra = 0; ra < rsA.length; ra++){
-      if((isFinite(rsA[ra].cyMm) && rsA[ra].cyMm >= 0.1) || (isFinite(rsA[ra].hfMm) && rsA[ra].hfMm >= 0.1)){ ahead = rsA[ra]; aheadIdx = ra; break; }
+      if((isFinite(rsA[ra].cyMm) && rsA[ra].cyMm >= RAIN_ON) || (isFinite(rsA[ra].hfMm) && rsA[ra].hfMm >= RAIN_ON)){ ahead = rsA[ra]; aheadIdx = ra; break; }
     }
     if(ahead){
-      var srcTxt = (isFinite(ahead.cyMm) && ahead.cyMm >= 0.1)
+      var srcTxt = (isFinite(ahead.cyMm) && ahead.cyMm >= RAIN_ON)
         ? '彩云 ' + sigRain(ahead.cyMm) + 'mm'
         : '华风 ' + sigRain(ahead.hfMm) + 'mm';
       aheadTxt = (aheadIdx === 0 ? '本小时 ' : aheadIdx + ' 小时后 ')
@@ -10687,14 +10690,14 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   $('qw-wind').textContent = isFinite(w) ? sig1(w) + ' km/h' : '--';
   $('qw-wind').title = isFinite(gust) ? '阵风 ' + gustTxt + '（OM 实测，和风本身无阵风字段）' : '风速缺失，阵风不可推算';
   $('qw-badge').textContent = now.obsTime ? '实况' : '近似';
-  $('qw-rain').textContent = isFinite(qwRain) ? (qwRain < 0.1 ? '无雨' : sigRain(qwRain) + ' mm') : '--';
+  $('qw-rain').textContent = isFinite(qwRain) ? (qwRain < RAIN_SHOW ? '无雨' : sigRain(qwRain) + ' mm') : '--';
 
   
   if(hf && oknum(hf.temp)){
     $('hw-temp').textContent = sig1(hf.temp) + '℃';
     $('hw-hum').textContent  = oknum(hf.humidity) ? sig0(hf.humidity) + '%' : '--';
     $('hw-wind').textContent = oknum(hf.wind) ? sig1(hf.wind) + ' km/h' : '--';
-    $('hw-rain').textContent = oknum(hf.precip) ? (hf.precip < 0.1 ? '无雨' : sigRain(hf.precip) + ' mm') : '--';
+    $('hw-rain').textContent = oknum(hf.precip) ? (hf.precip < RAIN_SHOW ? '无雨' : sigRain(hf.precip) + ' mm') : '--';
     $('hw-badge').textContent = '华风';
   } else {
     $('hw-temp').textContent = '--';
@@ -10761,7 +10764,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
     $('om-wind').title = '阵风 ' + gustTxt;
     $('om-badge').textContent = omCached ? '缓存' : '实况';
     $('om-badge').className = 'badge' + (omCached ? ' warn' : '');
-    $('om-rain').textContent = isFinite(omRainNow) ? (omRainNow < 0.1 ? '无雨' : sigRain(omRainNow) + ' mm') : '--';
+    $('om-rain').textContent = isFinite(omRainNow) ? (omRainNow < RAIN_SHOW ? '无雨' : sigRain(omRainNow) + ' mm') : '--';
     $('om-rain').title = isFinite(omRainNow) ? '' : '该源实况无降水字段';
   } else {
     $('om-temp').textContent = '--';
@@ -10779,7 +10782,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
     $('cy-hum').textContent  = isFinite(cyH) ? sig0(cyH) + '%' : '--';
     var cyWk = normSrc('cy', 'wind', cy.wind && cy.wind.speed);
     $('cy-wind').textContent = isFinite(cyWk.v) ? sig1(cyWk.v) + ' km/h' : '--';
-    $('cy-rain').textContent = isFinite(cyRain) ? (cyRain < 0.1 ? '无雨' : sigRain(cyRain) + ' mm/h') : '--';
+    $('cy-rain').textContent = isFinite(cyRain) ? (cyRain < RAIN_SHOW ? '无雨' : sigRain(cyRain) + ' mm/h') : '--';
     $('cy-badge').textContent = cyCached ? '缓存' : '实况';
     $('cy-badge').className = 'badge' + (cyCached ? ' warn' : '');
   } else {
@@ -11237,7 +11240,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
       else if(isFinite(fuTom.cyPct)) pT = fuTom.cyPct;
       else if(isFinite(fuTom.omPct)) pT = fuTom.omPct;
       var rT = fuTom.fuRain.v;
-      if((isFinite(pT) && pT >= 60) || (isFinite(rT) && rT >= 0.1)) st.rain = true;
+      if((isFinite(pT) && pT >= 60) || (isFinite(rT) && rT >= RAIN_ON)) st.rain = true;
       if(isFinite(fuTom.qWind) && fuTom.qWind >= 20) st.wind = true;
     }
     topAlertState = st;
@@ -11483,12 +11486,12 @@ function fillDay(dom, d, label, omDaily, omDailyCached, cyDaily, hf, fuIn){
   if(dom.rainmm){
     if(isFinite(fuRain.v)){
       var cyDay = isFinite(fu.cyRainD) ? fu.cyRainD : NaN;
-      var mmTxt = fuRain.v < 0.1
+      var mmTxt = fuRain.v < RAIN_SHOW
         ? '无雨 · <0.1 mm'
         : rainLevel(fuRain.v, true) + ' · ' + sigRain(fuRain.v) + ' mm';
 
-      dom.rainmm.textContent = '期望雨量 ' + mmTxt + (isFinite(cyDay) && cyDay >= 0.1 ? '（白天 ' + sigRain(cyDay) + ' mm）' : '');
-      dom.rainmm.title = '日累计期望值，三源统一按 mm/日 融合。括号内是彩云白天 08–20 时的累计雨量。';
+      dom.rainmm.textContent = '期望雨量 ' + mmTxt + (isFinite(cyDay) && cyDay >= RAIN_SHOW ? '（白天 ' + sigRain(cyDay) + ' mm）' : '');
+      dom.rainmm.title = '日累计期望值，三源统一按 mm/日 融合。括号内是彩云白天 08–20 时的累计雨量；注意彩云按 08 时为日界，它的「日累计」含次日凌晨（20 时至次日 08 时），与按 00 时日界的源不是同一段。';
     } else {
       dom.rainmm.textContent = '--';
     }
@@ -12672,7 +12675,7 @@ function modeShort(fu){
 
 
 function rainLevel(mm, perDay){
-  if(!isFinite(mm) || mm < 0.1) return '无雨';
+  if(!isFinite(mm) || mm < RAIN_SHOW) return '无雨';
   if(perDay){
     if(mm < 10) return '小雨';
     if(mm < 25) return '中雨';
@@ -12850,11 +12853,22 @@ function coldCalc(daily, omDaily, cyDaily, hf, qh24){
 
   if(exactN < 2) return null;
 
-  var peak = 0;
-  for(var i = 1; i < exactN; i++){ if(days[i].max > days[peak].max) peak = i; }
-  var ti = peak, tmin = days[peak].min;
-  for(var k = peak; k < exactN; k++){
-    if(days[k].min < tmin){ tmin = days[k].min; ti = k; }
+  var peak = 0, ti = 0, tmin = NaN, bestSum = -Infinity;
+  for(var pi = 0; pi < exactN; pi++){
+    if(!isFinite(days[pi].max)) continue;
+    for(var pj = pi + 1; pj < exactN; pj++){
+      if(!isFinite(days[pj].min)) continue;
+      var dSum = days[pi].max - days[pj].min;
+      if(dSum > bestSum){ bestSum = dSum; peak = pi; ti = pj; tmin = days[pj].min; }
+    }
+  }
+  if(!isFinite(bestSum)){
+    peak = 0;
+    for(var i = 1; i < exactN; i++){ if(days[i].max > days[peak].max) peak = i; }
+    ti = peak; tmin = days[peak].min;
+    for(var k = peak; k < exactN; k++){
+      if(days[k].min < tmin){ tmin = days[k].min; ti = k; }
+    }
   }
 
   
@@ -13080,7 +13094,7 @@ function renderColdEvent(daily, omDaily, cyDaily, hf, qh24){
     evt.innerHTML =
         '<span class="ce-k">穿搭标准</span>今日穿搭按全天均值定档，不代表凌晨与夜间，过渡期按本行执行'
       + '<span class="ce-sep">｜</span>'
-      + '<span class="ce-k">降温标准</span>按 48 小时日平均气温降幅反推（气象台发信号的同一套数字），逐时不足时 24h 跌幅按日级代理；非预警原文，原文见顶部';
+      + '<span class="ce-k">降温标准</span>按逐时 24 小时最大跌幅反推（气象台发信号的同一套数字）；逐时不足 25 段时改用相邻两日最高温之差代理，精度低于逐时；非预警原文，原文见顶部';
   }
 }
 
@@ -13110,7 +13124,7 @@ var WIN_H1     = 20;
 function rainF(r){
   if(!isFinite(r)) return 0;
   r = +r;
-  if(r < 0.1) return 0;
+  if(r < RAIN_FLOOR) return 0;
   if(r < 0.3) return 0.5;
   if(r < 1.2) return 0.5  + (r - 0.3) * (1.25 / 0.9);
   if(r < 3.5) return 1.75 + (r - 1.2) * (1.75 / 2.3);
@@ -13120,8 +13134,8 @@ function rainF(r){
 
 function rEffOf(r, wetState){
   var x = isFinite(r) ? +r : 0;
-  if(wetState) return Math.max(x, 0.1);
-  return (isFinite(r) && r >= 0.1) ? +r : 0;
+  if(wetState) return Math.max(x, RAIN_FLOOR);
+  return (isFinite(r) && r >= RAIN_FLOOR) ? +r : 0;
 }
 function deltaRawOf(rEff, wDWR){
   var w = (isFinite(wDWR) && wDWR > 0) ? +wDWR : 1;
@@ -13161,7 +13175,7 @@ function wetStep(prev, win){
     var v = arr[i];
     if(!isFinite(v)) continue;
     has = true;
-    if(v >= 0.1) anyWet = true;
+    if(v >= RAIN_ON) anyWet = true;
     if(v >= 0.06) allDry = false;
   }
   if(anyWet) return true;
