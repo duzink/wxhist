@@ -1,0 +1,25 @@
+{
+  "generated_at": "2027-01-01T13:30:46+00:00",
+  "source_url": "https://duzink.github.io/wxhist/aiorme.html",
+  "build_ver": "0101_1944",
+  "render_ok": true,
+  "clicked": false,
+  "verdict": "严寒档·体感 3.8℃",
+  "band": "严寒 · <4℃ 档 · 自定义",
+  "src_status": "3/6 国站旧·OM格点实况·彩云校·met",
+  "req_progress": "4/4 · 0.3 秒",
+  "cache": "13:30 · 缓存 2 分 58 秒",
+  "warning": "官方预警 · 成都 暂无（省内 31 条）中央气象台 ›",
+  "today_line": "今天 1-01 · 严寒 · <4℃ · 此刻体感 1.7℃",
+  "tomorrow_line": "明天 1-02 · 严寒 · <4℃ · 出门最冷 -5.3℃",
+  "outfit": [
+    "打底C4 网格微绒",
+    "中层薄排骨羽绒 95 绒",
+    "外壳悍石战术3.0",
+    "内层550g 美利奴秋裤",
+    "外裤Monik 尼龙梭织网衬",
+    "鞋袜缚龙3.0 · 全包厚美利奴"
+  ],
+  "page_errors": [],
+  "note": "由无头浏览器真实渲染线上页面后抓取；key 来自 AIORME_CFG，衣库来自 data/x7q2m9vk/wardrobe.json"
+}
