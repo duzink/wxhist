@@ -55,10 +55,22 @@ def main():
         except Exception:
             pass
         time.sleep(2)
+        try:
+            pg.evaluate("()=>{window.scrollTo(0, document.body.scrollHeight);}")
+            time.sleep(1.5)
+            pg.evaluate("()=>{window.scrollTo(0, 0);}")
+            time.sleep(0.8)
+        except Exception:
+            pass
+        for _ in range(2):
+            if pg.evaluate("()=>document.body.innerText.indexOf('明日穿什么')>=0"):
+                break
+            time.sleep(1.5)
         d = pg.evaluate("""()=>{const g=id=>{const e=document.getElementById(id);
           return e?e.innerText.trim():null};
           return {verdict:g('verdict-bar'),band:g('today-fit-band'),items:g('today-fit-items'),
-                  chips:g('today-fit-chips'),full:document.body.innerText};}""")
+                  chips:g('today-fit-chips'),full:document.body.innerText,
+                  tc:document.body.textContent};}""")
         ver = pg.evaluate("()=>{try{return (typeof BUILD_VER!=='undefined')?String(BUILD_VER):null}catch(e){return null}}")
         b.close()
 
@@ -122,6 +134,100 @@ def main():
         "fusion_range": fusion_range,
     }
 
+    # ---- 明日详情：页面上有“明日穿什么”完整区块 ----
+    tmr = {"date": None, "sky": None, "humidity": None, "wind": None, "cloud": None,
+           "band": None, "coldest_feel": None, "day_feel": None, "temp": None,
+           "vs_today": None, "windchill": None, "page_suggest": None, "page_suggest_note": None}
+    i0 = next((i for i, ln in enumerate(lines) if "明日穿什么" in ln), None)
+    tc_src = (d.get("tc") or "")
+    if i0 is None and "明日穿什么" in tc_src:
+        _p = tc_src.find("明日穿什么")
+        blob_t = tc_src[_p:_p + 700]
+        tmr["raw_block"] = blob_t
+        for pat, key in ((r"(\d{2}-\d{2})", "date"),
+                         (r"白天([^，。;]{2,6})/\s*夜间\s*([^，。;]{2,6})", None)):
+            pass
+        m = re.search(r"白\s*天\s*([^/／]{2,8})[/／]\s*夜\s*间\s*([^·。;]{2,8})", blob_t)
+        if m:
+            tmr["sky"] = "白天 %s / 夜间 %s" % (m.group(1).strip(), m.group(2).strip())
+        m = re.search(r"湿度\s*(\d+\s*%)", blob_t)
+        if m:
+            tmr["humidity"] = m.group(1).replace(" ", "")
+        m = re.search(r"([北南东西]\s*\d+(?:\.\d+)?\s*km/h)", blob_t)
+        if m:
+            tmr["wind"] = m.group(1)
+        m = re.search(r"云量\s*(\d+\s*%)", blob_t)
+        if m:
+            tmr["cloud"] = "云量 " + m.group(1).replace(" ", "")
+        m = re.search(r"(严寒|寒冷|微寒|舒适|偏热|炎热)\s*·\s*([<>≤≥]?\s*-?\d+(?:\.\d+)?\s*℃)", blob_t)
+        if m:
+            tmr["band"] = "%s · %s 档" % (m.group(1), m.group(2).replace(" ", ""))
+            tmr["band_token"] = m.group(2).replace(" ", "")
+        m = re.search(r"出门时段最冷体感\s*(-?\d+(?:\.\d+)?)\s*℃\s*（?([\d:]{2,5})?）?", blob_t)
+        if m:
+            tmr["coldest_feel"] = m.group(1) + "℃" + ("（%s）" % m.group(2) if m.group(2) else "")
+        m = re.search(r"日间\s*(-?\d+(?:\.\d+)?)\s*℃", blob_t)
+        if m:
+            tmr["day_feel"] = m.group(1) + "℃"
+        m = re.search(r"气温\s*(-?\d+(?:\.\d+)?)\s*℃[^。]{0,20}", blob_t)
+        if m:
+            tmr["vs_today"] = m.group(0).strip()
+            tmr["temp"] = m.group(1) + "℃"
+        m = re.search(r"(已选\s*\d+/\d+[^。]{0,30}|建议[:：][^。]{0,60})", blob_t)
+        if m:
+            tmr["page_suggest"] = m.group(1).strip()
+        m = re.search(r"迎风保守体感[^。]{0,30}", blob_t)
+        if m:
+            tmr["windchill"] = m.group(0).strip()
+        rb = tmr.get("raw_block") or ""
+        ms = re.search(r"中层\s*\|\s*([^|]+?)\s*\|\s*→\s*([^|]+?)\s*\|", rb)
+        if ms:
+            tmr["middle_swap"] = {"from": ms.group(1).strip(), "to": ms.group(2).strip()}
+    print("[dbg] 明日区块索引:", i0, "| 含‘明日’行数:", sum(1 for x in lines if "明日" in x))
+    if i0 is not None:
+        for ln in lines[i0:i0 + 24]:
+            if re.match(r"^\d{2}-\d{2}$", ln) and not tmr["date"]:
+                tmr["date"] = ln
+            if "白天" in ln and "夜间" in ln:
+                tmr["sky"] = ln.split("·")[0].strip()
+                m = re.search(r"湿度\s*(\d+\s*%)", ln)
+                tmr["humidity"] = m.group(1).replace(" ", "") if m else None
+            if "km/h" in ln and "云量" in ln:
+                tmr["wind"] = ln.split("·")[0].strip()
+                parts = [x.strip() for x in ln.split("·")]
+                if len(parts) > 1:
+                    tmr["cloud"] = next((x for x in parts if "云量" in x), None)
+            if ln.endswith("档") and "·" in ln and not tmr["band"]:
+                tmr["band"] = ln
+            pass
+            if "较 01-01" in ln or "较 01-02" in ln:
+                tmr["vs_today"] = ln
+                m = re.search(r"气温\s*([-−]?[\d.]+℃)", ln)
+                if m:
+                    tmr["temp"] = m.group(1)
+            if "迎风保守体感" in ln:
+                tmr["windchill"] = ln
+
+        blob = "\n".join(lines[i0:i0 + 32])
+        tmr["raw_block"] = blob.replace("\n", " | ")
+        m = re.search(r"出门时段最冷体感\s*([-−]?[\d.]+\s*℃\s*（?[\d:]*）?)", blob)
+        if m:
+            tmr["coldest_feel"] = m.group(1).replace(" ", "")
+        m2 = re.search(r"日间\s*([-−]?[\d.]+\s*℃)", blob)
+        if m2:
+            tmr["day_feel"] = m2.group(1).replace(" ", "")
+        m3 = re.search(r"建议[:：]\s*(.+?)。", blob, re.S)
+        m5 = re.search(r"已选\s*(\d+/\d+)\s*·\s*([^\n]+)", blob)
+        if m5:
+            tmr["page_suggest"] = ("已选 %s · %s" % (m5.group(1), m5.group(2))).strip()
+            tmr["page_suggest_note"] = "页面按今日已选件数判断，给出加厚建议"
+        elif m3:
+            tmr["page_suggest"] = m3.group(1).replace("\n", "").strip()
+            tmr["page_suggest_note"] = "明天还没点选，页面只给打底+中层的建议"
+        m4 = re.search(r"气温\s*([-−]?[\d.]+\s*℃)", blob)
+        if m4:
+            tmr["temp"] = m4.group(1).replace(" ", "")
+
     # ---- 明日清单：页面仅出今日清单，同档才可沿用 ----
     def _tt(x):
         m = re.search(r"([<>≤≥]?\s*\d+(?:\.\d+)?\s*℃)", x or "")
@@ -155,6 +261,7 @@ def main():
         "now": now,
         "weather": weather,
         "rain_now": ("有雨" if (now.get("rain") == "有雨") else ("无雨" if now.get("rain") == "无雨" else None)),
+        "tomorrow": tmr,
         "outfit_tomorrow": outfit_tomorrow,
         "outfit": items,
         "page_errors": errs[:3],
