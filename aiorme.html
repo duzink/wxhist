@@ -1791,22 +1791,7 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
     <div class="top-alert" id="top-alert" style="display:none;"></div>
 
     
-    <section class="card hero">
-      
-      
 
-      <div class="verdict" id="verdict-bar" style="display:none;"></div>
-      <div class="today-fit" id="card-today">
-        <div class="today-fit-h"><span class="k">今日穿搭<em class="kn">骑行动态决策</em></span><span class="fit-band" id="today-fit-band">--</span></div>
-        <div class="of-chips" id="today-fit-chips" style="display:none;"></div>
-        <div class="of-items" id="today-fit-items"><span class="of-item">--</span></div>
-        <details class="fold" id="fitstatic-fold" style="display:none;">
-          <summary>静止档与骑行档差在哪（点开）</summary>
-          <div class="fit-static" id="today-fit-static" style="display:none;"></div>
-        </details>
-        <div class="note fit-note" id="fit-note" style="display:none;"></div>
-      </div>
-      <div class="duo-sum inhero" id="duo-sum"></div>
       <div class="livebar" id="livebar" title="六源融合当前气温（国家站锚 + 和风/彩云/华风格点 + OM/met.no 偏移），未做任何体感修正；中央气象台站网实况在下方校核卡，两者口径不同，差 1–2℃ 属正常">
         <div class="lb-row">
           <span class="lb-k">实况</span>
@@ -1826,6 +1811,23 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
         <div class="lb-meta" id="live-meta" style="display:none;"></div>
         <div class="lb-note" id="live-note" style="display:none;"></div>
       </div>
+    <section class="card hero">
+      
+      
+
+      <div class="verdict" id="verdict-bar" style="display:none;"></div>
+      <div class="duo-sum inhero" id="duo-sum"></div>
+      <div class="today-fit" id="card-today">
+        <div class="today-fit-h"><span class="k">今日穿搭<em class="kn">骑行动态决策</em></span><span class="fit-band" id="today-fit-band">--</span></div>
+        <div class="of-chips" id="today-fit-chips" style="display:none;"></div>
+        <div class="of-items" id="today-fit-items"><span class="of-item">--</span></div>
+        <details class="fold" id="fitstatic-fold" style="display:none;">
+          <summary>静止档与骑行档差在哪（点开）</summary>
+          <div class="fit-static" id="today-fit-static" style="display:none;"></div>
+        </details>
+        <div class="note fit-note" id="fit-note" style="display:none;"></div>
+      </div>
+      <div class="tw" id="trend-warn" style="display:none;" title="点击查看降温过程"><span class="tw-i">↓</span><span id="trend-warn-body">--</span></div>
       <details class="fold feel-fold" id="feel-fold">
       <summary><span class="ff-i">迎风 <b id="ff-ride">--</b><i>℃</i></span><span class="ff-i">静止 <b id="ff-daily">--</b><i>℃</i></span><span class="ff-i">明天 <b id="ff-tom">--</b><i>℃</i></span></summary>
       <div class="lb-mid"><span>体感推演</span></div>
@@ -1873,7 +1875,6 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
       
       
       <div class="chips row2" id="chill-row" style="display:none;"></div>
-      <div class="tw" id="trend-warn" style="display:none;" title="点击查看降温过程"><span class="tw-i">↓</span><span id="trend-warn-body">--</span></div>
         <div class="chips row2">
         <span class="chip warn" id="muggy-chip" style="display:none;"><svg viewBox="0 0 10 12" width="9" height="11" style="vertical-align:-1px;margin-right:3px;"><path d="M5 0C5 0 .4 5.6 .4 7.8a4.6 4.6 0 0 0 9.2 0C9.6 5.6 5 0 5 0Z" fill="currentColor" opacity=".9"/></svg>湿闷盲区</span>
       </div>
@@ -2242,6 +2243,103 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
 .verdict .vd-sub{margin-top:3px; font-size:clamp(12px,3.3vw,13.5px); font-weight:700; line-height:1.4; color:var(--dim);}
 
 
+
+/* ===== UI 改版第一阶段 0102（只动表现层，保 id 与 JS 路径） ===== */
+
+/* 1. 紧凑页头 */
+.wrap{padding-top:10px !important;}
+.wrap > h1{margin-bottom:4px !important;}
+
+/* 2. 双日摘要卡 */
+.duo-sum{margin:0 0 10px !important; border-radius:16px !important;
+  background:linear-gradient(180deg, rgba(96,165,250,.06), rgba(255,255,255,.028)) !important;
+  border:1px solid rgba(255,255,255,.10) !important;
+  box-shadow:0 6px 20px -14px rgba(0,0,0,.7) !important;}
+.duo-sum .ds-row{padding:8px 13px !important;}
+.duo-sum .ds-lead{padding:11px 13px 10px !important;}
+
+/* 3. 今日穿搭主卡 */
+#card-today.today-fit{margin:0 0 12px !important; padding:12px 13px !important;
+  border-radius:16px !important; border-top:0 !important;
+  background:linear-gradient(180deg, rgba(52,211,153,.065), rgba(20,24,31,.9)) !important;
+  border:1px solid rgba(52,211,153,.22) !important;
+  box-shadow:0 12px 28px -20px rgba(0,0,0,.85) !important;}
+.today-fit-h .k, .today-fit-h .kn, .today-fit-h .fit-band{font-size:12px !important;}
+
+/* 4. 衣物槽位 */
+.of-items{margin-top:2px !important;}
+.of-item{display:flex; align-items:flex-start; gap:8px;
+  padding:8px 11px !important; margin:0 0 6px !important;
+  border-radius:10px !important;
+  background:rgba(255,255,255,.045) !important;
+  border:1px solid rgba(255,255,255,.07) !important;
+  line-height:1.5;}
+
+/* 5. 统一折叠 */
+.fold{margin:0 0 8px !important;}
+.fold > summary{padding:9px 12px !important; border-radius:10px !important;
+  background:rgba(255,255,255,.035) !important;
+  border:1px solid rgba(255,255,255,.06) !important;
+  font-size:12px !important;}
+.fold > summary:hover{background:rgba(255,255,255,.055) !important;}
+
+/* 6. 页头主按钮压缩 */
+#go.btn{min-height:46px !important; padding:10px 16px !important;
+  font-size:15px !important; border-radius:12px !important;
+  margin:2px 0 8px !important;}
+
+/* ===== UI v2 重排后样式（模块已移动，此处只补表现） ===== */
+
+/* 1. 实况条提到 hero 外，补卡片容器 */
+#livebar{display:block; margin:0 0 8px !important; padding:8px 12px !important;
+  background:#14181f; border:1px solid rgba(255,255,255,.08); border-radius:12px;}
+
+/* 2. 双日摘要改双列看板：lead 跨列，两行变两列 */
+#duo-sum{display:grid !important; grid-template-columns:1fr 1fr; gap:0 !important;
+  padding:0 !important; border-radius:16px !important; overflow:hidden;
+  background:linear-gradient(180deg, rgba(96,165,250,.06), rgba(255,255,255,.028)) !important;
+  border:1px solid rgba(255,255,255,.10) !important;
+  box-shadow:0 6px 20px -14px rgba(0,0,0,.7) !important;}
+#duo-sum .ds-lead{grid-column:1 / -1; padding:10px 12px 8px !important;
+  border-bottom:1px solid rgba(255,255,255,.06);}
+#duo-sum .ds-row{display:flex !important; flex-direction:column !important; gap:3px !important;
+  align-items:flex-start !important; padding:9px 12px !important; border-top:0 !important;}
+#duo-sum .ds-row:nth-child(2){border-right:1px solid rgba(255,255,255,.06);}
+#duo-sum .ds-d{font-size:12px !important;}
+#duo-sum .ds-b{font-size:13px !important;}
+#duo-sum .ds-v{font-size:12px !important;}
+
+/* 3. 穿搭头改上下两行，消掉“决策/义”折字 */
+.today-fit-h{flex-wrap:wrap !important; gap:5px 8px !important; align-items:center !important;}
+.today-fit-h .k{font-size:12px !important; flex:1 1 100% !important;}
+#today-fit-band{font-size:17px !important; font-weight:700 !important;
+  padding:2px 8px !important; border:1px dashed rgba(255,255,255,.26) !important;
+  border-radius:7px !important; white-space:normal !important;
+  overflow:visible !important; text-overflow:clip !important; flex:0 1 auto !important;}
+
+/* 4. 衣物槽双列压紧，回收上一阶段多出来的高度 */
+.of-items{display:grid !important; grid-template-columns:1fr 1fr !important;
+  gap:6px !important; margin:6px 0 0 !important;}
+.of-item{display:block !important; padding:6px 8px !important; margin:0 !important;
+  border-radius:8px !important; background:#1c222c !important;
+  border:1px solid rgba(255,255,255,.05) !important; min-width:0 !important;
+  font-size:13px !important; line-height:1.35 !important;
+  word-break:break-word; overflow-wrap:anywhere;}
+.of-item .lb{display:block !important; font-size:12px !important;
+  color:#94a3b8 !important; margin-bottom:2px;}
+
+/* 5. 折叠统一 + Firefox 安全箭头
+   原生 marker 全隐藏（否则和自绘箭头叠成双箭头）；
+   自绘箭头只给 .fold 的直接 summary，避免破坏带多列内容的复杂 summary */
+summary{list-style:none; cursor:pointer; outline:none;}
+summary::marker{content:"";}
+summary::-webkit-details-marker{display:none !important;}
+summary::-moz-list-bullet{list-style:none; content:"";}
+/* 页面原本已有「左 ::before 三角 + 右 ::after『展开』」的自绘箭头，
+   这里只隐藏浏览器原生 marker，不再重复画第二个箭头 */
+
+/* 6. 多源表窄屏不撑破 */
+.o4-tbl{overflow-x:auto; -webkit-overflow-scrolling:touch;}
 </style>
         <div class="sk-in">
           <input type="date" id="sk-date">
@@ -4276,7 +4374,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0101_2352';
+var BUILD_VER = '0102_0210';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
