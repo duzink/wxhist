@@ -122,6 +122,22 @@ def main():
         "fusion_range": fusion_range,
     }
 
+    # ---- 明日清单：页面仅出今日清单，同档才可沿用 ----
+    def _tt(x):
+        m = re.search(r"([<>≤≥]?\s*\d+(?:\.\d+)?\s*℃)", x or "")
+        return m.group(1).replace(" ", "") if m else None
+    t_today = _tt(d.get("band"))
+    t_tom = _tt(tomorrow)
+    same_band = bool(t_today and t_tom and t_today == t_tom)
+    outfit_tomorrow = {
+        "band_token": t_tom,
+        "same_band_as_today": same_band,
+        "available": same_band,
+        "outfit": items if same_band else None,
+        "note": ("明日与今日同档，清单沿用今日这套" if same_band
+                 else "明日与今日不同档，页面未提供明日清单，需等明日生成后再看"),
+    }
+
     out = {
         "generated_at": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(timespec="seconds"),
         "source_url": URL,
@@ -139,6 +155,7 @@ def main():
         "now": now,
         "weather": weather,
         "rain_now": ("有雨" if (now.get("rain") == "有雨") else ("无雨" if now.get("rain") == "无雨" else None)),
+        "outfit_tomorrow": outfit_tomorrow,
         "outfit": items,
         "page_errors": errs[:3],
         "note": "由无头浏览器真实渲染线上页面后抓取；key 来自 AIORME_CFG，衣库来自 data/x7q2m9vk/wardrobe.json",
