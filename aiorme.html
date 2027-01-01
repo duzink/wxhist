@@ -1665,7 +1665,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
   #nmc-off-card .card-h .t::before,#cmp-card .card-h .t::before,#card-obs4 .card-h .t::before{opacity:.35!important;}
 /* ===== UI v3 视觉系统层：token 化 + 层级重建（只碰样式，不碰判定） ===== */
 :root{
-  --fs-hero:34px; --fs-title:19px; --fs-body:15px; --fs-sub:13px; --fs-micro:11px; --fs-nano:9.5px;
+  --fs-hero:26px; --fs-title:19px; --fs-body:15px; --fs-sub:13px; --fs-micro:11px; --fs-nano:9.5px;
   --lh-hero:1.06; --lh-title:1.25; --lh-body:1.45; --lh-sub:1.35; --lh-micro:1.32;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
   --r-s:6px; --r-m:10px; --r-l:14px; --r-f:999px;
@@ -1678,8 +1678,8 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
   font-size:var(--fs-micro); line-height:var(--lh-micro); color:var(--mute); letter-spacing:.02em;
 }
 #verdict-bar b{ color:var(--text); font-weight:700; font-variant-numeric:var(--tabnum); }
-#verdict-bar b:first-of-type{ font-size:var(--fs-hero); line-height:var(--lh-hero); letter-spacing:-.025em; }
-#verdict-bar b:last-of-type{ font-size:var(--fs-title); }
+#verdict-bar b:first-of-type{ font-size:var(--fs-hero); line-height:1.15; letter-spacing:-.02em; }
+#verdict-bar b:last-of-type{ font-size:15px; font-weight:700; }
 #verdict-bar .sep{ margin:0 6px; color:var(--mute); }
 #verdict-bar .k{ font-size:var(--fs-sub); color:var(--mute); display:inline-block; vertical-align:middle; margin-right:5px; }
 #verdict-bar .vd-sub{ margin-top:var(--s2); font-size:var(--fs-sub); line-height:var(--lh-sub); }
@@ -1695,6 +1695,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
   margin-top:var(--s2); white-space:normal; overflow:visible; text-overflow:clip; display:block;
 }
 #today-fit-items > .of-item:first-child{ margin-top:0; }
+#today-fit-items > .of-item:last-child{ border-bottom:0; }
 #today-fit-items > .of-item b, #today-fit-items > .of-item .lb{ font-size:var(--fs-sub); font-weight:600; color:var(--mute); margin-right:var(--s2); letter-spacing:.04em; }
 
 /* —— 模块标题：统一 13px / 600 / 灰 ==================================== */
@@ -1706,13 +1707,16 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 .card.hero, #d1a-card, .card.red-alert{ border-radius:var(--r-l); }
 
 /* —— 体感三组：数值抬到 19px ========================================== */
-.feel-v, .ride-feel b, .daily-feel b, .f3-b{ font-size:var(--fs-title); font-variant-numeric:var(--tabnum); }
+.feel-v, .ride-feel b, .daily-feel b, .f3-b{ font-size:15px; font-variant-numeric:var(--tabnum); }
 
 /* —— 双日摘要：温度抬级 ============================================== */
 .of-blk .of-items{ grid-template-columns:1fr; }
 #today-fit-items{ display:flex; flex-direction:column; gap:0; }
 #livebar{ font-size:var(--fs-sub); line-height:var(--lh-sub); }
-.duo-sum .ds-num, .duo-sum .ds-b, .ds-row b{ font-size:var(--fs-title); font-variant-numeric:var(--tabnum); }
+.duo-sum .ds-num, .duo-sum .ds-b, .ds-row b{ font-size:15px; font-variant-numeric:var(--tabnum); }
+.of-head{ display:block; }
+.of-head .of-feel{ display:inline-block; margin-top:5px; }
+#today-fit-items > .of-item{ padding-top:7px; padding-bottom:7px; }
 
 /* —— 参考区：明确降级 ================================================ */
 .sec-lbl{ font-size:var(--fs-sub); font-weight:600; color:var(--mute); letter-spacing:.06em;
@@ -4254,7 +4258,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0101_1902';
+var BUILD_VER = '0101_1911';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
