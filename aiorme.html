@@ -1576,16 +1576,22 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
   .duo-sum.inhero{margin:0 0 10px !important; border-radius:10px; background:rgba(255,255,255,.045);
     border:1px solid rgba(255,255,255,.08)}
   .feel-fold{margin:11px 0 2px}
-  .feel-fold>summary{display:flex; align-items:center; gap:11px; list-style:none; cursor:pointer;
+  .feel-fold>summary{display:flex; align-items:center; flex-wrap:wrap; row-gap:3px; gap:clamp(5px,2.1vw,11px); list-style:none; cursor:pointer;
     padding:9px 11px; border-radius:10px; background:rgba(255,255,255,.035);
     border:1px solid rgba(255,255,255,.07); font-size:12px; color:#aab6c4; line-height:1.2}
   .feel-fold>summary::-webkit-details-marker{display:none}
   .feel-fold>summary::marker{content:""}
-  .feel-fold>summary .ff-i{display:inline-flex; align-items:baseline; gap:3px; white-space:nowrap}
+  .feel-fold>summary .ff-i{display:inline-flex; align-items:baseline; flex:0 0 auto; gap:3px; white-space:nowrap}
   .feel-fold>summary .ff-i b{color:#e8ebef; font-size:14.5px; font-variant-numeric:tabular-nums}
   .feel-fold>summary .ff-i i{font-style:normal; font-size:10px; color:#7f8b99}
   .feel-fold>summary .ff-arw{margin-left:auto; flex:0 0 auto; font-size:11px; color:#7f8b99}
   .feel-fold[open]>summary .ff-arw{color:#cfe0f0}
+  @media (max-width:359px){
+    .feel-fold>summary{gap:6px;}
+    .feel-fold>summary .ff-i b{font-size:12.5px;}
+    .feel-fold>summary .ff-i i{font-size:9px;}
+    .feel-fold>summary::after{font-size:10px; padding:1px 4px;}
+  }
   .feel-fold[open]>summary{border-bottom-left-radius:0; border-bottom-right-radius:0}
   /* 折叠摘要行的文字层级 */
   .rain-fold>summary .rf-t{font-size:12px; color:#dbe4ee; font-weight:600; flex:0 0 auto}
@@ -4097,7 +4103,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0101_0243';
+var BUILD_VER = '0101_1045';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -23257,7 +23263,12 @@ function toTopGo(){
 <script>
 /* 体感推演折叠摘要同步：只读 DOM，不改任何计算 */
 (function(){
-  function pick(el){ if(!el) return '--'; var t=(el.textContent||'').replace(/℃/g,'').replace(/\s+/g,'').trim(); return t||'--'; }
+  function pick(el){
+    if(!el) return '--';
+    var c=el.cloneNode(true);
+    var rn=c.querySelector('.of-rain'); if(rn && rn.parentNode) rn.parentNode.removeChild(rn);
+    var t=(c.textContent||'').replace(/℃/g,'').replace(/\s+/g,'').trim(); return t||'--';
+  }
   function sync(){
     var m=[['ff-ride','ride-feel'],['ff-daily','daily-feel'],['ff-tom','ride-tom-val']];
     for(var i=0;i<m.length;i++){
