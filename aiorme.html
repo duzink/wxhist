@@ -771,7 +771,7 @@
 
   
 
-  .of-blk .of-items{display:grid; grid-template-columns:repeat(auto-fit,minmax(166px,1fr)); column-gap:0; row-gap:0;}
+  .of-blk .of-items{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:6px; row-gap:6px;}
   .of-blk .of-items.of-adj{grid-template-columns:1fr;}
   
 
@@ -1906,11 +1906,11 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
     </section>
 
 <div class="fit3" id="fit3" style="display:none;">
-      <div class="fit3-h"><span>今明穿搭对照</span></div>
-      
-
+      <div class="f3-hbox">
+      <div class="fit3-h"><span>今明对照</span></div>
       <div class="f3-concl" id="f3-concl" style="display:none;"></div>
-      <div class="fit3-legend">左＝出门时段最冷体感（定档按这列）　右＝出门时段最低气温＋风速（保守对照）</div>
+      <div class="fit3-legend">左列定档（最冷体感） · 右列保守（最低气温＋风速）</div>
+      </div>
       <div class="f3-head"><span>日期</span><span>出门</span><span>保守</span><span>差</span></div>
       <div id="fit3-rows"></div>
 
@@ -2342,6 +2342,61 @@ summary::-moz-list-bullet{list-style:none; content:"";}
 
 /* 6. 多源表窄屏不撑破 */
 .o4-tbl{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+
+/* ===== 收口补丁 0102_0247·b ===== */
+/* 图一：今明对照 标题+结论+图例 合为一框 */
+#fit3 .f3-hbox{margin:0 0 10px !important; padding:10px 12px !important;
+  border:1px solid rgba(255,255,255,.09) !important; border-radius:12px !important;
+  background:rgba(255,255,255,.022) !important;}
+#fit3 .f3-hbox .fit3-h{margin:0 0 6px !important;}
+#fit3 .f3-hbox .fit3-h span{font-size:12.5px !important; font-weight:600 !important;
+  color:#c9d2dc !important; letter-spacing:.3px;}
+#fit3 .f3-hbox #f3-concl{margin:0 0 6px !important; font-size:12.5px !important;
+  line-height:1.55 !important; color:#dfe6ee !important;}
+#fit3 .f3-hbox .fit3-legend{margin:0 !important; font-size:11px !important;
+  line-height:1.5 !important; color:#7c848d !important;
+  border-top:1px dashed rgba(255,255,255,.08) !important; padding-top:6px !important;}
+
+/* 图二：衣物槽双列卡槽，槽间留缝 */
+#today-fit-items{gap:6px !important;}
+#today-fit-items .of-item{background:rgba(255,255,255,.03) !important;
+  border:1px solid rgba(255,255,255,.075) !important; border-radius:10px !important;
+  padding:8px 9px !important; display:flex !important; flex-direction:column !important;
+  align-items:flex-start !important; gap:1px !important; min-width:0 !important;
+  white-space:normal !important; overflow:visible !important; text-overflow:clip !important;
+  max-width:100% !important;}
+#today-fit-items .of-item:nth-child(even){padding-left:9px !important;}
+#today-fit-items .of-item .lb{font-size:10.5px !important; color:#8b949e !important;
+  line-height:1.3 !important; letter-spacing:.2px;}
+#today-fit-items .of-item .lb + *{margin-top:0 !important;}
+
+/* ===== 明日衣物槽改双列（参考今日样式）0102_0253 ===== */
+#card-tom .ta-grp{display:grid !important; grid-template-columns:1fr 1fr !important;
+  gap:6px !important; margin-top:10px !important;}
+#card-tom .ta-gt{grid-column:1/-1 !important; margin-bottom:1px !important;}
+#card-tom .ta-grp.loner{display:grid !important; grid-template-columns:1fr 1fr !important;}
+
+#card-tom .ta-row{position:relative !important; display:flex !important;
+  flex-direction:column !important; align-items:flex-start !important;
+  gap:1px !important; padding:8px 9px !important; min-width:0 !important;
+  background:rgba(255,255,255,.03) !important;
+  border:1px solid rgba(255,255,255,.075) !important;
+  border-radius:10px !important; box-sizing:border-box !important;}
+#card-tom .ta-row .ta-k{font-size:10.5px !important; line-height:1.3 !important;
+  color:#8b949e !important; letter-spacing:.2px !important; flex:0 0 auto !important;}
+#card-tom .ta-row .ta-n{font-size:12.5px !important; line-height:1.35 !important;
+  color:#e6edf5 !important; white-space:normal !important; overflow:visible !important;
+  text-overflow:clip !important; word-break:break-word !important; flex:0 0 auto !important;
+  max-width:100% !important;}
+#card-tom .ta-row .ta-b{position:absolute !important; top:6px !important; right:7px !important;
+  font-size:10px !important; padding:1px 5px !important; border-radius:5px !important;
+  line-height:1.5 !important;}
+#card-tom .ta-row .ta-note{flex:0 0 auto !important; width:100% !important;
+  margin-top:2px !important; font-size:10px !important; line-height:1.4 !important;
+  color:#69747f !important; display:block !important;}
+#card-tom .ta-row .ta-act{flex:0 0 auto !important; width:100% !important; margin-top:2px !important;}
+#card-tom .ta-row .ta-ar{font-size:10.5px !important; color:#8fd0a8 !important;
+  display:block !important; margin-top:1px !important;}
 </style>
         <div class="sk-in">
           <input type="date" id="sk-date">
@@ -4376,7 +4431,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_0247';
+var BUILD_VER = '0102_0255';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
