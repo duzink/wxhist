@@ -244,6 +244,8 @@ def main():
                  else "明日与今日不同档，页面未提供明日清单，需等明日生成后再看"),
     }
 
+    if i0 is not None and not tmr.get("raw_block"):
+        tmr["raw_block"] = " | ".join(lines[i0:i0 + 40])
     # 统一从 raw_block 解析「中层替换」
     if not tmr.get("middle_swap"):
         _rb = tmr.get("raw_block") or ""
