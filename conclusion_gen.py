@@ -96,7 +96,7 @@ def main():
     items = [x.strip() for x in (d.get("items") or "").split("\n") if x.strip()]
 
     out = {
-        "generated_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "generated_at": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(timespec="seconds"),
         "source_url": URL,
         "build_ver": ver,
         "render_ok": ok,
