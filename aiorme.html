@@ -4115,7 +4115,7 @@ function trendWarn(omDaily){
       
 
 
-      var o = { date: hitC.date, min: hitC.min, pct: isFinite(hitC.pct) ? hitC.pct : NaN,
+      var o = { date: hitC.date, min: hitC.min,
                 pre: NaN, tdGap: NaN, wet: null };
       try{
         var hh = window.__omHourly;
@@ -4176,7 +4176,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0101_1734';
+var BUILD_VER = '0101_1836';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -9277,7 +9277,6 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
   var T = pick('t', refT), W = pick('w', refW), H = pick('h', refH), P = pick('p', refP);
   var tL = T.v, wL = W.v, hL = H.v, pL = P.v;
   var anyCached = srcs.some(function(x){ return x.c; });
-  var cnt = function(v){ return realSrcs.length; };
   function nOf(list){ var n = 0; for(var j = 0; j < list.length; j++){ if(isFinite(list[j])) n++; } return n; }
   var medT = obsMedian(tL), medW = obsMedian(wL), medH = obsMedian(hL), medP = obsMedian(pL);
   var spT = obsSpread(tL), spW = obsSpread(wL), spH = obsSpread(hL), spP = obsSpread(pL);
@@ -18650,7 +18649,8 @@ function wetSpans(rows){
   var spans = [], cur = null;
   for(var i = 0; i < rows.length; i++){
     if(rowWet(rows[i])){
-      if(cur && rows[i].hour - cur.b.hour <= 1) cur.b = rows[i];
+      var dH = cur ? rows[i].hour - cur.b.hour : 0;
+      if(cur && dH >= 0 && dH <= 1) cur.b = rows[i];
       else { cur = { a: rows[i], b: rows[i] }; spans.push(cur); }
     } else cur = null;
   }
@@ -18708,7 +18708,7 @@ function wetRateText(rows){
     var r = rows[i];
     if(!rowWet(r)){ flush(); continue; }
     var mm = rowMm(r), mag = rainMag(mm);
-    if(cur && cur.mag === mag && r.hour - cur.b <= 1){
+    if(cur && cur.mag === mag && r.hour === cur.b){
       
 
       cur.b = r.hour + 1; cur.sum += isFinite(mm) ? mm : 0; cur.cnt++;
@@ -18730,9 +18730,9 @@ function renderRain4(hf, cyDaily){
 
   var hasData = false, spans = wetSpans(rows), maxMm = -1, maxPop = -1;
   for(var i = 0; i < rows.length; i++){
-    if(isFinite(rowPop(rows[i]))) hasData = true;
+    if(isFinite(rowPop(rows[i])) && rowPop(rows[i]) >= 0) hasData = true;
     if(rowWet(rows[i])) maxMm = Math.max(maxMm, rowMm(rows[i]));
-    if(isFinite(rowPop(rows[i]))) maxPop = Math.max(maxPop, rowPop(rows[i]));
+    if(isFinite(rowPop(rows[i])) && rowPop(rows[i]) >= 0) maxPop = Math.max(maxPop, rowPop(rows[i]));
   }
   var wet = spans.length > 0;
   DAY_WET = wet;
@@ -18754,9 +18754,7 @@ function renderRain4(hf, cyDaily){
     if(maxPop >= 0) sum.push('<span class="cf">最高概率 <b>' + sig0(maxPop) + '%</b></span>');
   }
   $('rain4-sum').className = 'cor-chips';
-  $('rain4-sum').innerHTML = sum.join('');
 
-  
   $('rain4-grid').innerHTML = hasData ? dayRainBarHTML(rows, nowHour) : '';
 
   $('rain4-line').className = 'cor-chips';
@@ -18775,7 +18773,7 @@ function renderRain4(hf, cyDaily){
     var cov = 0, tMaxMm = -1, tMaxPop = -1;
     for(var q = 0; q < tRows.length; q++){
       var rq = tRows[q];
-      if(isFinite(rowPop(rq)) || isFinite(rowMm(rq))) cov++;
+      if(rowPop(rq) >= 0 || rowMm(rq) >= 0) cov++;
       if(rowWet(rq) && rowMm(rq) > tMaxMm) tMaxMm = rowMm(rq);
       if(isFinite(rowPop(rq)) && rowPop(rq) > tMaxPop) tMaxPop = rowPop(rq);
     }
