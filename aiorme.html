@@ -2259,7 +2259,7 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
 .duo-sum .ds-lead{padding:11px 13px 10px !important;}
 
 /* 3. 今日穿搭主卡 */
-#card-today.today-fit{margin:0 0 12px !important; padding:12px 13px !important;
+#card-today.today-fit{margin:16px 0 12px !important; padding:12px 13px !important;
   border-radius:16px !important; border-top:0 !important;
   background:linear-gradient(180deg, rgba(52,211,153,.065), rgba(20,24,31,.9)) !important;
   border:1px solid rgba(52,211,153,.22) !important;
@@ -2284,9 +2284,11 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
 .fold > summary:hover{background:rgba(255,255,255,.055) !important;}
 
 /* 6. 页头主按钮压缩 */
-#go.btn{min-height:46px !important; padding:10px 16px !important;
-  font-size:15px !important; border-radius:12px !important;
-  margin:2px 0 8px !important;}
+#go.btn{min-height:32px !important; min-width:32px !important;
+  padding:0 12px !important; font-size:15px !important;
+  border-radius:10px !important; margin:0 !important;
+  display:inline-flex !important; align-items:center !important;
+  justify-content:center !important; flex:0 0 auto !important;}
 
 /* ===== UI v2 重排后样式（模块已移动，此处只补表现） ===== */
 
@@ -4374,7 +4376,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_0210';
+var BUILD_VER = '0102_0247';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
