@@ -22,7 +22,7 @@ def main():
         inject = ""
         if KEY_CFG:
             _p = KEY_CFG.split("|")
-            kmap = {"qw": _p[1].strip() if len(_p) > 1 else "",
+            kmap = {"wcn": _p[1].strip() if len(_p) > 1 else "",
                     "cy": _p[2].strip() if len(_p) > 2 else "",
                     "hf": _p[3].strip() if len(_p) > 3 else ""}
             inject = "".join(
