@@ -244,6 +244,13 @@ def main():
                  else "明日与今日不同档，页面未提供明日清单，需等明日生成后再看"),
     }
 
+    # 统一从 raw_block 解析「中层替换」
+    if not tmr.get("middle_swap"):
+        _rb = tmr.get("raw_block") or ""
+        _ms = re.search(r"中层\s*\|\s*([^|]+?)\s*\|\s*→\s*([^|]+?)\s*\|", _rb)
+        if _ms:
+            tmr["middle_swap"] = {"from": _ms.group(1).strip(), "to": _ms.group(2).strip()}
+
     out = {
         "generated_at": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(timespec="seconds"),
         "source_url": URL,
