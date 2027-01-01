@@ -1601,6 +1601,58 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
   .hour-fold>summary .hh-t .badge{margin-left:6px}
   .o4-fold>summary .k{font-size:12px; color:#dbe4ee; font-weight:600; flex:0 0 auto}
   .o4-fold>summary .badge{flex:0 0 auto}
+
+  /* ===== v2 视觉层：全页统一节奏（只覆盖观感，不动任何判定）===== */
+  html,body{background:radial-gradient(120% 60% at 50% -10%, #14181e 0%, #0b0d10 55%, #08090b 100%) fixed;}
+  .card{border-radius:16px; padding:14px 13px; margin-bottom:10px;
+        border-color:rgba(255,255,255,.085);
+        box-shadow:0 1px 0 rgba(255,255,255,.055) inset, 0 14px 30px -26px rgba(0,0,0,1);}
+  .hero{border-color:rgba(255,255,255,.12);}
+  .card-h{margin-bottom:11px; padding-bottom:9px; border-bottom:1px solid var(--line);}
+  .card-h .t{font-size:13.5px; font-weight:650; letter-spacing:.015em;}
+  .card-h .t::before{width:3px; height:15px; border-radius:2px;}
+  .card-h .t span.sub{font-size:10.5px;}
+  .ds-row{padding:7px 4px !important; line-height:1.5;}
+  .fold>summary{border-radius:9px; background:var(--card3); padding:7px 10px; margin:2px 0;
+                border:1px solid rgba(255,255,255,.06); font-size:11.5px; font-weight:600;}
+  .fold[open]>summary{margin-bottom:8px;}
+  .of-band,.chip,.tag{border-radius:9px;}
+  .of-item{border-radius:10px; line-height:1.55;}
+  .note{line-height:1.6;}
+
+  /* hero 内不再嵌套卡片：改成细线分隔的连续版面，首屏更轻 */
+  .card.hero .card{background:transparent!important; border:0!important; border-radius:0!important;
+    padding:11px 0 0!important; margin:11px 0 0!important; box-shadow:none!important;}
+  .card.hero .card:first-of-type{border-top:1px solid var(--line)!important;}
+  .card.hero .card>.card-h{padding-bottom:7px; margin-bottom:8px; border-bottom:0;}
+  .card.hero .card .card{border-top:1px solid var(--line)!important; padding-top:9px!important;}
+
+  .card.hero .duo-sum,.card.hero .livebar,.card.hero .fit-static,.card.hero .of-blk{
+    background:transparent!important; border:0!important; border-radius:0!important;
+    padding:10px 0 0!important; margin:10px 0 0!important;
+    border-top:1px solid var(--line)!important; box-shadow:none!important;}
+  .card.hero .duo-sum .ds-row{padding:5px 0!important;}
+
+  /* A 双日摘要退为辅行：首屏唯一一级标题是结论条 */
+  .card.hero .duo-sum .ds-lead{padding:0!important; margin:0 0 3px!important; gap:6px;}
+  .card.hero .duo-sum .ds-lead b{font-size:12px!important; font-weight:600!important; color:var(--dim)!important;}
+  .card.hero .duo-sum .ds-lead b.hot{color:var(--dim)!important;}
+  .card.hero .duo-sum .ds-lead span{font-size:11.5px!important; color:var(--mute)!important;}
+  /* B 穿搭清单不再单行省略，允许折行看全 */
+  #today-fit-items>.of-item{white-space:normal!important; overflow:visible!important;
+    text-overflow:clip!important; display:block!important; max-width:100%;}
+  /* E 暖色语义收敛：温度=黄橙，警示=红，档名不再用红 */
+  .ds-b.hot,.ds-lead b.hot{color:var(--amber)!important;}
+  .of-band.b1{color:var(--amber)!important; border-color:rgba(255,194,87,.42)!important;
+    background:linear-gradient(180deg,rgba(255,194,87,.16),rgba(255,194,87,.06))!important;}
+  /* D 核校类标题降权，让衣库/穿搭/校核三类有主次 */
+  #nmc-off-card .card-h .t,#card-obs4 .card-h .t{color:var(--dim); font-weight:600; font-size:12.5px;}
+  #nmc-off-card .card-h .t::before,#card-obs4 .card-h .t::before{opacity:.45; height:12px;}
+
+  /* 档名只由结论条承担一次：双日里的独立档名行收起（带伞信息已并入结论条） */
+  .card.hero .duo-sum .ds-lead{display:none!important;}
+  /* 「今日穿搭」标题行里的档位徽标同步降权，避免与结论条抢 */
+  #today-fit-band{color:var(--dim)!important; font-weight:600!important;}
 </style>
 <script>
 
@@ -4112,7 +4164,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0101_1655';
+var BUILD_VER = '0101_1704';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -11319,14 +11371,11 @@ function fillDay(dom, d, label, omDaily, omDailyCached, cyDaily, hf, fuIn){
   var fuMax = fu.fuMax, fuMin = fu.fuMin, fuHum = fu.fuHum, fuRain = fu.fuRain;
 
   
-  var pct = NaN, pctMode = '--';
+  var pct = NaN;
   if(isFinite(fu.cyPct) && isFinite(fu.omPct)){
     pct = (fu.cyPct + fu.omPct) / 2;
-    pctMode = Math.abs(fu.cyPct - fu.omPct) > 30
-      ? '彩云' + sig0(fu.cyPct) + '% / OM ' + sig0(fu.omPct) + '% 分歧大，取均值'
-      : '彩云+OM 均值';
-  } else if(isFinite(fu.cyPct)){ pct = fu.cyPct; pctMode = '彩云单一来源'; }
-  else if(isFinite(fu.omPct)){ pct = fu.omPct; pctMode = 'OM 单一来源'; }
+  } else if(isFinite(fu.cyPct)){ pct = fu.cyPct; }
+  else if(isFinite(fu.omPct)){ pct = fu.omPct; }
 
   var mn = fuMin.v, mx = fuMax.v;
   if(!isFinite(mn)) mn = fu.qMin;
@@ -12582,17 +12631,18 @@ function dayFuse(d, omDaily, cyDaily, hf){
   var omRain = omDayVal(omDaily, date, 'precipitation_sum');
   var omPct  = omDayVal(omDaily, date, 'precipitation_probability_max');
 
+  var hMaxV = hfDayVal(hf, date, 'max'), hMinV = hfDayVal(hf, date, 'min');
   return {
     date: date, qMax: qMax, qMin: qMin, qWind: qWind, qCloud: qCloud,
     qWindDir: (d.windDirDay || ''), qWindScale: (d.windScaleDay || ''),
     cyMax: cyMax, cyMin: cyMin, cyRain: cyRain, cyRainD: cyRainD,
     omMax: omMax, omMin: omMin, omRain: omRain,
     cyPct: cyPct, cyPctD: cyPctD, omPct: omPct,
-    hfMax: hfDayVal(hf, date, 'max'), hfMin: hfDayVal(hf, date, 'min'),
-    fuMax: (function(){ var m = fuseMain4(qMax, cyMax, hfDayVal(hf, date, 'max'), omMax, 2.0);
+    hfMax: hMaxV, hfMin: hMinV,
+    fuMax: (function(){ var m = fuseMain4(qMax, cyMax, hMaxV, omMax, 2.0);
                         if(!isFinite(m.v)) return fuseValue(qMax, cyMax, omMax, 2.0);
                         return { v: m.v, mode: m.mode, level: m.level }; })(),
-    fuMin: (function(){ var m = fuseMain4(qMin, cyMin, hfDayVal(hf, date, 'min'), omMin, 2.0);
+    fuMin: (function(){ var m = fuseMain4(qMin, cyMin, hMinV, omMin, 2.0);
                         if(!isFinite(m.v)) return fuseValue(qMin, cyMin, omMin, 2.0);
                         return { v: m.v, mode: m.mode, level: m.level }; })(),
     fuHum: fuseValue(qHum, cyHum, omHum, 15),
@@ -18316,7 +18366,9 @@ function fuseValue(p, s, r, tol, arc, arcWhat){
   if(!hasP && !hasS && !hasR) return out;
 
   if(!hasP){
-    if(hasS){ out.v = s; out.mode = '和风缺失 · 用彩云'; out.level = 'fallback'; }
+    if(hasS){ out.v = s;
+      out.mode = '和风缺失 · 用彩云' + (hasR ? '（与 OM 差 ' + sig1(Math.abs(s - r)) + '）' : '');
+      out.level = 'fallback'; }
     else     { out.v = r; out.mode = '和风缺失 · 用 OM';  out.level = 'fallback'; }
     return out;
   }
@@ -18338,8 +18390,9 @@ function fuseValue(p, s, r, tol, arc, arcWhat){
 
   var d = Math.abs(p - s);
   if(d <= tol){
-    out.v = (p * 2 + s) / 3;              
-    out.mode = '取合理值（和风2 : 彩云1）';
+    var wq = dynWeight('qw', 2), wc = dynWeight('cy', 1);
+    out.v = (p * wq + s * wc) / (wq + wc);
+    out.mode = '取合理值（和风' + sig1(wq) + ' : 彩云' + sig1(wc) + '）';
     out.level = 'ok';
     return out;
   }
