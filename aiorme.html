@@ -4176,7 +4176,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0101_1836';
+var BUILD_VER = '0101_1840';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -16213,15 +16213,13 @@ function renderThreeDayFit(daily, omDaily, cyDaily, hf){
 
     var showA = isFinite(rA830) ? rA830 : NaN;            /* 左列＝出门时段最冷体感，不用选件温区中心代 */
     var showL = isFinite(stL.ride.rideFeels) ? stL.ride.rideFeels : NaN;
-    var rainA = isFinite(rA830 - showA) ? (rA830 - showA) : 0;
-    var rainL = isFinite(stL.ride.rideFeels - showL) ? (stL.ride.rideFeels - showL) : 0;
 
     picked.push({ d: d, a: oA, l: oL, stA: stA, stL: stL, rA: rA830, show: showA });
 
     html += '<div class="f3-row">'
       + '<div class="f3-d">' + labels[i] + '<em>' + esc(d.date.slice(5)) + '</em></div>'
       + '<div class="f3-b" title="出门时段 8:30–20:30 最冷点，体感 ' + sig1(showA) + '℃'
-      +   (rainA > 0.05 ? '（已扣雨 ' + sig1(rainA) + '℃）' : '') + '">'
+      +   '">'
       
 
 
@@ -16230,7 +16228,7 @@ function renderThreeDayFit(daily, omDaily, cyDaily, hf){
       +   '<i class="f3-t">' + (isFinite(showA) ? sig1(showA) + '℃' : '--') + '</i></div>'
       + '<div class="f3-b lo" title="保守估计：出门时段最低气温 ' + sig1(d.min) + '℃，风 '
       +   (isFinite(d.wind) ? sig1(d.wind) + ' km/h' : '缺数据') + '，体感 ' + sig1(showL) + '℃'
-      +   (rainL > 0.05 ? '（已扣雨 ' + sig1(rainL) + '℃）' : '') + '">'
+      +   '">'
       +   esc(oL.name + ' · ' + oL.band)
       +   '<i class="f3-t">' + (isFinite(showL) ? sig1(showL) + '℃' : '--') + '</i></div>'
       
@@ -16431,9 +16429,11 @@ var WARD_REC_ROLES = ['base', 'mid', 'lowin', 'socks'];
 
 function itemCovers(it, T){
   var o = (it && it.ok) || {};
-  if(isFinite(o.minT) && T < o.minT) return false;
-  if(isFinite(o.maxT) && T > o.maxT) return false;
-  return isFinite(o.minT) || isFinite(o.maxT);
+  var hasMin = (o.minT !== null && o.minT !== undefined && isFinite(o.minT));
+  var hasMax = (o.maxT !== null && o.maxT !== undefined && isFinite(o.maxT));
+  if(hasMin && T < o.minT) return false;
+  if(hasMax && T > o.maxT) return false;
+  return hasMin || hasMax;
 }
 
 function wardPickFor(role, T, opts){
@@ -17937,7 +17937,8 @@ function biasLoad(){
       if(o && typeof o === 'object'){
         biasDb.bias = o.bias || {};
         biasDb.fcst = o.fcst || {};
-        biasDb.obs  = o.obs  || {};   
+        biasDb.obs  = o.obs  || {};
+        biasDb.cov  = o.cov  || {};   
       }
     }
   }catch(e){ biasDb = { bias: {}, fcst: {} }; }
@@ -21693,8 +21694,8 @@ function wardSave(keepAt){
 function wardOk(it, rT, rainy){
   var o = it.ok || {};
   if(isFinite(rT)){
-    if(o.minT !== undefined && rT < o.minT) return false;
-    if(o.maxT !== undefined && rT > o.maxT) return false;
+    if(o.minT !== undefined && o.minT !== null && rT < o.minT) return false;
+    if(o.maxT !== undefined && o.maxT !== null && rT > o.maxT) return false;
   }
   if(o.rain === false && rainy) return false;
   return true;
@@ -22293,7 +22294,8 @@ function renderWardPanel(){
   try{
     var __ws = JSON.stringify([wardDb.day, wardDb.custom, wardDb.fit, wardDb.sockAdd,
       wardDb.del, wardSeason, wardViewDate, (wardDraft && wardDraft.sel) || null,
-      wardDb.note, wardDb.meta, wardDb.okOv, wardDb.rename]);
+      wardDb.note, wardDb.meta, wardDb.okOv, wardDb.rename,
+      wardAddRole, wardDelConfirm, fePartOpen]);
     if(__ws === __wardSig) return;
     __wardSig = __ws;
   }catch(e0){}
