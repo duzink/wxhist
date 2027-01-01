@@ -2608,7 +2608,8 @@ var HF_LOC_DIST = NaN;       // 华风代表点与定位的直线距离（km）�
 var HF_LOC_SRC  = '';        // 'geo' = 按坐标取到最近点；'name' = 坐标失败退回名称匹配
 var DAY_WET = false;   
 var RIDE_SPEED = 55;      // 骑行速度：单一档位，不再按 50/60/70 分档
-var RIDE_COMP  = 19.5;    // 55 km/h 的迎面等效风速增量，由原 50→17 / 60→22 线性插值得来
+var RIDE_COMP  = 19.5;
+var HUM_WET    = 85;      // 湿闷判定的唯一阈值：湿度达此值即算「湿」（8 处判定统一引用，不再各写 85）    // 55 km/h 的迎面等效风速增量，由原 50→17 / 60→22 线性插值得来
 var lastCorrInput = null; // 体感校核输入，切换速度时重算
 var lastStack = null;     // 最近一次体感链路结果
 var lastCompare = null;   // 今明对比结果（供首屏结论句复用）
@@ -4175,7 +4176,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0101_1714';
+var BUILD_VER = '0101_1734';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -4192,7 +4193,7 @@ var CLOTH_DESC = {
 
 function clothProps(lvl, windKmh, humPct, rainMm){
   var windy = isFinite(windKmh) && windKmh >= 12;
-  var damp  = isFinite(humPct)  && humPct  >= 85;
+  var damp  = isFinite(humPct)  && humPct  >= HUM_WET;
   var rain  = isFinite(rainMm)  && rainMm  >= 0.1;
   var wet = windy || damp || rain;
   var list = [];
@@ -10992,7 +10993,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   
   if($('muggy-chip')){
     var _mgT = (todayRef && todayRef.o && todayRef.o.picks) ? todayRef.o.picks.teff : NaN;   
-    var _mgHit = !!(isFinite(_mgT) && isFinite(fuH.v) && fuH.v >= 85 && _mgT > 12 && _mgT <= 22);
+    var _mgHit = !!(isFinite(_mgT) && isFinite(fuH.v) && fuH.v >= HUM_WET && _mgT > 12 && _mgT <= 22);
     $('muggy-chip').style.display = _mgHit ? '' : 'none';
     $('muggy-chip').title = _mgHit
       ? '湿度 ' + sig0(fuH.v) + '%，定档温度 ' + sig1(_mgT) + '℃：汗排不出去，只降中层厚度、不扣温度'
@@ -12290,7 +12291,7 @@ function dayOutfit(rideT, hum, text, rainPct, speed, act, dateKey, opts){
   act = act || 'ride';   
   var t = String(text || '');
   var rainy = (t.indexOf('雨') >= 0 || t.indexOf('雪') >= 0 || (isFinite(rainPct) && rainPct >= 40));
-  var humid = isFinite(hum) && hum >= 85;
+  var humid = isFinite(hum) && hum >= HUM_WET;
 
   var gain = ACT_WARM[act] || 0;
   var active = (act === 'walk' || act === 'fast');
@@ -12393,7 +12394,7 @@ function dayOutfit(rideT, hum, text, rainPct, speed, act, dateKey, opts){
     else fix.push('有降水：军鸟带膜已在位，腋下拉链只开一半排湿');
   }
   
-  var muggy = isFinite(hum) && hum >= 85 && rT > 12 && rT <= 22;
+  var muggy = isFinite(hum) && hum >= HUM_WET && rT > 12 && rT <= 22;
   
 
 
@@ -12600,7 +12601,7 @@ function dayOutfit(rideT, hum, text, rainPct, speed, act, dateKey, opts){
   }catch(e3){}
   return { band: band, name: name, pinned: pinned, lower: low,
            fixText: fix.join('；'),
-           sweatRisk: !!capped || (isFinite(hum) && hum >= 85),
+           sweatRisk: !!capped || (isFinite(hum) && hum >= HUM_WET),
            part: { base: base, mid: mid, shell: shell, tip: tipLine },
            picks: picks };
 }
@@ -16649,7 +16650,7 @@ function renderTomAudit(picked){
 
 
   var wetRisk = !!((isFinite(ctxQ.rainMm) && ctxQ.rainMm >= 0.1)
-                || (isFinite(dd.hum) && dd.hum >= 85));
+                || (isFinite(dd.hum) && dd.hum >= HUM_WET));
 
   var sysP = partAll(B.l);
   var sel = wardDb.day[dk] || {}, nSel = 0, st = {}, allRows = [];
@@ -16686,7 +16687,7 @@ function renderTomAudit(picked){
       var _pairIt = wardItemById('lowin', 'derong450');
       if(_pairIt) rec = _pairIt;
     }
-    if(rk === 'mid' && rec && isFinite(dd.hum) && dd.hum >= 85
+    if(rk === 'mid' && rec && isFinite(dd.hum) && dd.hum >= HUM_WET
        && rTq < 12 && (rec.id === 'yurong' || rec.id === 't330')){
       var vpRec = wardItemById('mid', 'vp150');
       if(vpRec) rec = vpRec;
@@ -19562,7 +19563,7 @@ function wetTerm(t, rh){
   var v, band;
   if(rh >= 95){ v = -1.5; band = '≥95 档'; }
   else if(rh >= 90){ v = -1.25; band = '90–95 档'; }
-  else if(rh >= 85){ v = -1.0; band = '85–90 档'; }
+  else if(rh >= HUM_WET){ v = -1.0; band = '85–90 档'; }
   else if(rh >= 80){ v = -0.75; band = '80–85 档'; }
   else { v = -0.4; band = '75–80 档'; }
   return { v: v, why: '湿度 ' + sig0(rh) + '% · ' + band, code: 'ok', rh: rh };
