@@ -1678,7 +1678,14 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
   font-size:var(--fs-micro); line-height:var(--lh-micro); color:var(--mute); letter-spacing:.02em;
 }
 #verdict-bar b{ color:var(--text); font-weight:700; font-variant-numeric:var(--tabnum); }
-#verdict-bar b:first-of-type{ font-size:var(--fs-hero); line-height:1.15; letter-spacing:-.02em; }
+#verdict-bar b:first-of-type{ font-size:17px; line-height:1.2; letter-spacing:-.01em; font-weight:800;
+  border:1px dashed rgba(255,255,255,.22); border-radius:8px; padding:2px 8px; }
+#verdict-bar b.vb-han{ color:#8fc0ff; border-color:rgba(143,192,255,.5); }
+#verdict-bar b.vb-cold{ color:#a8c8ff; border-color:rgba(168,200,255,.45); }
+#verdict-bar b.vb-cool{ color:#9fd3c7; border-color:rgba(159,211,199,.45); }
+#verdict-bar b.vb-micro{ color:#a8d8a8; border-color:rgba(168,216,168,.4); }
+#verdict-bar b.vb-comfort{ color:#9fe3c3; border-color:rgba(159,227,195,.4); }
+#verdict-bar b.vb-warm{ color:#ffc48a; border-color:rgba(255,196,138,.45); }
 #verdict-bar b:last-of-type{ font-size:15px; font-weight:700; }
 #verdict-bar .sep{ margin:0 6px; color:var(--mute); }
 #verdict-bar .k{ font-size:var(--fs-sub); color:var(--mute); display:inline-block; vertical-align:middle; margin-right:5px; }
@@ -1707,15 +1714,18 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 .card.hero, #d1a-card, .card.red-alert{ border-radius:var(--r-l); }
 
 /* —— 体感三组：数值抬到 19px ========================================== */
-.feel-v, .ride-feel b, .daily-feel b, .f3-b{ font-size:11px; font-variant-numeric:var(--tabnum); }
+.feel-v, .ride-feel b, .daily-feel b, .f3-b{ font-size:11px; font-weight:700; font-variant-numeric:var(--tabnum); }
 
 /* —— 双日摘要：温度抬级 ============================================== */
 .of-blk .of-items{ grid-template-columns:1fr; }
 #today-fit-items{ display:flex; flex-direction:column; gap:0; }
 #livebar{ font-size:var(--fs-sub); line-height:var(--lh-sub); }
 .duo-sum .ds-num, .duo-sum .ds-b, .ds-row b{ font-size:12.5px; font-variant-numeric:var(--tabnum); }
-.of-head{ display:block; }
-.of-head .of-feel{ display:inline-block; margin-top:5px; }
+#today-fit-items{ display:flex; flex-direction:column; gap:0; }
+.today-fit-h{ display:flex; align-items:center; flex-wrap:nowrap; gap:6px; min-width:0; }
+.today-fit-h .k{ white-space:nowrap; flex:0 0 auto; font-size:10.5px; }
+.today-fit-h .kn{ font-size:10.5px; margin-left:4px; }
+.today-fit-h .fit-band{ font-size:10.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1 1 auto; min-width:0; }
 #today-fit-items > .of-item{ padding-top:5px; padding-bottom:5px; }
 
 /* —— 参考区：明确降级 ================================================ */
@@ -1724,6 +1734,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 
 /* —— 表格：正文 13px / 表头 11px ===================================== */
 .cmp-t td, #rain3-today td, #fit3-rows td{ font-size:11px; line-height:1.45; }
+.f3-t{ font-weight:500; }
 .cmp-t th, #rain3-today th{ font-size:var(--fs-micro); color:var(--mute); font-weight:600; letter-spacing:.03em; }
 
 /* —— 微标统一：来源名 / 校核 / 页脚 ================================== */
@@ -3516,7 +3527,10 @@ function nmcProvList(){
   try{ c = JSON.parse(window.localStorage.getItem(NMC_PROV_KEY) || 'null'); }catch(e){ c = null; }
   if(c && Array.isArray(c.v) && c.v.length && (Date.now() - c.ts) < 86400000) return Promise.resolve(c.v);
   return xhrJSON(NMC_PROV_URL, null, 6000).then(function(list){
-    if(!Array.isArray(list) || !list.length) throw new Error('省份字典为空');
+    if(!Array.isArray(list) || !list.length){
+      if(c && Array.isArray(c.v) && c.v.length) return c.v;   /* 同上：省份字典取空时退回过期缓存 */
+      throw new Error('省份字典为空');
+    }
     try{ window.localStorage.setItem(NMC_PROV_KEY, JSON.stringify({ ts: Date.now(), v: list })); }catch(e){}
     return list;
   });
@@ -3569,7 +3583,10 @@ function nmcCityList(pc){
   try{ c = JSON.parse(window.localStorage.getItem(key) || 'null'); }catch(e){ c = null; }
   if(c && Array.isArray(c.v) && c.v.length && (Date.now() - c.ts) < 86400000) return Promise.resolve(c.v);
   return xhrJSON(NMC_CITY_URL + pc, null, 6000).then(function(list){
-    if(!Array.isArray(list) || !list.length) throw new Error('城市字典为空');
+    if(!Array.isArray(list) || !list.length){
+      if(c && Array.isArray(c.v) && c.v.length) return c.v;   /* 站网瞬时空：用过期缓存兜底，不打断整条链 */
+      throw new Error('城市字典为空');
+    }
     try{ window.localStorage.setItem(key, JSON.stringify({ ts: Date.now(), v: list })); }catch(e){}
     return list;
   });
@@ -4258,7 +4275,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0101_1922';
+var BUILD_VER = '0101_1944';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -18616,7 +18633,9 @@ function renderVerdict(){
   var f = (window.LAST_TODAY && window.LAST_TODAY.s) ? window.LAST_TODAY.s.feels : NaN;
   var lb = $('livebar');
   var rm = lb ? lb.textContent.match(/降水\s*([0-9]{2}:[0-9]{2})\s*[-–~]\s*([0-9]{2}:[0-9]{2})/) : null;
-  var h = '<b>' + b + '档</b>';
+  var _bk = /严寒/.test(b) ? 'han' : /^冷/.test(b) ? 'cold' : /^凉/.test(b) ? 'cool'
+    : /微凉/.test(b) ? 'micro' : /舒适/.test(b) ? 'comfort' : /暖/.test(b) ? 'warm' : 'cool';
+  var h = '<b class="vb-' + _bk + '">' + b + '档</b>';
   var sub = '';
   if(isFinite(f)) h += '<span class="sep">·</span><span class="k">体感</span> <b>' + sig1(f) + '℃</b>';
   if(rm) sub = '<span class="rm">' + rm[1] + '–' + rm[2] + '</span> <span class="r">有雨</span>';
