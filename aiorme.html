@@ -433,7 +433,7 @@
   .lb-more{display:flex; align-items:baseline; gap:8px; flex-wrap:nowrap;}
   .lb-k{font-size:11px; color:var(--mute); letter-spacing:.05em; border:1px solid var(--line2);
         border-radius:4px; padding:1px 5px; align-self:center;}
-  .lb-v{font-size:28px; font-weight:700; line-height:1.03; color:#f3f7fb;
+  .lb-v{font-size:18px; font-weight:700; line-height:1.03; color:#f3f7fb;
         font-variant-numeric:tabular-nums; letter-spacing:-.02em;}
   .lb-v small{font-size:11px; font-weight:600; color:var(--mute); margin-left:2px;}
   .lb-i{font-size:11.5px; color:var(--dim); font-variant-numeric:tabular-nums;}
@@ -1691,7 +1691,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 #today-fit-band{ font-size:var(--fs-micro); color:var(--mute); letter-spacing:.02em; }
 #today-fit-items > .of-item{ background:none; border:0; border-radius:0; box-shadow:none;
   border-bottom:1px solid var(--line);
-  font-size:var(--fs-body); line-height:var(--lh-body); color:var(--text);
+  font-size:12px; line-height:1.5; color:var(--text);
   margin-top:var(--s2); white-space:normal; overflow:visible; text-overflow:clip; display:block;
 }
 #today-fit-items > .of-item:first-child{ margin-top:0; }
@@ -1707,23 +1707,23 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 .card.hero, #d1a-card, .card.red-alert{ border-radius:var(--r-l); }
 
 /* —— 体感三组：数值抬到 19px ========================================== */
-.feel-v, .ride-feel b, .daily-feel b, .f3-b{ font-size:15px; font-variant-numeric:var(--tabnum); }
+.feel-v, .ride-feel b, .daily-feel b, .f3-b{ font-size:11px; font-variant-numeric:var(--tabnum); }
 
 /* —— 双日摘要：温度抬级 ============================================== */
 .of-blk .of-items{ grid-template-columns:1fr; }
 #today-fit-items{ display:flex; flex-direction:column; gap:0; }
 #livebar{ font-size:var(--fs-sub); line-height:var(--lh-sub); }
-.duo-sum .ds-num, .duo-sum .ds-b, .ds-row b{ font-size:15px; font-variant-numeric:var(--tabnum); }
+.duo-sum .ds-num, .duo-sum .ds-b, .ds-row b{ font-size:12.5px; font-variant-numeric:var(--tabnum); }
 .of-head{ display:block; }
 .of-head .of-feel{ display:inline-block; margin-top:5px; }
-#today-fit-items > .of-item{ padding-top:7px; padding-bottom:7px; }
+#today-fit-items > .of-item{ padding-top:5px; padding-bottom:5px; }
 
 /* —— 参考区：明确降级 ================================================ */
 .sec-lbl{ font-size:var(--fs-sub); font-weight:600; color:var(--mute); letter-spacing:.06em;
   margin-top:var(--s5); margin-bottom:var(--s2); }
 
 /* —— 表格：正文 13px / 表头 11px ===================================== */
-.cmp-t td, #rain3-today td, #fit3-rows td{ font-size:var(--fs-sub); line-height:var(--lh-sub); }
+.cmp-t td, #rain3-today td, #fit3-rows td{ font-size:11px; line-height:1.45; }
 .cmp-t th, #rain3-today th{ font-size:var(--fs-micro); color:var(--mute); font-weight:600; letter-spacing:.03em; }
 
 /* —— 微标统一：来源名 / 校核 / 页脚 ================================== */
@@ -4258,7 +4258,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0101_1911';
+var BUILD_VER = '0101_1922';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -4623,28 +4623,7 @@ function buildTopAlert(){
   var ta = [];
   
 
-  var raw0 = todayColdAlert();   
-  if(raw0 !== null){
-    
-    ta.push({ c:'warn', i:'❄', go:'card-today',
-              k:'严寒',
-              v:'出门时段最冷体感 ' + sig1(raw0) + '℃'
-                + (lastColdFeelSrc === 'win' ? '' : (lastColdFeelSrc === '830' ? '（8:30 单点补位）' : '（日最低补位）'))
-                + '，穿搭按 ' + sig1(raw0 + (ACT_WARM.ride || 0)) + '℃ 定档',
-              t:(lastColdFeelSrc === 'win'
-                  ? '出门时段 8:30–20:30（从出门到回家）里最冷的一点，和风逐时为主、缺位由 OM 补。'
-                    + '前一个数是纯风冷体感（未扣骑行产热）；后一个数已扣 ' + sig1(ACT_WARM.ride || 0)
-                    + '℃ 产热缺口，是「今日穿搭」判档真正用的值。两个数并列给出，不做折算隐藏。'
-                  : (lastColdFeelSrc === '830'
-                     ? '这段里能取到的整点不足 6 个，退回和风 08:00–09:00 两点均值、55 km/h 迎面风折算。'
-                       + '前一个数仍是纯风冷体感，后一个数已扣 ' + sig1(ACT_WARM.ride || 0)
-                       + '℃ 产热缺口，是判档值——两个数不是同一个数。'
-                     : '逐时与 8:30 单点都取不到，退回日最低温（比出门时段更冷、更保守）。'
-                       + '前一个数是日最低温算出的风冷体感，后一个数已扣 ' + sig1(ACT_WARM.ride || 0)
-                       + '℃ 产热缺口，是判档值——两个数不是同一个数。'))
-               + '折算后 <4℃，落「严寒」档：中层只上科技棉（T棉 200g），不上羽绒，不脱层，日间只动拉链' });
-  }
-  
+  var raw0 = todayColdAlert();   /* 已与结论条重复：不再单出顶部告警，判据保留 */
   var wIce = NaN, wFz = NaN;
   try{
     if(st.ice && st.ice.date){
