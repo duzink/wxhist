@@ -1663,6 +1663,79 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
   #nmc-off-card .card-h .t,#cmp-card .card-h .t,#card-obs4 .card-h .t{color:var(--mute)!important;
     font-size:12px!important; font-weight:600!important;}
   #nmc-off-card .card-h .t::before,#cmp-card .card-h .t::before,#card-obs4 .card-h .t::before{opacity:.35!important;}
+/* ===== UI v3 视觉系统层：token 化 + 层级重建（只碰样式，不碰判定） ===== */
+:root{
+  --fs-hero:34px; --fs-title:19px; --fs-body:15px; --fs-sub:13px; --fs-micro:11px; --fs-nano:9.5px;
+  --lh-hero:1.06; --lh-title:1.25; --lh-body:1.45; --lh-sub:1.35; --lh-micro:1.32;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --r-s:6px; --r-m:10px; --r-l:14px; --r-f:999px;
+  --card-2:#1c2027; --warm:#ffb066; --cool:#5aa2ff; --ok:#3ad29b; --alert:#ff6f61;
+  --tabnum:tabular-nums;
+}
+/* —— 首屏决策区：结论条 ================================================= */
+#verdict-bar{
+  padding:var(--s3) 0 var(--s2); margin-bottom:var(--s2);
+  font-size:var(--fs-micro); line-height:var(--lh-micro); color:var(--mute); letter-spacing:.02em;
+}
+#verdict-bar b{ color:var(--text); font-weight:700; font-variant-numeric:var(--tabnum); }
+#verdict-bar b:first-of-type{ font-size:var(--fs-hero); line-height:var(--lh-hero); letter-spacing:-.025em; }
+#verdict-bar b:last-of-type{ font-size:var(--fs-title); }
+#verdict-bar .sep{ margin:0 6px; color:var(--mute); }
+#verdict-bar .k{ font-size:var(--fs-sub); color:var(--mute); display:inline-block; vertical-align:middle; margin-right:5px; }
+#verdict-bar .vd-sub{ margin-top:var(--s2); font-size:var(--fs-sub); line-height:var(--lh-sub); }
+#verdict-bar .rm{ color:var(--text); font-variant-numeric:var(--tabnum); }
+#verdict-bar .r{ color:var(--alert); font-weight:600; }
+
+/* —— 今日穿搭：紧跟结论条，形成一个决策块 ============================== */
+.card.hero{ padding:var(--s4); border-radius:var(--r-l); background:var(--card-2); }
+#today-fit-band{ font-size:var(--fs-micro); color:var(--mute); letter-spacing:.02em; }
+#today-fit-items > .of-item{ background:none; border:0; border-radius:0; box-shadow:none;
+  border-bottom:1px solid var(--line);
+  font-size:var(--fs-body); line-height:var(--lh-body); color:var(--text);
+  margin-top:var(--s2); white-space:normal; overflow:visible; text-overflow:clip; display:block;
+}
+#today-fit-items > .of-item:first-child{ margin-top:0; }
+#today-fit-items > .of-item b, #today-fit-items > .of-item .lb{ font-size:var(--fs-sub); font-weight:600; color:var(--mute); margin-right:var(--s2); letter-spacing:.04em; }
+
+/* —— 模块标题：统一 13px / 600 / 灰 ==================================== */
+.card-h{ font-size:var(--fs-sub); font-weight:600; letter-spacing:.04em; color:var(--mute);
+  line-height:var(--lh-sub); padding-bottom:var(--s2); border-bottom:1px solid var(--line); margin-bottom:var(--s3); }
+
+/* —— 卡片基线：统一圆角与内距 ========================================= */
+.card{ border-radius:var(--r-m); padding:var(--s3); margin-top:var(--s3); }
+.card.hero, #d1a-card, .card.red-alert{ border-radius:var(--r-l); }
+
+/* —— 体感三组：数值抬到 19px ========================================== */
+.feel-v, .ride-feel b, .daily-feel b, .f3-b{ font-size:var(--fs-title); font-variant-numeric:var(--tabnum); }
+
+/* —— 双日摘要：温度抬级 ============================================== */
+.of-blk .of-items{ grid-template-columns:1fr; }
+#today-fit-items{ display:flex; flex-direction:column; gap:0; }
+#livebar{ font-size:var(--fs-sub); line-height:var(--lh-sub); }
+.duo-sum .ds-num, .duo-sum .ds-b, .ds-row b{ font-size:var(--fs-title); font-variant-numeric:var(--tabnum); }
+
+/* —— 参考区：明确降级 ================================================ */
+.sec-lbl{ font-size:var(--fs-sub); font-weight:600; color:var(--mute); letter-spacing:.06em;
+  margin-top:var(--s5); margin-bottom:var(--s2); }
+
+/* —— 表格：正文 13px / 表头 11px ===================================== */
+.cmp-t td, #rain3-today td, #fit3-rows td{ font-size:var(--fs-sub); line-height:var(--lh-sub); }
+.cmp-t th, #rain3-today th{ font-size:var(--fs-micro); color:var(--mute); font-weight:600; letter-spacing:.03em; }
+
+/* —— 微标统一：来源名 / 校核 / 页脚 ================================== */
+.note, .src, .of-meta, .cmp-sum, .lb-src{ font-size:var(--fs-micro); line-height:var(--lh-micro); color:var(--mute); }
+footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-height:1.4; }
+
+/* —— 折叠入口：胶囊化，保留可点面积 ================================== */
+.fold > summary{ font-size:var(--fs-sub); color:var(--mute); padding:var(--s2) var(--s1);
+  border-radius:var(--r-s); }
+.fold > summary::marker{ color:var(--mute); }
+
+/* —— 警示红的使用边界：只在结论条的「有雨」与安全红档 ================
+   其他位置的红色统一压回中性，避免首屏出现多块红色削弱决策条 */
+.cold-evt .ce-k, .cmp-xchk, .badge.warn{ color:var(--mute); }
+#d1a-card, .card.red-alert{ border-color:var(--alert); }
+
 </style>
 <script>
 
@@ -2151,6 +2224,8 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
 .verdict .sep{color:var(--dim); opacity:.5; margin:0 5px;}
 .verdict .rm{white-space:nowrap;}
 .verdict .vd-sub{margin-top:3px; font-size:clamp(12px,3.3vw,13.5px); font-weight:700; line-height:1.4; color:var(--dim);}
+
+
 </style>
         <div class="sk-in">
           <input type="date" id="sk-date">
@@ -4179,7 +4254,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0101_1853';
+var BUILD_VER = '0101_1902';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -18558,7 +18633,7 @@ function renderVerdict(){
   var f = (window.LAST_TODAY && window.LAST_TODAY.s) ? window.LAST_TODAY.s.feels : NaN;
   var lb = $('livebar');
   var rm = lb ? lb.textContent.match(/降水\s*([0-9]{2}:[0-9]{2})\s*[-–~]\s*([0-9]{2}:[0-9]{2})/) : null;
-  var h = '穿<b>' + b + '档</b>';
+  var h = '<b>' + b + '档</b>';
   var sub = '';
   if(isFinite(f)) h += '<span class="sep">·</span><span class="k">体感</span> <b>' + sig1(f) + '℃</b>';
   if(rm) sub = '<span class="rm">' + rm[1] + '–' + rm[2] + '</span> <span class="r">有雨</span>';
