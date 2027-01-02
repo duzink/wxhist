@@ -4499,7 +4499,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_1506';
+var BUILD_VER = '0102_1640';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -11179,6 +11179,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
   
   var todayF = (daily && daily[0]) ? dayFuse(daily[0], omDaily, cyDaily, hf) : null;
   window.__todayF = todayF;
+  setTimeout(function(){ try{ window.__nextAlert && window.__nextAlert(); }catch(e){} }, 0);
   safeRender('逐时', function(){ renderHourly(qh24, cyDaily, omDaily, fuT.v, skyNow, todayF, hf); });
 
   
@@ -11697,6 +11698,7 @@ function fillDay(dom, d, label, omDaily, omDailyCached, cyDaily, hf, fuIn){
   if(label === '明日' && isFinite(mn) && isFinite(mx)){
     window.__tomRange = { mn: mn, mx: mx };
     try{ refreshLiveTom(); }catch(e){}
+    setTimeout(function(){ try{ window.__nextAlert && window.__nextAlert(); }catch(e){} }, 0);
   }
   
 
