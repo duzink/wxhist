@@ -4506,7 +4506,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_1938';
+var BUILD_VER = '0102_1946';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -23851,6 +23851,11 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
   border:1px solid rgba(52,211,153,.34)!important;}
 #fit3 .f3-concl{background:rgba(52,211,153,.11)!important;border-color:rgba(52,211,153,.30)!important;}
 #fit3 .f3-hbox{border-color:rgba(52,211,153,.24)!important;}
+/* 明日卡「依据」层内的 chip 原是 --card2 实心深灰，点开可见，按全绿口径改绿调 */
+#card-tom .cf{background:rgba(52,211,153,.08)!important;border-color:rgba(52,211,153,.20)!important;}
+#card-tom #tom-why.cor-chips{background:transparent!important;border-color:rgba(52,211,153,.14)!important;}
+#card-tom .cor-chips .fx{border-left-color:rgba(52,211,153,.35)!important;}
+#card-tom .cor-chips details.fix-fold>summary{color:#9fd8bd!important;}
 #card-tom .tom-env,#card-tom .ta-row,#card-tom .of-item,#card-tom .fold > summary,
 #fit3 .f3-hbox,#fit3 .f3-concl{background:transparent!important;border-color:rgba(52,211,153,.18)!important;}
 #card-tom .ta-hero{background:rgba(52,211,153,.10)!important;
