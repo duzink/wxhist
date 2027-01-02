@@ -2429,6 +2429,9 @@ summary::-moz-list-bullet{list-style:none; content:"";}
 #tom-audit .ta-row{padding:8px 9px !important;}
 #today-fit-items .of-item .lb,
 #tom-audit .ta-row .ta-k{line-height:1.35 !important;}
+
+/* 明日穿搭沿用今日绿色 */
+#card-tom.card{background:linear-gradient(180deg, rgba(52,211,153,.065), rgba(20,24,31,.9)) !important;border:1px solid rgba(52,211,153,.22) !important;border-radius:16px !important;box-shadow:0 12px 28px -20px rgba(0,0,0,.85) !important;}
 </style>
         <div class="sk-in">
           <input type="date" id="sk-date">
@@ -4463,7 +4466,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_0915';
+var BUILD_VER = '0102_1138';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
