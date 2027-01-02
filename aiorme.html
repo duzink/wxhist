@@ -4506,7 +4506,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_2205';
+var BUILD_VER = '0102_2229';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -24058,6 +24058,16 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 #result > section.card.hero .duo-sum.inhero{
   background:linear-gradient(rgba(52,211,153,.07), rgba(52,211,153,.028))!important;
   border-color:rgba(52,211,153,.22)!important;
+}
+</style>
+
+<style>
+/* aiorme CSS2 视觉落地：结论条淡绿渐变 + 圆角 + 左右内边距，消除最后一处绿断裂；不动几何/上下内边距/JS/子元素 */
+#verdict-bar{
+  background:linear-gradient(rgba(52,211,153,.11), rgba(52,211,153,.04) 65%, rgba(16,26,24,.92))!important;
+  border-radius:12px!important;
+  padding-left:12px!important;
+  padding-right:12px!important;
 }
 </style>
 </body>
