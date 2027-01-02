@@ -4506,7 +4506,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_1859';
+var BUILD_VER = '0102_1912';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -23908,9 +23908,9 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 .ia-extra{font-size:12px!important;font-weight:600!important;color:#9fd9bd!important;
   line-height:1.3!important;letter-spacing:0!important;}
 /* ③ 展开后明日卡回暗绿：.16 档退回原 1709 的 .075/.03 */
-.ia-card.open #card-tom.card{background:linear-gradient(180deg,rgba(52,211,153,.075) 0%,
-  rgba(52,211,153,.03) 58%,rgba(16,26,24,.94) 100%)!important;
-  border-color:rgba(52,211,153,.22)!important;}
+.ia-card.open #card-tom.card{background:linear-gradient(180deg,rgba(52,211,153,.056),
+  rgba(52,211,153,.047) 100%)!important;
+  border-color:rgba(52,211,153,.20)!important;}
 .ia-card.open #card-tom .tom-env,.ia-card.open #card-tom .ta-row,
 .ia-card.open #card-tom .of-item,.ia-card.open #card-tom .fold>summary{
   border-color:rgba(52,211,153,.14)!important;}
@@ -23921,6 +23921,22 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 .ia-card.open #card-tom .ta-k{font-weight:700!important;}
 /* ⑤ 展开态整行外层标题藏掉（内层 #card-tom 自带头「明日穿什么 01-03」，重复即越界） */
 .ia-card.open .ia-head{display:none!important;}
+/* ===== 修正层 ②（2026-01-02 真机图一二三） ===== */
+/* 图二：收起态三块必须竖排；横排会把「此刻」拆成两行、「拉链」拆成两行 */
+.ia-duo:not(.has-open) .ia-card:not(.open) .ia-brief{
+  flex-direction:column!important;align-items:flex-start!important;
+  justify-content:flex-start!important;gap:0!important;}
+.ia-duo:not(.has-open) .ia-card:not(.open) .ia-band{white-space:nowrap!important;}
+.ia-duo:not(.has-open) .ia-card:not(.open) .ia-num{margin:8px 0 3px!important;}
+.ia-duo:not(.has-open) .ia-card:not(.open) .ia-line{margin-left:0!important;white-space:nowrap!important;}
+.ia-when{white-space:nowrap!important;display:inline!important;}
+/* 图三：下半空白没必要 —— 去掉 196 定高，信息行紧跟正文 */
+.ia-card{min-height:0!important;}
+.ia-extra{margin-top:9px!important;}
+/* 图一：明日卡头部与下方色差（原渐变上亮下暗）+ 问号再内缩 */
+#card-tom.card{background:linear-gradient(180deg,rgba(52,211,153,.058),
+  rgba(52,211,153,.046) 100%)!important;border-color:rgba(52,211,153,.20)!important;}
+#card-tom .card-h{padding:4px 13px 8px 0!important;}
 .ia-card.open .ia-full{padding:10px!important;}
 .ia-card.open #card-tom.card{border-radius:14px!important;}
 #card-tom .card-h{padding:2px 7px 8px 0!important;}
