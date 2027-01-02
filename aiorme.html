@@ -2441,6 +2441,25 @@ summary::-moz-list-bullet{list-style:none; content:"";}
 #card-tom .ta-hero.bad{background:rgba(255,80,60,.10) !important; border-color:rgba(255,110,90,.34) !important;}
 #card-tom .ta-hero.cap{background:rgba(255,170,60,.08) !important; border-color:rgba(255,190,90,.30) !important;}
 #card-tom .fold > summary{background:rgba(255,255,255,.03) !important; border:1px solid rgba(255,255,255,.075) !important;}
+
+/* ===== 三项加强：六格等高 / 对照卡同绿 / 折叠收敛 ===== */
+/* 1. 明日六格强制等高，名称限两行 */
+#tom-audit .ta{align-items:stretch !important;}
+#tom-audit .ta-row{align-self:stretch !important;}
+#card-tom .ta-row .ta-n{display:-webkit-box !important;-webkit-line-clamp:2 !important;
+  -webkit-box-orient:vertical !important;overflow:hidden !important;max-height:2.7em !important;}
+
+/* 2. 今明对照卡沿用同款绿 */
+#fit3.fit3{background:linear-gradient(180deg, rgba(52,211,153,.075) 0%, rgba(52,211,153,.032) 58%, rgba(20,24,31,.90) 100%) !important;
+  border:1px solid rgba(52,211,153,.22) !important;border-radius:16px !important;
+  box-shadow:0 12px 28px -20px rgba(0,0,0,.85) !important;}
+#fit3 .f3-head span{color:#9fd8bd !important;}
+#fit3 .f3-concl{background:rgba(52,211,153,.09) !important;border:1px solid rgba(52,211,153,.30) !important;}
+#fit3 .f3-hbox{border-color:rgba(52,211,153,.22) !important;}
+
+/* 3. 更多数据总入口 */
+#more-data > .fold-body{padding:2px 0 0 !important;background:transparent !important;border:0 !important;}
+#more-data > .fold-body > details.fold{margin-top:7px !important;}
 </style>
         <div class="sk-in">
           <input type="date" id="sk-date">
@@ -4475,7 +4494,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_1239';
+var BUILD_VER = '0102_1502';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -23760,6 +23779,36 @@ try{ window.__nextAlert = maybeShowNextDayAlert; }catch(e){}
 setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 
 
+</script>
+
+<script>
+/* ===== 折叠收敛：次要校验类折叠条收进「更多数据与校验」 ===== */
+(function(){
+  function init(){
+    try{
+      var want=['过程与标准','展开各家来源','展开完整清单','皮肤温度样本','实况 · 六源原始观测','设置与诊断'];
+      var picked=[];
+      document.querySelectorAll('details.fold').forEach(function(d){
+        var sm=d.querySelector('summary'); if(!sm) return;
+        var t=(sm.textContent||'').replace(/\s+/g,' ').trim();
+        for(var i=0;i<want.length;i++){ if(t.indexOf(want[i])===0){ picked.push(d); break; } }
+      });
+      if(!picked.length) return;
+      var box=document.createElement('details');
+      box.className='fold'; box.id='more-data';
+      var sm2=document.createElement('summary');
+      sm2.innerHTML='<span class="sk-tt">更多数据与校验</span><span style="color:#69747f;font-weight:400;margin-left:6px;">'+picked.length+' 项</span>';
+      box.appendChild(sm2);
+      var body=document.createElement('div');
+      body.className='fold-body'; body.style.display='none';
+      picked[0].parentNode.insertBefore(box, picked[0]);
+      box.appendChild(body);
+      picked.forEach(function(d){ body.appendChild(d); });
+      box.addEventListener('toggle', function(){ body.style.display = box.open ? 'block' : 'none'; });
+    }catch(e){ try{ console.warn('more-data failed', e); }catch(_){} }
+  }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
 </script>
 </body>
 </html>
