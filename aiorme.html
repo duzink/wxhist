@@ -4506,7 +4506,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_1946';
+var BUILD_VER = '0102_2205';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -24044,5 +24044,21 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
   mo.observe(result,{subtree:true,childList:true,characterData:true});
 })();
 </script>
+
+<style>
+/* aiorme CSS1 视觉落地：消除双摘要与今明对照之间的黑底夹心，绿档贯通；仅改背景与边框，不动几何/字号/JS */
+#result > #livebar{
+  background:linear-gradient(rgba(52,211,153,.11), rgba(52,211,153,.04) 65%, rgba(16,26,24,.92))!important;
+  border-color:rgba(52,211,153,.28)!important;
+}
+#result > section.card.hero{
+  background:linear-gradient(rgba(52,211,153,.16), rgba(52,211,153,.055) 65%, rgba(16,26,24,.92))!important;
+  border-color:rgba(52,211,153,.34)!important;
+}
+#result > section.card.hero .duo-sum.inhero{
+  background:linear-gradient(rgba(52,211,153,.07), rgba(52,211,153,.028))!important;
+  border-color:rgba(52,211,153,.22)!important;
+}
+</style>
 </body>
 </html>
