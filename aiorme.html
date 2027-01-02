@@ -4530,7 +4530,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0103_0311';
+var BUILD_VER = '0103_0343';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -11514,7 +11514,7 @@ function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCache
             + esc(ss.o.name + ' · ' + ss.o.band) + '</b>，' + diffTxt
             + '（不套 ' + RIDE_SPEED + ' km/h 迎风 +' + sig1(compOf()) + ' km/h）'
             + (dRank !== 0 ? '：打底 ' + esc(p2.base || '--') + midTxt : '')
-            + '<br><span style="opacity:.75">只算户外静止：下车推行、等灯、停车停留；不加迎风，也不做任何环境补偿</span>';
+            + '<br><span style="opacity:.75">只算户外静止：下车推行、等灯、停车停留；不加骑行迎风，但含自然风、云量与湿冷</span>';
           sb.style.display = '';
           var _fsf = $('fitstatic-fold'); if(_fsf) _fsf.style.display = '';
           sb.title = '静止算法 comp=0，只留自然风 ' + (isFinite(todayF.qWind) ? sig0(todayF.qWind) + ' km/h' : '未知')
@@ -23762,7 +23762,7 @@ function toTopGo(){
         : '';
       var h=lead + '<div class="ds-row"><span class="ds-d">今天 '+mmdd(d0)+'</span>'
         + '<span class="ds-b'+(/严寒/.test(tb)?' hot':'')+'">'+(tb||'待定档')+'</span>'
-        + '<span class="ds-v">'+(tv?'此刻体感 '+tv+'℃':'')+'</span></div>'
+        + '<span class="ds-v">'+(tv?'此刻骑行体感 '+tv+'℃':'')+'</span></div>'
         + '<div class="ds-row"><span class="ds-d">明天 '+mmdd(d1)+'</span>'
         + '<span class="ds-b'+(/严寒/.test(mb)?' hot':'')+'">'+(mb||'待定档')+'</span>'
         + '<span class="ds-v">'+(mv?'出门最冷 '+mv+'℃':'')+'</span></div>';
@@ -24121,10 +24121,10 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
     var m=ta?ta.querySelectorAll('.ta-row').length:0;
     cm.line.textContent=(m?(m+' 层已定 · '):'')+zipInfo();
     // 今日下半：迎风/静止温差（读 #ff-ride / #ff-daily）
-    var rr=parseFloat((document.getElementById('ff-ride')||{}).textContent);
-    var dd=parseFloat((document.getElementById('ff-daily')||{}).textContent);
+    var rr=parseFloat(String((document.getElementById('ff-ride')||{}).textContent||'').replace(/^\s*≥/,''));
+    var dd=parseFloat(String((document.getElementById('ff-daily')||{}).textContent||'').replace(/^\s*≥/,''));
     if(isFinite(rr)&&isFinite(dd)){
-      ct.extra.textContent='无风 '+dd+'℃ · 迎风 '+rr+'℃';
+      ct.extra.textContent='静止 '+dd+'℃ · 迎风 '+rr+'℃';
     } else ct.extra.textContent='迎风/静止温差 --';
     // 明日下半：明晨最低气温 / 是否有降水（读 #tom-range / #tom-weather）
     // 注意：摘要主数字是体感，这里必须写明「气温」，否则和 -5.3℃ 并排会被当成同一口径
