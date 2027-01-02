@@ -2876,6 +2876,11 @@ function degNow(){
 
 function degReasonNow(){
   if(!degNow()) return '';
+  var onlyNoKey = true;
+  if(SRC_FAIL.qw.now || SRC_FAIL.qw.day){ if(keyGet('hf')) onlyNoKey = false; }
+  if(SRC_FAIL.cy.main){ if(keyGet('cy')) onlyNoKey = false; }
+  if(SRC_FAIL.hf.main){ if(keyGet('wcn')) onlyNoKey = false; }
+  if(onlyNoKey) return 'skip';
   var hfQuota = SRC_FAIL.hf.main && /用尽|限流/.test(SRC_FAIL.hf.reason || '');
   if(SRC_FAIL.hf.main && !hfQuota) return 'fail';
   
@@ -4499,7 +4504,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_1640';
+var BUILD_VER = '0102_1658';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -7659,7 +7664,7 @@ function healthCheck(){
   var c6 = av >= 3;
   ok.push(c6); if(!c6) warn.push('可用源 ' + av + '/' + SRC_SLOTS);
   var n = 0; for(var i = 0; i < ok.length; i++) if(ok[i]) n++;
-  var dg = degNow() ? (' · 已降级' + (degReasonNow() === 'quota' ? '（配额）' : '')) : '';
+  var dg = degNow() ? (degReasonNow() === 'skip' ? ' · 未配置密钥·已跳过' : (' · 已降级' + (degReasonNow() === 'quota' ? '（配额）' : ''))) : '';
   log('体检 ' + (n === ok.length ? '✓ ' : '⚠ ') + n + '/' + ok.length
       + (warn.length ? ' · ' + warn.join('，') : '') + dg);
 }
@@ -10694,6 +10699,7 @@ function renderDry(omx, hf, cyDaily){
   }
 }
 function renderAll(now, daily, om, omCached, cy, cyCached, omDaily, omDailyCached, cyDaily, qh24, hf){
+  window.__tomRange = null;
   
 
 
@@ -23762,6 +23768,7 @@ function maybeShowNextDayAlert(){
     var prev = '';
     try{ prev = localStorage.getItem(key) || ''; }catch(e1){}
     if(prev && prev.indexOf(fp) >= 0) return;
+    if(window.__nextAlertFp === fp) return;
     var html = '<div style="font-weight:700;margin-bottom:6px;">明天（' + ds.slice(5) + '）和今天不一样：</div>';
     for(var i = 0; i < rows.length; i++){
       html += '<div style="margin:8px 0 2px;font-weight:700;color:' + ((rows[i].k === 'TxUp' || rows[i].k === 'CyUp') ? '#7ee0b0' : '#ff9d94') + ';">' + esc(rows[i].t) + '　' + esc(rows[i].d) + '</div>'
@@ -23776,8 +23783,9 @@ function maybeShowNextDayAlert(){
       }
     }catch(e2){}
     html += '<div style="margin-top:10px;opacity:.6;font-size:12px;">判据：融合日高日低为主，单源达阈值时并列显示；阈值 白天 ±5℃ / 最低 -4℃ / 风 40 km/h。同一天同一内容只弹一次。</div>';
-    if(window.__openSheet){ window.__openSheet('明天有变', html); }
+    window.__nextAlertFp = fp;
     try{ localStorage.setItem(key, fp); }catch(e3){}
+    if(window.__openSheet){ window.__openSheet('明天有变', html); }
   }catch(e){}
 }
 try{ window.__nextAlert = maybeShowNextDayAlert; }catch(e){}
