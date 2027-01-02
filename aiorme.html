@@ -4506,7 +4506,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_1931';
+var BUILD_VER = '0102_1938';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -23842,10 +23842,15 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 .ia-card.open .ia-full .card{background:transparent!important;border:0!important;
   box-shadow:none!important;margin:0!important;padding:0!important;}
 
-/* 绿底贯穿：明日卡与今明对照卡同绿（2026-01-02 真机「绿太亮」：本组原 .16 排在 .075 之后把它盖掉，统一降到 .07 档） */
-#card-tom.card,#fit3.fit3{
+/* 绿底贯穿：明日展开卡（内容多，用淡档）+ 今明对照卡（与双卡摘要同档 .16，避免黑底夹在两绿卡之间断裂） */
+#card-tom.card{
   background:linear-gradient(180deg,rgba(52,211,153,.07),rgba(52,211,153,.026) 65%,rgba(24,30,38,.945))!important;
   border:1px solid rgba(52,211,153,.24)!important;}
+#fit3.fit3{
+  background:linear-gradient(180deg,rgba(52,211,153,.16),rgba(52,211,153,.055) 65%,rgba(16,26,24,.92))!important;
+  border:1px solid rgba(52,211,153,.34)!important;}
+#fit3 .f3-concl{background:rgba(52,211,153,.11)!important;border-color:rgba(52,211,153,.30)!important;}
+#fit3 .f3-hbox{border-color:rgba(52,211,153,.24)!important;}
 #card-tom .tom-env,#card-tom .ta-row,#card-tom .of-item,#card-tom .fold > summary,
 #fit3 .f3-hbox,#fit3 .f3-concl{background:transparent!important;border-color:rgba(52,211,153,.18)!important;}
 #card-tom .ta-hero{background:rgba(52,211,153,.10)!important;
