@@ -4506,7 +4506,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_1758';
+var BUILD_VER = '0102_1814';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -23882,10 +23882,15 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 #fit3 .f3-row .f3-b.lo{background:rgba(90,162,255,.10)!important;
   border:1px solid rgba(90,162,255,.34)!important;color:#b6d4ff!important;}
 
-/* 明日六格等高对齐、名称两行截断 */
-#tom-audit .ta-row{min-height:50px!important;align-items:center!important;}
-#card-tom .ta-row .ta-n{display:-webkit-box!important;-webkit-line-clamp:2!important;
-  -webkit-box-orient:vertical!important;overflow:hidden!important;max-height:2.8em!important;}
+/* 明日六格真正等高：统一固定行高，取最高行自然高度 102px 并为名称占满两行留出余量。
+   六格名称一律固定两行高度并 clamp 截断，不再出现「有的两行、有的一行」 */
+#tom-audit .ta-row{height:108px!important;min-height:108px!important;max-height:108px!important;
+  align-items:flex-start!important;overflow:hidden!important;align-self:stretch!important;}
+#card-tom .ta-row .ta-n{height:34px!important;max-height:34px!important;flex:0 0 34px!important;
+  display:-webkit-box!important;-webkit-line-clamp:2!important;
+  -webkit-box-orient:vertical!important;overflow:hidden!important;}
+#card-tom .ta-row .ta-n .ta-ar{display:inline!important;font-size:inherit!important;
+  line-height:inherit!important;margin-top:0!important;}
 
 /* 结论条压小档名 + 档位配色 + 虚线框 */
 #verdict-bar{margin:0 0 10px!important;padding:6px 0!important;}
@@ -23899,14 +23904,24 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 #verdict-bar b.vb-comfort{color:#9fe3c3!important;border-color:rgba(159,227,195,.4)!important;}
 #verdict-bar b.vb-warm{color:#ffc48a!important;border-color:rgba(255,196,138,.45)!important;}
 
-/* 修正层 1758：双卡垂直居中填空白 + 数字时点标签 */
+/* 修正层 1814：竖排只在双卡并排时生效，展开压条必须回到 wb 的横排 */
 .ia-card{display:flex!important;flex-direction:column!important;}
 .ia-head{flex:none!important;}
 .ia-full{flex:none!important;}
-.ia-card:not(.open) .ia-brief{flex:1!important;display:flex!important;flex-direction:column!important;
-  justify-content:center!important;}
+.ia-duo:not(.has-open) .ia-card:not(.open) .ia-brief{flex:1!important;display:flex!important;
+  flex-direction:column!important;}
+.ia-duo.has-open .ia-card:not(.open) .ia-brief{display:flex!important;flex-direction:row!important;
+  align-items:center!important;gap:8px!important;padding:0 12px 10px!important;}
+.ia-duo.has-open .ia-card:not(.open) .ia-line{margin-left:auto!important;}
 .ia-when{font-size:11px!important;font-weight:500!important;color:#7fb59f!important;
   margin-left:5px!important;letter-spacing:0!important;vertical-align:2px!important;}
+/* 1758 设计补层：双卡下半填一条有效信息（只读取现有 DOM，不新增数据源） */
+.ia-extra{margin-top:auto!important;padding-top:6px!important;font-size:10.5px!important;line-height:1.35!important;
+  color:#8ec5ab!important;white-space:nowrap!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;letter-spacing:0!important;}
+.ia-card:not(.open) .ia-brief{justify-content:flex-start!important;padding:4px 12px 10px!important;}
+.ia-card:not(.open) .ia-band{margin-top:8px!important;}
+.ia-duo.has-open .ia-card:not(.open) .ia-extra{display:none!important;}
 </style>
 <script>
 /* IA Rework 展示层：两张约 200px 高摘要卡并列，点开才看完整六层；不改任何业务变量 */
@@ -23923,7 +23938,8 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
     h.appendChild(el('span','',title)); h.appendChild(go);
     var br=el('div','ia-brief');
     var band=el('span','ia-band','--'), num=el('div','ia-num','--'), line=el('div','ia-line','--');
-    br.appendChild(band); br.appendChild(num); br.appendChild(line);
+    var extra=el('div','ia-extra','--');
+    br.appendChild(band); br.appendChild(num); br.appendChild(line); br.appendChild(extra);
     var full=el('div','ia-full');
     c.appendChild(h); c.appendChild(br); c.appendChild(full);
     c.addEventListener('click',function(){
@@ -23933,7 +23949,7 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
       duo.classList.toggle('has-open',!open);
       if(!open){c.classList.add('open');go.textContent='收起 ‹';}
     });
-    return {el:c,go:go,band:band,num:num,line:line,full:full};
+    return {el:c,go:go,band:band,num:num,line:line,extra:extra,full:full};
   }
   var ct=card('今日穿搭','today'), cm=card('明日穿什么','tom');
   duo.appendChild(ct.el); duo.appendChild(cm.el);
@@ -23970,6 +23986,20 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
     cm.num.innerHTML=firstTemp(tr?tr.textContent:'')+'<small class="ia-when">明早出发</small>';
     var m=ta?ta.querySelectorAll('.ta-row').length:0;
     cm.line.textContent=(m?(m+' 层已定 · '):'')+zipInfo();
+    // 今日下半：迎风/静止温差（读 #ff-ride / #ff-daily）
+    var rr=parseFloat((document.getElementById('ff-ride')||{}).textContent);
+    var dd=parseFloat((document.getElementById('ff-daily')||{}).textContent);
+    if(isFinite(rr)&&isFinite(dd)){
+      var df=rr-dd;
+      ct.extra.textContent='静止 '+dd+'℃ · 迎风'+(df<0?'低 ':'高 ')+Math.abs(df).toFixed(1)+'℃';
+    } else ct.extra.textContent='迎风/静止温差 --';
+    // 明日下半：明晨最低气温 / 是否有降水（读 #tom-range / #tom-weather）
+    // 注意：摘要主数字是体感，这里必须写明「气温」，否则和 -5.3℃ 并排会被当成同一口径
+    var rg=String((document.getElementById('tom-range')||{}).textContent||'');
+    var mn=rg.match(/(-?\d+(?:\.\d+)?)\s*[–\-~至]\s*-?\d+/);
+    var wx=String((document.getElementById('tom-weather')||{}).textContent||'').trim();
+    var rain=/雨|雪|雷|冰雹/.test(wx) ? '有降水' : (wx && wx!=='--' ? '无降水' : '降水 --');
+    cm.extra.textContent=(mn?'明晨气温 '+mn[1]+'℃':'明晨气温 --')+' · '+rain;
   }
   sync();
   var mo=new MutationObserver(function(){mo.disconnect();sync();mo.observe(result,{subtree:true,childList:true,characterData:true});});
