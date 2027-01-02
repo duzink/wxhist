@@ -4506,7 +4506,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_1843';
+var BUILD_VER = '0102_1859';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -23807,33 +23807,8 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 </script>
 
 <script>
-/* ===== 折叠收敛：次要校验类折叠条收进「更多数据与校验」 ===== */
-(function(){
-  function init(){
-    try{
-      var want=['过程与标准','展开各家来源','展开完整清单','皮肤温度样本','实况 · 六源原始观测','设置与诊断'];
-      var picked=[];
-      document.querySelectorAll('details.fold').forEach(function(d){
-        var sm=d.querySelector('summary'); if(!sm) return;
-        var t=(sm.textContent||'').replace(/\s+/g,' ').trim();
-        for(var i=0;i<want.length;i++){ if(t.indexOf(want[i])===0){ picked.push(d); break; } }
-      });
-      if(!picked.length) return;
-      var box=document.createElement('details');
-      box.className='fold'; box.id='more-data';
-      var sm2=document.createElement('summary');
-      sm2.innerHTML='<span class="sk-tt">更多数据与校验</span><span style="color:#69747f;font-weight:400;margin-left:6px;">'+picked.length+' 项</span>';
-      box.appendChild(sm2);
-      var body=document.createElement('div');
-      body.className='fold-body'; body.style.display='none';
-      picked[0].parentNode.insertBefore(box, picked[0]);
-      box.appendChild(body);
-      picked.forEach(function(d){ body.appendChild(d); });
-      box.addEventListener('toggle', function(){ body.style.display = box.open ? 'block' : 'none'; });
-    }catch(e){ try{ console.warn('more-data failed', e); }catch(_){} }
-  }
-  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', init); } else { init(); }
-})();
+/* ===== 折叠收敛：曾用「搬 DOM 进统一框」导致原卡片被掏空，2026-01-02 撤回；
+   现在 6 项详情保留在各自卡片原位、默认收起，不再移动节点。 ===== */
 </script>
 <style>
 /* ===== IA Rework · 四块重绘（今明双卡摘要 / 对照表 / 六格 / 结论条） =====
@@ -23867,10 +23842,10 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 .ia-card.open .ia-full .card{background:transparent!important;border:0!important;
   box-shadow:none!important;margin:0!important;padding:0!important;}
 
-/* 绿底贯穿：明日卡与今明对照卡同绿，内层实心深灰透明化 */
+/* 绿底贯穿：明日卡与今明对照卡同绿（2026-01-02 真机「绿太亮」：本组原 .16 排在 .075 之后把它盖掉，统一降到 .07 档） */
 #card-tom.card,#fit3.fit3{
-  background:linear-gradient(180deg,rgba(52,211,153,.16),rgba(52,211,153,.055) 65%,rgba(16,26,24,.92))!important;
-  border:1px solid rgba(52,211,153,.34)!important;}
+  background:linear-gradient(180deg,rgba(52,211,153,.07),rgba(52,211,153,.026) 65%,rgba(24,30,38,.945))!important;
+  border:1px solid rgba(52,211,153,.24)!important;}
 #card-tom .tom-env,#card-tom .ta-row,#card-tom .of-item,#card-tom .fold > summary,
 #fit3 .f3-hbox,#fit3 .f3-concl{background:transparent!important;border-color:rgba(52,211,153,.18)!important;}
 #card-tom .ta-hero{background:rgba(52,211,153,.10)!important;
@@ -23930,7 +23905,7 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 #top-alert .ta-item.warn .ta-tx{color:#ffdcb8!important;}
 #top-alert .ta-item.warn .ta-k{color:#ffc98a!important;}
 /* ② 双卡底部信息行：10.5px/400 → 13px/600 */
-.ia-extra{font-size:13px!important;font-weight:600!important;color:#9fd9bd!important;
+.ia-extra{font-size:12px!important;font-weight:600!important;color:#9fd9bd!important;
   line-height:1.3!important;letter-spacing:0!important;}
 /* ③ 展开后明日卡回暗绿：.16 档退回原 1709 的 .075/.03 */
 .ia-card.open #card-tom.card{background:linear-gradient(180deg,rgba(52,211,153,.075) 0%,
@@ -23948,6 +23923,7 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 .ia-card.open .ia-head{display:none!important;}
 .ia-card.open .ia-full{padding:10px!important;}
 .ia-card.open #card-tom.card{border-radius:14px!important;}
+#card-tom .card-h{padding:2px 7px 8px 0!important;}
 </style>
 <script>
 /* IA Rework 展示层：两张约 200px 高摘要卡并列，点开才看完整六层；不改任何业务变量 */
