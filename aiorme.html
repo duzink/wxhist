@@ -3132,7 +3132,7 @@ function boot4Mark(msg){
        「华风定位：按坐标取到 龙泉驿…」和「华风逐时：429 限流，本轮不再重试」
      这类子步骤也会把华风点亮成绿，造成「顶部请求齐 4/4、底部却写华风缺数」的自相矛盾。
      现改为：先排除所有中间态/失败态词，再要求文案里出现「成功」或「回了」。 */
-  if(/失败|超时|异常|错误|跳过|未配置|限流|冷却|定位|晚到|作废|降级|退回|补拉|不再重试|代位/.test(m)) return;
+  if(/失败|超时|异常|错误|跳过|未配置|限流|冷却|定位|晚到|作废|降级|退回|补拉|不再重试|代位|预警/.test(m)) return;
   if(!/成功|回了/.test(m)) return;
   var k = '';
   if(/华风/.test(m)) k = 'hf';
@@ -4530,7 +4530,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0103_0114';
+var BUILD_VER = '0103_0216';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -4707,19 +4707,38 @@ function alertLevelOf(title, level){
   return '';
 }
 
+function qwIsoSec(s){
+  if(!s) return 0;
+  var t = Date.parse(String(s));
+  return isFinite(t) ? Math.floor(t / 1000) : 0;
+}
+
+function qwLevelCn(c){
+  var s = String(c || '').toLowerCase();
+  if(/red|\u7ea2/.test(s)) return '红';
+  if(/orange|\u6a59/.test(s)) return '橙';
+  if(/yellow|\u9ec4/.test(s)) return '黄';
+  if(/blue|\u84dd/.test(s)) return '蓝';
+  return '';
+}
+
 function normalizeAlert(raw, srcKey){
   if(!raw) return null;
-  var title = raw.title || raw.name || '';
+  var title = raw.title || raw.name || raw.headline || '';
   var desc  = raw.description || raw.text || raw.content || '';
   if(!title && !desc) return null;
   var ts = raw.pubtimestamp || raw.pubTs || raw.pubTime || raw.issuedTime || raw.issueTime || 0;
-  ts = Number(ts) || 0;
-  if(ts > 1e12) ts = Math.floor(ts / 1000);      
+  if(typeof ts === 'string' && /\D/.test(ts)) ts = qwIsoSec(ts);
+  else { ts = Number(ts) || 0; if(ts > 1e12) ts = Math.floor(ts / 1000); }
+  var expRaw = raw.expireTime || raw.expTs || raw.endTime || 0;
+  var expTs = (typeof expRaw === 'string' && /\D/.test(expRaw)) ? qwIsoSec(expRaw) : (Number(expRaw) || 0);
+  if(expTs > 1e12) expTs = Math.floor(expTs / 1000);
   return {
     title: title || '气象预警',
     desc: desc,
-    level: alertLevelOf(title, raw.level || raw.color || raw.severity),
+    level: alertLevelOf(title, raw.level || raw.color || raw.severityColor || raw.severity),
     pubTs: ts,
+    expTs: expTs,
     sender: raw.sender || raw.location || raw.province || '',
     source: raw.source || '国家预警信息发布中心',
     srcKey: srcKey,
@@ -4756,6 +4775,13 @@ function collectAlerts(cyResObj){
 }
 
 function mergeAlerts(list){
+  /* 有真实过期时间的（和风 weatheralert 的 expireTime/endTime）：过期即剔除。
+     无时段字段的源（中央气象台/彩云）保持原样，不做启发式剔除，避免误删有效预警。 */
+  var _now = Math.floor(Date.now() / 1000);
+  list = (list || []).filter(function(x){
+    if(x && isFinite(x.expTs) && x.expTs > 0) return x.expTs > _now;
+    return true;
+  });
   var seen = {}, out = [];
   list.slice().sort(function(a, b){ return (b.pubTs || 0) - (a.pubTs || 0); })
     .forEach(function(x){
@@ -6323,6 +6349,36 @@ function qh1Get(kind, loc, key, timeout){
     });
   });
 }
+/* 和风实时预警（新版 weatheralert/v1，返回 {metadata, alerts[]}，含 effectiveTime/onsetTime/expireTime） */
+function qh1Alert(loc, key, timeout){
+  return qh1Resolve(loc, key).then(function(p){
+    var u = HOST1 + '/weatheralert/v1/current/' + p.lat + '/' + p.lon + '?lang=zh';
+    return xhrJSON(u, { 'X-QW-Api-Key': key }, timeout).then(function(d){
+      if(!d) throw new Error('空响应');
+      if(d.code !== undefined && d.code !== null && String(d.code) !== '200')
+        throw new Error('和风预警 code=' + d.code + (d.message ? '（' + d.message + '）' : ''));
+      var arr = Array.isArray(d.alerts) ? d.alerts
+              : (Array.isArray(d.warning) ? d.warning : []);
+      var out = [];
+      for(var i = 0; i < arr.length; i++){
+        var x = arr[i] || {};
+        out.push({
+          title: x.headline || x.title || (x.typeName ? (x.typeName + '预警') : '气象预警'),
+          description: x.description || x.text || '',
+          level: qwLevelCn(x.severityColor || x.severity || x.level),
+          pubTime: x.issuedTime || x.pubTime || x.startTime || x.effectiveTime || '',
+          expireTime: x.expireTime || x.endTime || '',
+          sender: x.sender || '',
+          type: x.typeName || x.type || '',
+          source: '和风',
+          url: x.url || ''
+        });
+      }
+      window.__qwAlertZero = !!(d.metadata && d.metadata.zeroResult);
+      return { code: '200', alerts: out };
+    });
+  });
+}
 function cyTokenNow(){
   return effKey('cy');
 }
@@ -7333,7 +7389,7 @@ function startApp(force){
   window.__handled = false;
   log('开始获取：' + new Date().toLocaleTimeString());
   boot4Begin();
-  var _reqN = HF_KEY ? 13 : 9;
+  var _reqN = HF_KEY ? 14 : 10;
   _busyT0 = Date.now();
   if(_busyTick) clearInterval(_busyTick);
   setHint('取数中 · 并行 ' + _reqN + ' 个接口 · 0 秒');
@@ -7435,6 +7491,16 @@ function startApp(force){
       }
     );
   }
+
+  /* 和风预警：旁路发起，不进 allSettled 数组（避免打乱 res 索引），晚到就重渲染一次预警区 */
+  (key ? timedNet('和风预警', qh1Alert(loc, key, REQ_TIMEOUT))
+       : Promise.resolve(null)).then(function(v){
+    window.__qwAlerts = (v && Array.isArray(v.alerts)) ? v.alerts : [];
+    try{ renderOfficialAlert(lastCy); }catch(e0){}
+  }, function(e1){
+    window.__qwAlerts = [];
+    try{ renderOfficialAlert(lastCy); }catch(e2){}
+  });
 
   Promise.allSettled([
     (key ? timedNet('和风实况', qh1Get('current', loc, key, REQ_TIMEOUT))
@@ -18901,9 +18967,9 @@ function renderVerdict(){
   var rm = lb ? lb.textContent.match(/降水\s*([0-9]{2}:[0-9]{2})\s*[-–~]\s*([0-9]{2}:[0-9]{2})/) : null;
   var _bk = /严寒/.test(b) ? 'han' : /^冷/.test(b) ? 'cold' : /^凉/.test(b) ? 'cool'
     : /微凉/.test(b) ? 'micro' : /舒适/.test(b) ? 'comfort' : /暖/.test(b) ? 'warm' : 'cool';
-  var h = '<b class="vb-' + _bk + '">' + b + '档</b>';
+  var h = '<b class="vb-' + _bk + '">' + b + '档(出门)</b>';
   var sub = '';
-  if(isFinite(f)) h += '<span class="sep">·</span><span class="k">体感</span> <b>' + sig1(f) + '℃</b>';
+  if(isFinite(f)) h += '<span class="sep">·</span><span class="k">静体感</span> <b>' + sig1(f) + '℃</b>';
   if(rm) sub = '<span class="rm">' + rm[1] + '–' + rm[2] + '</span> <span class="r">有雨</span>';
   vb.innerHTML = h + (sub ? '<div class="vd-sub">' + sub + '</div>' : '');
   vb.style.display = '';
@@ -23991,7 +24057,7 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 (function(){
   var result=document.getElementById('result'); if(!result) return;
   var today=document.getElementById('card-today'), tom=document.getElementById('card-tom');
-  var vb=document.getElementById('verdict-bar'), warn=document.getElementById('top-alert');
+  var vb=document.getElementById('verdict-bar'), warn=document.getElementById('top-alert'), lb=document.getElementById('livebar');
   if(!today||!tom) return;
   function el(t,c,txt){var n=document.createElement(t);if(c)n.className=c;if(txt!=null)n.textContent=txt;return n;}
   var duo=el('div','ia-duo'); duo.id='ia-duo';
@@ -24016,10 +24082,12 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
   }
   var ct=card('今日穿搭','today'), cm=card('明日穿什么','tom');
   duo.appendChild(ct.el); duo.appendChild(cm.el);
-  result.insertBefore(duo, (warn && warn.parentNode===result) ? warn.nextSibling : result.firstChild);
+  /* 视线流：环境(livebar 原位不动) → 结论(vb) → 穿什么(duo) → 依据，符合 v2 文档第 3/8/39 行 */
+  if(vb && lb) result.insertBefore(vb, lb.nextSibling);
+  result.insertBefore(duo, (vb && vb.parentNode===result)
+    ? vb.nextSibling
+    : ((warn && warn.parentNode===result) ? warn.nextSibling : result.firstChild));
   ct.full.appendChild(today); cm.full.appendChild(tom);
-  if(warn) result.insertBefore(warn, duo);
-  if(vb) result.insertBefore(vb, duo.nextSibling);
   function zipInfo(){
     var ids=['lower-tom-wrap','fit-note','tom-rule'];
     for(var i=0;i<ids.length;i++){
