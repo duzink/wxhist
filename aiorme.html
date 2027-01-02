@@ -2460,6 +2460,11 @@ summary::-moz-list-bullet{list-style:none; content:"";}
 /* 3. 更多数据总入口 */
 #more-data > .fold-body{padding:2px 0 0 !important;background:transparent !important;border:0 !important;}
 #more-data > .fold-body > details.fold{margin-top:7px !important;}
+
+/* 今明对照：出门列转绿、保守列保持蓝，两列靠色分开 */
+#fit3 .f3-row .f3-b:not(.lo){background:rgba(52,211,153,.10) !important;
+  border:1px solid rgba(52,211,153,.34) !important;color:#c8f2dd !important;}
+#fit3 .f3-row .f3-b:not(.lo) .f3-t{color:#8fc6ad !important;}
 </style>
         <div class="sk-in">
           <input type="date" id="sk-date">
@@ -4494,7 +4499,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_1502';
+var BUILD_VER = '0102_1506';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
