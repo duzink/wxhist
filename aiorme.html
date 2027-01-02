@@ -4530,7 +4530,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0103_0343';
+var BUILD_VER = '0103_0350';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -9842,7 +9842,7 @@ function renderObs4(now, cy, om, hf, omCached, cyCached, qh24, stack){
       var dAll = rf0 - medT;
       dEl.style.display = '';
       
-      dEl.innerHTML = '体感对照：此刻体感 <b>' + sig1(rf0) + '℃</b> ← 实况 <b>' + sig1(medT)
+      dEl.innerHTML = '体感对照：此刻骑行体感 <b>' + sig1(rf0) + '℃</b> ← 实况 <b>' + sig1(medT)
         + '℃</b>，规则修正 <b>' + (dAll > 0 ? '+' : '') + sig1(dAll) + '℃</b>'
         + ((isFinite(offW0) || isFinite(offH0))
            ? '（风冷 ' + sig1(offW0) + ' · 湿冷 ' + sig1(offH0) + '）' : '')
