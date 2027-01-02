@@ -4506,7 +4506,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_1912';
+var BUILD_VER = '0102_1931';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -23933,6 +23933,17 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 /* 图三：下半空白没必要 —— 去掉 196 定高，信息行紧跟正文 */
 .ia-card{min-height:0!important;}
 .ia-extra{margin-top:9px!important;}
+/* 全状态禁自动换行：band / num / line / extra 各自必须单行 */
+.ia-band,.ia-num,.ia-line,.ia-extra{white-space:nowrap!important;}
+.ia-num .ia-when{white-space:nowrap!important;display:inline!important;}
+/* has-open：未展开那张横排 3 块，禁换行、禁撑高，省掉「此刻/明早出发」让三块挤得下 */
+.ia-duo.has-open .ia-card:not(.open) .ia-brief{
+  flex-wrap:nowrap!important;overflow:hidden!important;gap:7px!important;min-width:0!important;}
+.ia-duo.has-open .ia-card:not(.open) .ia-band,
+.ia-duo.has-open .ia-card:not(.open) .ia-num{flex:0 0 auto!important;}
+.ia-duo.has-open .ia-card:not(.open) .ia-line{
+  flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+.ia-duo.has-open .ia-card:not(.open) .ia-when{display:none!important;}
 /* 图一：明日卡头部与下方色差（原渐变上亮下暗）+ 问号再内缩 */
 #card-tom.card{background:linear-gradient(180deg,rgba(52,211,153,.058),
   rgba(52,211,153,.046) 100%)!important;border-color:rgba(52,211,153,.20)!important;}
