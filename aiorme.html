@@ -3127,12 +3127,18 @@ function boot4Paint(){
 function boot4Mark(msg){
   if(!B4.on || B4.closed) return;
   var m = String(msg || '');
-  if(/失败|超时|异常|错误|跳过|未配置/.test(m)) return;
+  /* 只认明确的「取数成功」终态。
+     旧版是「含源名即点亮」，于是
+       「华风定位：按坐标取到 龙泉驿…」和「华风逐时：429 限流，本轮不再重试」
+     这类子步骤也会把华风点亮成绿，造成「顶部请求齐 4/4、底部却写华风缺数」的自相矛盾。
+     现改为：先排除所有中间态/失败态词，再要求文案里出现「成功」或「回了」。 */
+  if(/失败|超时|异常|错误|跳过|未配置|限流|冷却|定位|晚到|作废|降级|退回|补拉|不再重试|代位/.test(m)) return;
+  if(!/成功|回了/.test(m)) return;
   var k = '';
   if(/华风/.test(m)) k = 'hf';
   else if(/和风/.test(m)) k = 'qw';
   else if(/彩云/.test(m)) k = 'cy';
-  else if(/OM/.test(m)) k = 'om';
+  else if(/OM|Open-Meteo/.test(m)) k = 'om';
   if(!k || B4.got[k]) return;
   B4.got[k] = 1;
   boot4Paint();
@@ -3146,6 +3152,24 @@ function boot4Close(kind){
   var n = 0, k;
   for(k in B4.got){ if(B4.got[k]) n++; }
   var sec = ((Date.now() - B4.t0) / 1000).toFixed(1);
+  /* 收尾复核：以取数链路的真实失败标志为准。
+     日志文案受多路径影响，仍可能出现「已点亮但实际缺数」，
+     这里用 SRC_FAIL 做最后一道校正 —— 宁可显示「有源未回」，也不虚报「请求齐」。 */
+  try{
+    if(kind === 'ok' && SRC_FAIL && typeof SRC_FAIL === 'object'){
+      var _bad = [];
+      if(SRC_FAIL.qw && (SRC_FAIL.qw.now || SRC_FAIL.qw.day)) _bad.push('qw');
+      if(SRC_FAIL.hf && SRC_FAIL.hf.main) _bad.push('hf');
+      if(SRC_FAIL.cy && SRC_FAIL.cy.main) _bad.push('cy');
+      if(SRC_FAIL.om && SRC_FAIL.om.miss) _bad.push('om');
+      if(_bad.length){
+        kind = 'warn';
+        for(var _i = 0; _i < _bad.length; _i++) delete B4.got[_bad[_i]];
+        n = 0;
+        for(k in B4.got){ if(B4.got[k]) n++; }
+      }
+    }
+  }catch(e){}
   el.className = 'on ' + (kind === 'ok' ? 'done' : 'warn');
   el.querySelector('.b4-t').textContent = (kind === 'ok') ? '请求齐' : '有源未回';
   el.querySelector('.b4-n').textContent = n + '/' + B4_ORDER.length + ' · ' + sec + ' 秒';
@@ -4506,7 +4530,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_2229';
+var BUILD_VER = '0103_0114';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
