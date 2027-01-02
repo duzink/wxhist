@@ -2,20 +2,20 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0d0f12">
-<meta name="format-detection" content="telephone=no,email=no,address=no">
-<meta name="description" content="AIorMe 个人天气穿搭推演：多源融合实况与预报，给出今日与明日的档位、体感与整套穿搭建议。">
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+<meta content="dark" name="color-scheme">
+<meta content="#0d0f12" name="theme-color">
+<meta content="telephone=no,email=no,address=no" name="format-detection">
+<meta content="AIorMe 个人天气穿搭推演：多源融合实况与预报，给出今日与明日的档位、体感与整套穿搭建议。" name="description">
 <title>AIorMe-zink · 天气穿搭</title>
-<link rel="preconnect" href="https://mh4qbnhec4.re.qweatherapi.com" crossorigin>
-<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
-<link rel="preconnect" href="https://api.caiyunapp.com" crossorigin>
-<link rel="dns-prefetch" href="https://raw.githubusercontent.com">
-<link rel="dns-prefetch" href="https://api.met.no">
-<link rel="dns-prefetch" href="https://www.nmc.cn">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%233ad29b'/%3E%3Cpath d='M9 16h14' stroke='%230e1013' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link crossorigin href="https://mh4qbnhec4.re.qweatherapi.com" rel="preconnect">
+<link crossorigin href="https://api.open-meteo.com" rel="preconnect">
+<link crossorigin href="https://api.caiyunapp.com" rel="preconnect">
+<link href="https://raw.githubusercontent.com" rel="dns-prefetch">
+<link href="https://api.met.no" rel="dns-prefetch">
+<link href="https://www.nmc.cn" rel="dns-prefetch">
+<link href="./manifest.json" rel="manifest">
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%233ad29b'/%3E%3Cpath d='M9 16h14' stroke='%230e1013' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" rel="icon">
 <style>
   :root{
     color-scheme: dark;
@@ -1768,7 +1768,7 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
     <div class="top-line">
       <h1>AIorMe-zink</h1>
       <button class="term-chip" id="term-chip" type="button"></button>
-      <button class="geo-add" id="geo-add" onclick="openCityPick()" aria-label="添加或切换城市">＋</button>
+      <button aria-label="添加或切换城市" class="geo-add" id="geo-add" onclick="openCityPick()">＋</button>
     </div>
   </div>
 
@@ -1779,16 +1779,16 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
       <span class="bar-meta" id="bar-meta"></span>
     </div>
     <div class="hint" id="hint">并行拉取 和风实况 / 预报 / 穿衣指数 / Open-Meteo / 彩云 / 华风</div>
-    <div class="gnote" id="geo-note" style="display:none;"></div>
-    <div id="stale-bar" style="display:none;margin:6px 0 0;padding:8px 10px;border-radius:8px;background:#3a1d0c;border:1px solid #b45309;color:#fdba74;font-size:13px;line-height:1.5;"></div>
+    <div class="gnote" id="geo-note" style="display:none"></div>
+    <div id="stale-bar" style="display:none; margin:6px 0 0; padding:8px 10px; border-radius:8px; background:#3a1d0c; border:1px solid #b45309; color:#fdba74; font-size:13px; line-height:1.5"></div>
   </div>
 
-  <div id="result" style="display:none;">
+  <div id="result" style="display:none">
 
     
 
     <div class="sync-hint" id="sync-hint"></div>
-    <div class="top-alert" id="top-alert" style="display:none;"></div>
+    <div class="top-alert" id="top-alert" style="display:none"></div>
 
     
 
@@ -1805,29 +1805,29 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
             <span class="lb-i">风 <b id="live-w">--</b> km/h</span>
           </span>
           <span class="lb-t" id="live-tm"></span>
-          <span class="lb-src" id="live-src" style="display:none;"></span>
+          <span class="lb-src" id="live-src" style="display:none"></span>
         </div>
         <div class="lb-sub" id="live-sub">--</div>
-        <div class="lb-meta" id="live-meta" style="display:none;"></div>
-        <div class="lb-note" id="live-note" style="display:none;"></div>
+        <div class="lb-meta" id="live-meta" style="display:none"></div>
+        <div class="lb-note" id="live-note" style="display:none"></div>
       </div>
     <section class="card hero">
       
       
 
-      <div class="verdict" id="verdict-bar" style="display:none;"></div>
+      <div class="verdict" id="verdict-bar" style="display:none"></div>
       <div class="duo-sum inhero" id="duo-sum"></div>
       <div class="today-fit" id="card-today">
         <div class="today-fit-h"><span class="k">今日穿搭<em class="kn">骑行动态决策</em></span><span class="fit-band" id="today-fit-band">--</span></div>
-        <div class="of-chips" id="today-fit-chips" style="display:none;"></div>
+        <div class="of-chips" id="today-fit-chips" style="display:none"></div>
         <div class="of-items" id="today-fit-items"><span class="of-item">--</span></div>
-        <details class="fold" id="fitstatic-fold" style="display:none;">
+        <details class="fold" id="fitstatic-fold" style="display:none">
           <summary>静止档与骑行档差在哪（点开）</summary>
-          <div class="fit-static" id="today-fit-static" style="display:none;"></div>
+          <div class="fit-static" id="today-fit-static" style="display:none"></div>
         </details>
-        <div class="note fit-note" id="fit-note" style="display:none;"></div>
+        <div class="note fit-note" id="fit-note" style="display:none"></div>
       </div>
-      <div class="tw" id="trend-warn" style="display:none;" title="点击查看降温过程"><span class="tw-i">↓</span><span id="trend-warn-body">--</span></div>
+      <div class="tw" id="trend-warn" title="点击查看降温过程" style="display:none"><span class="tw-i">↓</span><span id="trend-warn-body">--</span></div>
       <details class="fold feel-fold" id="feel-fold">
       <summary><span class="ff-i">迎风 <b id="ff-ride">--</b><i>℃</i></span><span class="ff-i">静止 <b id="ff-daily">--</b><i>℃</i></span><span class="ff-i">明天 <b id="ff-tom">--</b><i>℃</i></span></summary>
       <div class="lb-mid"><span>体感推演</span></div>
@@ -1841,8 +1841,8 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
           </div>
           <div class="chips tom-chips">
             <span class="chip" title="明天出门时段（8:30–20:30）最冷体感，与今明对照同一口径">明天 <b id="ride-tom-val">--</b></span>
-            <span class="chip" id="ride-tom-delta" data-base="较今天最冷" title="对比今天出门时段（8:30–20:30）最冷体感；基准是「出门最冷」那一列，不是上面此刻的大字。↓ 更冷，↑ 更暖">较今天最冷 <b>--</b></span>
-            <i class="ens-tag" id="ride-tom-ens" style="display:none;"></i>
+            <span class="chip" data-base="较今天最冷" id="ride-tom-delta" title="对比今天出门时段（8:30–20:30）最冷体感；基准是「出门最冷」那一列，不是上面此刻的大字。↓ 更冷，↑ 更暖">较今天最冷 <b>--</b></span>
+            <i class="ens-tag" id="ride-tom-ens" style="display:none"></i>
           </div>
         </div>
         <div class="hd hd-b">
@@ -1853,7 +1853,7 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
           </div>
           <div class="chips tom-chips">
             <span class="chip" title="明天全天平均，按静止算">明天 <b id="daily-tom-val">--</b></span>
-            <span class="chip" id="daily-tom-delta" data-base="较今天日均" title="对比今天全天平均静止体感；基准是日均，不是上面此刻的大字。↓ 更冷，↑ 更暖">较今天日均 <b>--</b></span>
+            <span class="chip" data-base="较今天日均" id="daily-tom-delta" title="对比今天全天平均静止体感；基准是日均，不是上面此刻的大字。↓ 更冷，↑ 更暖">较今天日均 <b>--</b></span>
           </div>
         </div>
       </div>
@@ -1861,7 +1861,7 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
       
       
 
-      <section class="card alert" id="d1a-card" style="display:none;">
+      <section class="card alert" id="d1a-card" style="display:none">
         <div class="card-h">
           <div class="t"><svg class="ic r" viewBox="0 0 24 24"><path d="M12 3.5l8.3 14.8H3.7L12 3.5z"/><path d="M12 9.5v4.2"/><circle cx="12" cy="16.6" r=".9"/></svg>安全红档</div>
           <span class="badge" id="d1a-badge">--</span>
@@ -1874,9 +1874,9 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
 
       
       
-      <div class="chips row2" id="chill-row" style="display:none;"></div>
+      <div class="chips row2" id="chill-row" style="display:none"></div>
         <div class="chips row2">
-        <span class="chip warn" id="muggy-chip" style="display:none;"><svg viewBox="0 0 10 12" width="9" height="11" style="vertical-align:-1px;margin-right:3px;"><path d="M5 0C5 0 .4 5.6 .4 7.8a4.6 4.6 0 0 0 9.2 0C9.6 5.6 5 0 5 0Z" fill="currentColor" opacity=".9"/></svg>湿闷盲区</span>
+        <span class="chip warn" id="muggy-chip" style="display:none"><svg height="11" viewBox="0 0 10 12" width="9" style="vertical-align:-1px; margin-right:3px"><path d="M5 0C5 0 .4 5.6 .4 7.8a4.6 4.6 0 0 0 9.2 0C9.6 5.6 5 0 5 0Z" fill="currentColor" opacity=".9"/></svg>湿闷盲区</span>
       </div>
 
 
@@ -1886,7 +1886,7 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
 <section class="card" id="card-tom">
       <div class="card-h">
         <div class="t"><svg class="ic g" viewBox="0 0 24 24"><path d="M9 3.5L5 5.5l1.8 4.3L9 9v11.5h6V9l2.2.8L19 5.5 15 3.5"/><path d="M9 3.5a3 3 0 0 0 6 0"/></svg>明日穿什么<span class="sub" id="tom-date"></span></div>
-        <span class="badge" id="tom-range" hidden>--</span>
+        <span class="badge" hidden id="tom-range">--</span>
       </div>
       
       <div class="tom-env">
@@ -1896,7 +1896,7 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
       </div>
       <div class="of" id="upper-tom-wrap"></div>
       <div class="of" id="lower-tom-wrap"></div>
-      <div id="tom-audit" style="display:none;"></div>
+      <div id="tom-audit" style="display:none"></div>
       
       <details class="fold" id="tom-basis"><summary>依据 · 取值与调整</summary>
         <div class="note" id="tom-why">--</div>
@@ -1905,10 +1905,10 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
       </details>
     </section>
 
-<div class="fit3" id="fit3" style="display:none;">
+<div class="fit3" id="fit3" style="display:none">
       <div class="f3-hbox">
       <div class="fit3-h"><span>今明对照</span></div>
-      <div class="f3-concl" id="f3-concl" style="display:none;"></div>
+      <div class="f3-concl" id="f3-concl" style="display:none"></div>
       <div class="fit3-legend">左列定档（最冷体感） · 右列保守（最低气温＋风速）</div>
       </div>
       <div class="f3-head"><span>日期</span><span>出门</span><span>保守</span><span>差</span></div>
@@ -1938,14 +1938,14 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
           <div class="cmp-t" id="cmp-m-ride">--</div>
           <div class="cmp-f" id="cmp-m-line">气温 <b id="cmp-m-air">--</b></div>
         </div>
-        <div class="note cmp-conf" id="conf-note" style="display:none;"></div>
+        <div class="note cmp-conf" id="conf-note" style="display:none"></div>
       </div>
       <div class="cmp-drop">
         <span class="chip" title="相邻两日日平均气温之差">日均比今天 <b id="drop-tom">--</b></span>
         <span class="chip" id="drop-badge">--</span>
       </div>
       <div class="note" id="drop-tip">--</div>
-      <div class="note" id="cmp-xchk" style="display:none;"></div>
+      <div class="note" id="cmp-xchk" style="display:none"></div>
       </details>
     </section>
     </div>
@@ -1960,15 +1960,15 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
       <details class="fold hour-fold" id="hour-fold">
         <summary>
           <span class="hh-t"><svg class="ic b" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/></svg>未来 8 小时<span class="badge" id="hour-badge">--</span></span>
-          <span class="hh-mm" style="margin-left:auto;flex:0 0 auto;"><em id="hour-8min"></em></span>
+          <span class="hh-mm" style="margin-left:auto; flex:0 0 auto"><em id="hour-8min"></em></span>
         </summary>
-        <div class="hour-strip" id="hour-strip" style="margin-top:8px;"></div>
+        <div class="hour-strip" id="hour-strip" style="margin-top:8px"></div>
         <div class="note" id="hour-span">--</div>
       </details>
       <div class="hero-hour">
         <details class="fold">
-          <summary><span class="hh-t" style="display:inline-flex;"><svg class="ic o" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 4.2a7.8 7.8 0 0 1 7.8 7.8"/><path d="M12 8.2a3.8 3.8 0 0 1 3.8 3.8"/></svg>多源综合研判 · 取值与分项</span></summary>
-          <div class="fold-body" style="margin-top:8px;">
+          <summary><span class="hh-t" style="display:inline-flex"><svg class="ic o" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 4.2a7.8 7.8 0 0 1 7.8 7.8"/><path d="M12 8.2a3.8 3.8 0 0 1 3.8 3.8"/></svg>多源综合研判 · 取值与分项</span></summary>
+          <div class="fold-body" style="margin-top:8px">
             <div class="note" id="fu-mode">--</div>
             <div class="vfy-grid">
               <div class="vfy-col">
@@ -1995,38 +1995,38 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
 <div class="rain3-wrap">
       <details class="fold rain-fold" id="rain-fold">
         <summary><span class="rf-t">通勤窗口雨量</span><em class="rf-e">mm/h · 只显示不扣温</em></summary>
-        <div id="rain3" style="margin-top:8px;"></div>
+        <div id="rain3" style="margin-top:8px"></div>
         
-        <div id="rain3-today" style="margin-top:6px;">
+        <div id="rain3-today" style="margin-top:6px">
           
-          <div id="morning-rain" style="margin:0 0 8px; padding:7px 9px; border-radius:8px; background:rgba(255,255,255,.035); border:1px dashed rgba(255,255,255,.12);">
-            <div class="note" style="margin:0;"><b style="color:#dbe4ee;">晨雨窗口 05–11 时</b><em style="font-style:normal;opacity:.7;margin-left:6px;">晨雨窗口专用分档</em></div>
-            <div class="note" id="morning-rain-body" style="margin-top:4px;">--</div>
+          <div id="morning-rain" style="margin:0 0 8px; padding:7px 9px; border-radius:8px; background:rgba(255,255,255,.035); border:1px dashed rgba(255,255,255,.12)">
+            <div class="note" style="margin:0"><b style="color:#dbe4ee">晨雨窗口 05–11 时</b><em style="font-style:normal; opacity:.7; margin-left:6px">晨雨窗口专用分档</em></div>
+            <div class="note" id="morning-rain-body" style="margin-top:4px">--</div>
           </div>
   <div class="o4-rain">
           <details class="fold o4-fold" id="rain4-fold">
             <summary><span class="k">今天 08–20 时逐时</span><span class="badge" id="rain4-badge">--</span></summary>
-            <div class="note" id="rain4-sum" style="margin-top:8px;">--</div>
+            <div class="note" id="rain4-sum" style="margin-top:8px">--</div>
             <div id="rain4-grid"></div>
-            <details class="fold" style="margin-top:8px;">
+            <details class="fold" style="margin-top:8px">
               <summary>今日雨情判定与提示（点开）</summary>
-                <div class="note" id="rain4-tmrw" style="margin-top:6px;">--</div>
-                <div class="note wrate" id="rain-up" style="margin-top:7px;"></div>
-                <div class="note wrate" id="adv850" style="margin-top:2px;"></div>
+                <div class="note" id="rain4-tmrw" style="margin-top:6px">--</div>
+                <div class="note wrate" id="rain-up" style="margin-top:7px"></div>
+                <div class="note wrate" id="adv850" style="margin-top:2px"></div>
                 <div class="note" id="rain4-line">--</div>
-                <div class="note wrate" id="rain-rule" style="margin-top:4px;"></div>
+                <div class="note wrate" id="rain-rule" style="margin-top:4px"></div>
             </details>
           </details>
           </div>
         </div>
-        <div class="rain-concl" id="rain-concl-today" style="display:none;"></div>
+        <div class="rain-concl" id="rain-concl-today" style="display:none"></div>
       </details>
       </div>
 
 <section class="card" id="card-dry">
       <details class="fold o4-fold" id="dry-fold">
         <summary><span class="k">晾晒 · 今天</span><span class="badge" id="dry-badge">--</span></summary>
-        <div class="dry-say" id="dry-say" style="margin-top:8px;">--</div>
+        <div class="dry-say" id="dry-say" style="margin-top:8px">--</div>
         <div class="dry-bar" id="dry-bar"></div>
         <div class="dry-tick"><span>08</span><span>12</span><span>16</span><span>20</span></div>
         <div class="note" id="dry-t">--</div>
@@ -2035,7 +2035,7 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
     </section>
 
     
-    <section class="cold-in" id="cold-card" style="display:none;">
+    <section class="cold-in" id="cold-card" style="display:none">
       <div class="card-h">
         <div class="t"><svg class="ic b" viewBox="0 0 24 24"><path d="M12 2.8v18.4"/><path d="M8.2 6.6L12 2.8l3.8 3.8"/><path d="M8.2 17.4L12 21.2l3.8-3.8"/></svg>降温过程 · 未来五天</div>
         <span class="badge" id="cold-badge">--</span>
@@ -2047,8 +2047,8 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
         <div class="ck"><span class="ck-n">锋面最大风</span><span class="ck-v" id="cold-wind">--</span></div>
       </div>
       <div class="cold-band" id="cold-band"></div>
-      <div class="cold-tip" id="cold-tip" style="display:none;"></div>
-      <details class="fold" id="cold-fold" style="display:none;"><summary>谷值清晨穿搭预案</summary><div class="cold-fit" id="cold-fit"></div></details>
+      <div class="cold-tip" id="cold-tip" style="display:none"></div>
+      <details class="fold" id="cold-fold" style="display:none"><summary>谷值清晨穿搭预案</summary><div class="cold-fit" id="cold-fit"></div></details>
       <details class="fold">
         <summary>过程与标准</summary>
         <div class="fold-body cold-why">
@@ -2068,7 +2068,7 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
 
 
 
-    <section class="card" id="idx-card" style="display:none;">
+    <section class="card" id="idx-card" style="display:none">
       <div class="card-h">
         <div class="t"><svg class="ic a" viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.8-8.5 4.8-8.5-4.8 8.5-4.8z"/><path d="M3.5 13.2l8.5 4.8 8.5-4.8"/></svg>穿衣指数<span class="sub">静态参考 · 国标 QX/T 385-2017 · 不参与定档</span></div>
         <span class="badge" id="idx-badge">国标</span>
@@ -2084,7 +2084,7 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
     
     <div class="sec-h">数据与校核</div>
 <div class="sec-lbl" id="sec-lbl-eng">数据与校核 · 核对用，日常可以不看</div>
-    <section class="card" id="nmc-off-card" style="display:none;">
+    <section class="card" id="nmc-off-card" style="display:none">
         <div class="card-h">
           <div class="t"><svg class="ic g" viewBox="0 0 24 24"><path d="M3.5 16.5h17"/><path d="M6.5 16.5V9h11v7.5"/><path d="M9.8 9V6.4h4.4v2.6"/></svg>官方校核 · 中央气象台</div>
           <span class="badge" id="nmc-off-badge">只读</span>
@@ -2099,7 +2099,7 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
       </div>
       <details class="fold">
         <summary>展开各家来源 · 实况与明日</summary>
-        <div class="fold-body" style="padding-top:6px;">
+        <div class="fold-body" style="padding-top:6px">
       <div class="src-legend">实况 · 气温 / 湿度 / 风 / 降水</div>
       <div class="src-grid">
         <div class="src-cell">
@@ -2125,7 +2125,7 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
       </div>
       <div class="src-tomline"><span id="src-tom-sum">明日 --</span><span class="sp" id="src-tom-spread"></span></div>
       <div class="note" id="src-time">--</div>
-      <div class="note devnote" id="dev-note" style="display:none;">离群标记仅代表其数值与当前自洽的多数源差异过大，不代表该源错误。最终裁决交配对档案（biasSettle）长期结算。</div>
+      <div class="note devnote" id="dev-note" style="display:none">离群标记仅代表其数值与当前自洽的多数源差异过大，不代表该源错误。最终裁决交配对档案（biasSettle）长期结算。</div>
       <div class="pl-wrap">
         <div class="pl-h"><span>配对档案 · 明日最低温 vs 当日 4–10 点实测</span><span class="pl-tag" id="pl-note">--</span></div>
         <div id="pl-rows"><div class="pl-row"><span>和风</span><span class="v">n 0</span></div></div>
@@ -2142,7 +2142,7 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
         <summary>展开完整清单</summary>
         <div class="fold-body">
           <div id="ward-panel"></div>
-          <div id="ward-ls-warn" class="ward-warn" style="display:none;"></div>
+          <div class="ward-warn" id="ward-ls-warn" style="display:none"></div>
           <div class="ward-bak">
             <div id="ward-bak-ask"></div>
             <div class="wb-h">衣库与选择备份 <span>换链接打开会读不到上次的本地记录</span></div>
@@ -2156,8 +2156,8 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
               以前导出的衣库单独包，直接往页尾「恢复」里丢也能认。</div>
             <div class="wb-ts">「恢复已删衣件」会清空删除标记，让以前删掉的件重新出现；
               平时不用点，只在你确认删错了才用。</div>
-            <input type="file" id="ward-bak-file" accept=".json,application/json" style="display:none">
-            <textarea id="ward-bak-tx" class="exp-tx" style="display:none" spellcheck="false"></textarea>
+            <input accept=".json,application/json" id="ward-bak-file" type="file" style="display:none">
+            <textarea class="exp-tx" id="ward-bak-tx" spellcheck="false" style="display:none"></textarea>
           </div>
         </div>
       </details>
@@ -2467,18 +2467,18 @@ summary::-moz-list-bullet{list-style:none; content:"";}
 #fit3 .f3-row .f3-b:not(.lo) .f3-t{color:#8fc6ad !important;}
 </style>
         <div class="sk-in">
-          <input type="date" id="sk-date">
-          <input type="number" step="0.1" inputmode="decimal" id="sk-skin" placeholder="袖下皮温 ℃">
-          <input type="number" step="0.1" inputmode="decimal" id="sk-core" placeholder="体温 ℃">
+          <input id="sk-date" type="date">
+          <input id="sk-skin" inputmode="decimal" placeholder="袖下皮温 ℃" step="0.1" type="number">
+          <input id="sk-core" inputmode="decimal" placeholder="体温 ℃" step="0.1" type="number">
           <b class="sk-add" id="sk-submit" onclick="skinAdd()">录入</b>
           <b class="sk-cancel" id="sk-cancel" onclick="skinEditCancel()" style="display:none">取消</b>
         </div>
         <div class="sk-msg" id="sk-msg">填日期、袖下皮温、体温：气温按 08–20 时逐时均值自动取，穿搭按日期从衣库自动关联。同一天再录一次会合并成当日区间，不覆盖。</div>
         <div class="sk-in" id="sk-gh-row" style="margin:-2px 0 6px">
           <b class="sk-add" onclick="skinToGithub()">生成提交页</b>
-          <span style="flex:1 1 auto;font-size:11px;line-height:1.45">点开只是打开提交页，还要在 GitHub 上点 <b style="color:#8fe0b4">Create issue</b> 才真的传上去</span>
+          <span style="flex:1 1 auto; font-size:11px; line-height:1.45">点开只是打开提交页，还要在 GitHub 上点 <b style="color:#8fe0b4">Create issue</b> 才真的传上去</span>
         </div>
-        <div class="fold-body" style="padding-top:0;" id="skin-body">--</div>
+        <div class="fold-body" id="skin-body" style="padding-top:0">--</div>
       </details>
     </section>
 
@@ -2490,18 +2490,18 @@ summary::-moz-list-bullet{list-style:none; content:"";}
       
       <div class="obs4" id="obs4">
         
-        <div id="o4-main" style="display:none;">
+        <div id="o4-main" style="display:none">
         <div class="o4-h">
           <span class="k">六源实况</span>
           <span class="o4-src" id="o4-n">--</span>
           <span class="o4-t" id="o4-t">--</span>
         </div>
-        <div class="o4-prov" id="o4-prov" style="display:none;">--</div>
+        <div class="o4-prov" id="o4-prov" style="display:none">--</div>
         <div class="o4-grid" id="o4-grid">--</div>
-        <div class="o4-delta" id="o4-delta" style="display:none;">--</div>
+        <div class="o4-delta" id="o4-delta" style="display:none">--</div>
         <details class="fold"><summary>分源原始值</summary><div class="o4-tbl" id="o4-tbl">--</div></details>
-        <div class="sv" id="sky-vote" style="display:none;"></div>
-        <div class="sv" id="sky-cal" style="display:none;"></div>
+        <div class="sv" id="sky-vote" style="display:none"></div>
+        <div class="sv" id="sky-cal" style="display:none"></div>
         </div>
         
         
@@ -2512,70 +2512,69 @@ summary::-moz-list-bullet{list-style:none; content:"";}
     
   </div>
 
-  <div class="panel" style="margin-top:16px;">
+  <div class="panel" style="margin-top:16px">
     <details class="fold">
       <summary><svg class="ic m" viewBox="0 0 24 24"><path d="M4 8h8M17 8h3M4 16h5M14 16h6"/><circle cx="14" cy="8" r="2.2"/><circle cx="11" cy="16" r="2.2"/></svg>设置与诊断 · 接口参数 / 档案</summary>
       <div class="fold-body">
-        <button class="mini" style="margin:0 0 8px;" onclick="startApp(true)">强制刷新 · 跳过 3 分钟缓存</button>
+        <button class="mini" onclick="startApp(true)" style="margin:0 0 8px">强制刷新 · 跳过 3 分钟缓存</button>
         <div class="field">
           <label for="location">和风城市（ID 或 经度,纬度）</label>
-          <input type="text" id="location" value="101270101" autocomplete="off">
+          <input autocomplete="off" id="location" type="text" value="101270101">
         </div>
-        <div class="key-mini" id="key-mini" style="display:none;" onclick="keyBoxOpen()">
+        <div class="key-mini" id="key-mini" onclick="keyBoxOpen()" style="display:none">
           <span class="km-k">密钥</span>
           <span class="km-dots" id="key-mini-dots"><i></i><i></i><i></i></span>
           <span class="km-v" id="key-mini-txt">--</span>
           <span class="km-a">修改</span>
         </div>
         <div id="keybox">
-          <div class="field" style="margin-top:9px;">
+          <div class="field" style="margin-top:9px">
             <label for="apiKey">和风 API Key</label>
-            <input type="text" id="apiKey" placeholder="留空则只剩 Open-Meteo 单源" autocomplete="off" spellcheck="false">
+            <input autocomplete="off" id="apiKey" placeholder="留空则只剩 Open-Meteo 单源" spellcheck="false" type="text">
           </div>
-          <div class="field" style="margin-top:9px;">
+          <div class="field" style="margin-top:9px">
             <label for="cyToken">彩云 Token</label>
-            <input type="text" id="cyToken" placeholder="留空则不启用彩云对照位" autocomplete="off" spellcheck="false">
+            <input autocomplete="off" id="cyToken" placeholder="留空则不启用彩云对照位" spellcheck="false" type="text">
           </div>
-          <div class="field" style="margin-top:9px;">
+          <div class="field" style="margin-top:9px">
             <label for="hfKey">华风 Key</label>
-            <input type="text" id="hfKey" placeholder="留空则不启用华风校核源" autocomplete="off" spellcheck="false">
+            <input autocomplete="off" id="hfKey" placeholder="留空则不启用华风校核源" spellcheck="false" type="text">
           </div>
-          <div class="field" style="margin-top:9px;">
+          <div class="field" style="margin-top:9px">
             <label for="ghToken">GitHub 令牌（同步用）</label>
-            <input type="text" id="ghToken" placeholder="只勾 wxhist 仓库 Contents 读写；留空则仍走手动提交页" autocomplete="off" spellcheck="false">
+            <input autocomplete="off" id="ghToken" placeholder="只勾 wxhist 仓库 Contents 读写；留空则仍走手动提交页" spellcheck="false" type="text">
             <div class="gh-exp-row">
               <div class="gh-exp" id="gh-exp-txt">填好令牌后点「检查」核实一次</div>
               <b class="gh-chk" onclick="ghCheckToken()">检查</b>
             </div>
           </div>
-          <div class="key-bad" id="key-bad" style="display:none;"></div>
-          <button class="dbtn ok" style="margin:9px 0 0;" onclick="saveKeys()">保存密钥并刷新</button>
-          <div class="note" style="margin-top:6px;">密钥只存在本机浏览器，不写进文件、不上传。换浏览器或清缓存需重填。</div>
+          <div class="key-bad" id="key-bad" style="display:none"></div>
+          <button class="dbtn ok" onclick="saveKeys()" style="margin:9px 0 0">保存密钥并刷新</button>
+          <div class="note" style="margin-top:6px">密钥只存在本机浏览器，不写进文件、不上传。换浏览器或清缓存需重填。</div>
         </div>
         <div class="drow">
           <span class="dbtn warn" onclick="resetGeo()">清除定位记忆</span>
-          <span class="foot" style="margin:0; opacity:.75;">定位来源：<span id="geo-src-txt">--</span></span>
+          <span class="foot" style="margin:0; opacity:.75">定位来源：<span id="geo-src-txt">--</span></span>
         </div>
         <div class="drow">
           <span class="dbtn ok" id="log-copy-btn" onclick="copyLog()">复制日志</span>
           <span class="dbtn" onclick="runSelfCheck()">自检</span>
         </div>
         <div class="log" id="debug-box" onclick="logSelectAll(event)">--</div>
-        <div class="foot" id="foot" style="margin-top:6px;"></div>
-        <div class="foot" id="bias-signed" style="margin-top:8px;">偏差方向 --</div>
+        <div class="foot" id="foot" style="margin-top:6px"></div>
+        <div class="foot" id="bias-signed" style="margin-top:8px">偏差方向 --</div>
         <div class="drow">
           <span class="dbtn ok" id="exp-bias" onclick="exportBias()">备份全量</span>
           <span class="dbtn" id="imp-file-btn" onclick="document.getElementById('imp-file').click()">恢复·选文件</span>
           <span class="dbtn" onclick="importBiasText()">恢复·粘贴</span>
         </div>
-        <textarea id="imp-tx" class="exp-tx" spellcheck="false" placeholder="把备份 json 全文粘到这里，再点上面的「恢复·粘贴」——WebView 没有文件选择器时走这条路"></textarea>
+        <textarea class="exp-tx" id="imp-tx" placeholder="把备份 json 全文粘到这里，再点上面的「恢复·粘贴」——WebView 没有文件选择器时走这条路" spellcheck="false"></textarea>
         <div class="drow">
           <span class="dbtn" onclick="safeLogRender()">查看安全日志</span>
           <span class="dbtn" onclick="exportSafeLog()">导出</span>
           <span class="dbtn bad" onclick="clearSafeLog()">清空</span>
         </div>
-        <input type="file" id="imp-file" accept=".json,application/json" style="display:none"
-               onchange="importBiasFile(this.files && this.files[0])">
+        <input accept=".json,application/json" id="imp-file" onchange="importBiasFile(this.files && this.files[0])" type="file" style="display:none">
         <div class="foot" id="imp-msg"></div>
       </div>
     </details>
@@ -4507,7 +4506,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_1709';
+var BUILD_VER = '0102_1758';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -23228,21 +23227,20 @@ try{
 }catch(e){ log('首屏预热失败：' + (e && e.message ? e.message : e)); }
 </script>
     
-    <div class="citymask" id="citymask" style="display:none;">
+    <div class="citymask" id="citymask" style="display:none">
       <div class="citybox" id="citybox">
         <div class="cb-h"><span>城市</span><span class="cb-x" onclick="closeCityPick()">关闭</span></div>
         <button class="cb-loc" onclick="locateCity(); closeCityPick();">⌖ 用当前位置重新定位</button>
         <div class="cb-sr">
           <div class="cb-lab">添加城市</div>
-          <input id="cb-q" type="text" placeholder="输城市名，如 长沙 / 乌鲁木齐" autocomplete="off"
-                 oninput="citySearch(this.value)">
+          <input autocomplete="off" id="cb-q" oninput="citySearch(this.value)" placeholder="输城市名，如 长沙 / 乌鲁木齐" type="text">
           <div class="cb-res" id="cb-res"></div>
         </div>
-        <div class="cb-lab" style="margin-top:16px;">已保存</div>
+        <div class="cb-lab" style="margin-top:16px">已保存</div>
         <div class="cb-list" id="cb-list"></div>
       </div>
     </div>
-<b id="toTop" aria-label="回到顶部" onclick="toTopGo()">↑</b>
+<b aria-label="回到顶部" id="toTop" onclick="toTopGo()">↑</b>
 <script>
 
 function toTopGo(){
@@ -23269,8 +23267,8 @@ function toTopGo(){
 </script>
 
 <div id="hp-mask"></div>
-<div id="hp-sheet" role="dialog" aria-modal="true" aria-labelledby="hp-t">
-  <div class="hd"><span id="hp-t">说明</span><button type="button" id="hp-x">关闭</button></div>
+<div aria-labelledby="hp-t" aria-modal="true" id="hp-sheet" role="dialog">
+  <div class="hd"><span id="hp-t">说明</span><button id="hp-x" type="button">关闭</button></div>
   <div id="hp-b"></div>
 </div>
 
@@ -23835,6 +23833,147 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
     }catch(e){ try{ console.warn('more-data failed', e); }catch(_){} }
   }
   if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+<style>
+/* ===== IA Rework · 四块重绘（今明双卡摘要 / 对照表 / 六格 / 结论条） =====
+   依据 390px 实测：今日 hero 589 + 明日 777 = 1366 > 880，差 486px；
+   上下堆叠无法「今明并列同看」，故首屏改两列各约 200px 高摘要卡，点开才展开完整六层。
+   放在文件末尾以保留原业务代码行号，便于静态回归逐条对证。 */
+#result{position:relative;}
+.ia-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px;}
+.ia-card{position:relative;min-width:0;min-height:196px;border-radius:14px;overflow:hidden;cursor:pointer;
+  background:linear-gradient(180deg,rgba(52,211,153,.16),rgba(52,211,153,.055) 65%,rgba(16,26,24,.92));
+  border:1px solid rgba(52,211,153,.34);}
+.ia-card.open{grid-column:1/-1;min-height:0;cursor:default;}
+.ia-head{display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:10px 12px 4px;font-size:11px;color:#9fd8bd;letter-spacing:.03em;}
+.ia-go{font-size:11px;color:#7ee0b0;flex:none;}
+.ia-brief{padding:6px 12px 14px;}
+.ia-band{display:inline-block;font-size:11px;font-weight:600;color:#c8f2dd;line-height:1.5;
+  border:1px dashed rgba(52,211,153,.6);border-radius:6px;padding:1px 6px;}
+.ia-num{margin:10px 0 4px;font-size:24px;font-weight:750;letter-spacing:-.03em;line-height:1.15;
+  overflow-wrap:anywhere;color:#e8faf1;font-variant-numeric:tabular-nums;}
+.ia-line{font-size:11px;line-height:1.5;color:#a9d5c1;overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.ia-full{display:none;padding:0 10px 10px;}
+.ia-card.open .ia-brief,.ia-card.open .ia-go{display:none;}
+.ia-card.open .ia-full{display:block;}
+/* 展开其一，另一张压成一行横向摘要：消除半行空白且保持今明同看 */
+.ia-duo.has-open .ia-card:not(.open){grid-column:1/-1;min-height:0;}
+.ia-duo.has-open .ia-card:not(.open) .ia-brief{display:flex;align-items:center;gap:10px;padding:0 12px 10px;}
+.ia-duo.has-open .ia-card:not(.open) .ia-num{margin:0;font-size:18px;}
+.ia-duo.has-open .ia-card:not(.open) .ia-line{margin-left:auto;}
+.ia-card.open .ia-full .card{background:transparent!important;border:0!important;
+  box-shadow:none!important;margin:0!important;padding:0!important;}
+
+/* 绿底贯穿：明日卡与今明对照卡同绿，内层实心深灰透明化 */
+#card-tom.card,#fit3.fit3{
+  background:linear-gradient(180deg,rgba(52,211,153,.16),rgba(52,211,153,.055) 65%,rgba(16,26,24,.92))!important;
+  border:1px solid rgba(52,211,153,.34)!important;}
+#card-tom .tom-env,#card-tom .ta-row,#card-tom .of-item,#card-tom .fold > summary,
+#fit3 .f3-hbox,#fit3 .f3-concl{background:transparent!important;border-color:rgba(52,211,153,.18)!important;}
+#card-tom .ta-hero{background:rgba(52,211,153,.10)!important;
+  border:1px solid rgba(52,211,153,.32)!important;border-left:2px solid rgba(52,211,153,.6)!important;}
+
+/* 对照表按列分色：出门列绿、保守列蓝；带 id 选择器排除 .lo 防覆盖 */
+#fit3 .f3-row .f3-b:not(.lo){background:rgba(52,211,153,.13)!important;
+  border:1px solid rgba(52,211,153,.40)!important;color:#d3f7e4!important;}
+#fit3 .f3-row .f3-b.lo{background:rgba(90,162,255,.10)!important;
+  border:1px solid rgba(90,162,255,.34)!important;color:#b6d4ff!important;}
+
+/* 明日六格等高对齐、名称两行截断 */
+#tom-audit .ta-row{min-height:50px!important;align-items:center!important;}
+#card-tom .ta-row .ta-n{display:-webkit-box!important;-webkit-line-clamp:2!important;
+  -webkit-box-orient:vertical!important;overflow:hidden!important;max-height:2.8em!important;}
+
+/* 结论条压小档名 + 档位配色 + 虚线框 */
+#verdict-bar{margin:0 0 10px!important;padding:6px 0!important;}
+#verdict-bar b:first-of-type,#today-fit-band{font-size:12px!important;font-weight:600!important;
+  padding:1px 7px!important;border:1px dashed rgba(143,192,255,.5)!important;border-radius:6px!important;}
+#verdict-bar b:last-of-type{font-size:13px!important;}
+#verdict-bar b.vb-han{color:#a8c8ff!important;border-color:rgba(168,200,255,.5)!important;}
+#verdict-bar b.vb-cold{color:#a8c8ff!important;border-color:rgba(168,200,255,.45)!important;}
+#verdict-bar b.vb-cool{color:#9fd3c7!important;border-color:rgba(159,211,199,.45)!important;}
+#verdict-bar b.vb-micro{color:#a8d8a8!important;border-color:rgba(168,216,168,.4)!important;}
+#verdict-bar b.vb-comfort{color:#9fe3c3!important;border-color:rgba(159,227,195,.4)!important;}
+#verdict-bar b.vb-warm{color:#ffc48a!important;border-color:rgba(255,196,138,.45)!important;}
+
+/* 修正层 1758：双卡垂直居中填空白 + 数字时点标签 */
+.ia-card{display:flex!important;flex-direction:column!important;}
+.ia-head{flex:none!important;}
+.ia-full{flex:none!important;}
+.ia-card:not(.open) .ia-brief{flex:1!important;display:flex!important;flex-direction:column!important;
+  justify-content:center!important;}
+.ia-when{font-size:11px!important;font-weight:500!important;color:#7fb59f!important;
+  margin-left:5px!important;letter-spacing:0!important;vertical-align:2px!important;}
+</style>
+<script>
+/* IA Rework 展示层：两张约 200px 高摘要卡并列，点开才看完整六层；不改任何业务变量 */
+(function(){
+  var result=document.getElementById('result'); if(!result) return;
+  var today=document.getElementById('card-today'), tom=document.getElementById('card-tom');
+  var vb=document.getElementById('verdict-bar'), warn=document.getElementById('top-alert');
+  if(!today||!tom) return;
+  function el(t,c,txt){var n=document.createElement(t);if(c)n.className=c;if(txt!=null)n.textContent=txt;return n;}
+  var duo=el('div','ia-duo'); duo.id='ia-duo';
+  function card(title,key){
+    var c=el('div','ia-card'); c.setAttribute('data-ia',key);
+    var h=el('div','ia-head'), go=el('span','ia-go','展开 ›');
+    h.appendChild(el('span','',title)); h.appendChild(go);
+    var br=el('div','ia-brief');
+    var band=el('span','ia-band','--'), num=el('div','ia-num','--'), line=el('div','ia-line','--');
+    br.appendChild(band); br.appendChild(num); br.appendChild(line);
+    var full=el('div','ia-full');
+    c.appendChild(h); c.appendChild(br); c.appendChild(full);
+    c.addEventListener('click',function(){
+      var open=c.classList.contains('open');
+      var all=duo.querySelectorAll('.ia-card');
+      for(var i=0;i<all.length;i++){all[i].classList.remove('open');all[i].querySelector('.ia-go').textContent='展开 ›';}
+      duo.classList.toggle('has-open',!open);
+      if(!open){c.classList.add('open');go.textContent='收起 ‹';}
+    });
+    return {el:c,go:go,band:band,num:num,line:line,full:full};
+  }
+  var ct=card('今日穿搭','today'), cm=card('明日穿什么','tom');
+  duo.appendChild(ct.el); duo.appendChild(cm.el);
+  result.insertBefore(duo, (warn && warn.parentNode===result) ? warn.nextSibling : result.firstChild);
+  ct.full.appendChild(today); cm.full.appendChild(tom);
+  if(warn) result.insertBefore(warn, duo);
+  if(vb) result.insertBefore(vb, duo.nextSibling);
+  function zipInfo(){
+    var ids=['lower-tom-wrap','fit-note','tom-rule'];
+    for(var i=0;i<ids.length;i++){
+      var n=document.getElementById(ids[i]);
+      var m=n ? String(n.textContent||'').match(/拉链\s*(全开|1\/2|1\/3)/) : null;
+      if(m) return '拉链 '+m[1];
+    }
+    return '路上只动拉链';
+  }
+  function firstTemp(s){
+    var m=String(s||'').match(/(≥)?\s*(-?\d+(?:\.\d+)?)\s*℃/);
+    return m ? (m[1]||'')+m[2]+'℃' : '--';
+  }
+  function bandText(s){
+    var m=String(s||'').match(/^(.+?档)/);
+    return m ? m[1] : (String(s||'').trim() || '--');
+  }
+  function sync(){
+    var tb=document.getElementById('today-fit-band'), rf=document.getElementById('ride-feel');
+    var ti=document.getElementById('today-fit-items'), tm=document.getElementById('tom-band');
+    var tr=document.getElementById('tom-ride'), ta=document.getElementById('tom-audit');
+    ct.band.textContent=bandText(tb?tb.textContent:'');
+    ct.num.innerHTML=firstTemp(rf?rf.textContent:'')+'<small class="ia-when">此刻</small>';
+    var n=ti?ti.querySelectorAll('.of-item').length:0;
+    ct.line.textContent=(n?(n+' 层已定 · '):'')+zipInfo();
+    cm.band.textContent=bandText(tm?tm.textContent:'');
+    cm.num.innerHTML=firstTemp(tr?tr.textContent:'')+'<small class="ia-when">明早出发</small>';
+    var m=ta?ta.querySelectorAll('.ta-row').length:0;
+    cm.line.textContent=(m?(m+' 层已定 · '):'')+zipInfo();
+  }
+  sync();
+  var mo=new MutationObserver(function(){mo.disconnect();sync();mo.observe(result,{subtree:true,childList:true,characterData:true});});
+  mo.observe(result,{subtree:true,childList:true,characterData:true});
 })();
 </script>
 </body>
