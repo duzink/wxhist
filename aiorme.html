@@ -4530,7 +4530,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0103_0216';
+var BUILD_VER = '0103_0311';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -7382,6 +7382,7 @@ function startApp(force){
   window.__arcFilled = false; window.__arcLabel = '';   
   window.__arcNowFilled = false;   
   window.__arcNowHSrc = ''; window.__arcNowWSrc = '';
+  window.__qwAlerts = null;
   window.__metArcLogged = 0;
   window.__qhPending = true;      
   __noKeyWarned = {};              
@@ -7495,9 +7496,11 @@ function startApp(force){
   /* 和风预警：旁路发起，不进 allSettled 数组（避免打乱 res 索引），晚到就重渲染一次预警区 */
   (key ? timedNet('和风预警', qh1Alert(loc, key, REQ_TIMEOUT))
        : Promise.resolve(null)).then(function(v){
+    if(frameStale(roundGen)) return;
     window.__qwAlerts = (v && Array.isArray(v.alerts)) ? v.alerts : [];
     try{ renderOfficialAlert(lastCy); }catch(e0){}
   }, function(e1){
+    if(frameStale(roundGen)) return;
     window.__qwAlerts = [];
     try{ renderOfficialAlert(lastCy); }catch(e2){}
   });
@@ -18962,7 +18965,7 @@ function renderVerdict(){
   if(!b || b === '--'){ vb.style.display = 'none'; return; }
   b = b.split(/[·<（(]/)[0].trim();
   if(!b){ vb.style.display = 'none'; return; }
-  var f = (window.LAST_TODAY && window.LAST_TODAY.s) ? window.LAST_TODAY.s.feels : NaN;
+  var f = (window.LAST_TODAY && window.LAST_TODAY.s) ? window.LAST_TODAY.s.staticFeel : NaN;
   var lb = $('livebar');
   var rm = lb ? lb.textContent.match(/降水\s*([0-9]{2}:[0-9]{2})\s*[-–~]\s*([0-9]{2}:[0-9]{2})/) : null;
   var _bk = /严寒/.test(b) ? 'han' : /^冷/.test(b) ? 'cold' : /^凉/.test(b) ? 'cool'
