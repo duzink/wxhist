@@ -23,7 +23,7 @@
     --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.11);
     --text:#e8ebef; --dim:#a2a9b2; --mute:#6f777f;
     --fg:#e8ebef;   
-    --green:#76968a; --blue:#5aa2ff; --amber:#ffc257; --red:#ff6f61;
+    --green:#3ad29b; --blue:#5aa2ff; --amber:#ffc257; --red:#ff6f61;
   }
   *{box-sizing:border-box;}
   
@@ -1670,7 +1670,7 @@ html,body{overflow-anchor:none;scroll-behavior:auto;}
   --lh-hero:1.06; --lh-title:1.25; --lh-body:1.45; --lh-sub:1.35; --lh-micro:1.32;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
   --r-s:6px; --r-m:10px; --r-l:14px; --r-f:999px;
-  --card-2:#1c2027; --warm:#ffb066; --cool:#5aa2ff; --ok:#76968a; --alert:#ff6f61;
+  --card-2:#1c2027; --warm:#ffb066; --cool:#5aa2ff; --ok:#3ad29b; --alert:#ff6f61;
   --tabnum:tabular-nums;
 }
 /* —— 首屏决策区：结论条 ================================================= */
@@ -2261,8 +2261,8 @@ footer, .foot, #self-check{ font-size:var(--fs-nano); color:var(--mute); line-he
 /* 3. 今日穿搭主卡 */
 #card-today.today-fit{margin:16px 0 12px !important; padding:12px 13px !important;
   border-radius:16px !important; border-top:0 !important;
-  background:linear-gradient(180deg, rgba(118,150,130,.065), rgba(20,24,31,.9)) !important;
-  border:1px solid rgba(118,150,130,.22) !important;
+  background:linear-gradient(180deg, rgba(52,211,153,.065), rgba(20,24,31,.9)) !important;
+  border:1px solid rgba(52,211,153,.22) !important;
   box-shadow:0 12px 28px -20px rgba(0,0,0,.85) !important;}
 .today-fit-h .k, .today-fit-h .kn, .today-fit-h .fit-band{font-size:12px !important;}
 
@@ -2431,12 +2431,12 @@ summary::-moz-list-bullet{list-style:none; content:"";}
 #tom-audit .ta-row .ta-k{line-height:1.35 !important;}
 
 /* 明日穿搭沿用今日绿色 */
-#card-tom.card{background:linear-gradient(180deg, rgba(118,150,130,.075) 0%, rgba(118,150,130,.032) 58%, rgba(20,24,31,.90) 100%) !important;border:1px solid rgba(118,150,130,.22) !important;border-radius:16px !important;box-shadow:0 12px 28px -20px rgba(0,0,0,.85) !important;}
+#card-tom.card{background:linear-gradient(180deg, rgba(52,211,153,.075) 0%, rgba(52,211,153,.032) 58%, rgba(20,24,31,.90) 100%) !important;border:1px solid rgba(52,211,153,.22) !important;border-radius:16px !important;box-shadow:0 12px 28px -20px rgba(0,0,0,.85) !important;}
 
 /* 明日穿搭：内层块透出绿底，整卡与今日同构 */
 #card-tom .tom-env{background:rgba(255,255,255,.03) !important; border:1px solid rgba(255,255,255,.075) !important;}
 #card-tom .tom-env .kv-top + .kv-top{border-top:1px solid rgba(255,255,255,.05) !important;}
-#card-tom .ta-hero{background:rgba(118,150,130,.10) !important; border:1px solid rgba(52,211,153,.32) !important; border-left:2px solid rgba(52,211,153,.6) !important;}
+#card-tom .ta-hero{background:rgba(52,211,153,.10) !important; border:1px solid rgba(52,211,153,.32) !important; border-left:2px solid rgba(52,211,153,.6) !important;}
 #card-tom .ta-hero .ta-h1{color:#c8f2dd !important;}
 #card-tom .ta-hero.bad{background:rgba(255,80,60,.10) !important; border-color:rgba(255,110,90,.34) !important;}
 #card-tom .ta-hero.cap{background:rgba(255,170,60,.08) !important; border-color:rgba(255,190,90,.30) !important;}
@@ -2450,19 +2450,19 @@ summary::-moz-list-bullet{list-style:none; content:"";}
   -webkit-box-orient:vertical !important;overflow:hidden !important;max-height:2.7em !important;}
 
 /* 2. 今明对照卡沿用同款绿 */
-#fit3.fit3{background:linear-gradient(180deg, rgba(118,150,130,.075) 0%, rgba(118,150,130,.032) 58%, rgba(20,24,31,.90) 100%) !important;
-  border:1px solid rgba(118,150,130,.22) !important;border-radius:16px !important;
+#fit3.fit3{background:linear-gradient(180deg, rgba(52,211,153,.075) 0%, rgba(52,211,153,.032) 58%, rgba(20,24,31,.90) 100%) !important;
+  border:1px solid rgba(52,211,153,.22) !important;border-radius:16px !important;
   box-shadow:0 12px 28px -20px rgba(0,0,0,.85) !important;}
 #fit3 .f3-head span{color:#9fd8bd !important;}
-#fit3 .f3-concl{background:rgba(118,150,130,.09) !important;border:1px solid rgba(52,211,153,.30) !important;}
-#fit3 .f3-hbox{border-color:rgba(118,150,130,.22) !important;}
+#fit3 .f3-concl{background:rgba(52,211,153,.09) !important;border:1px solid rgba(52,211,153,.30) !important;}
+#fit3 .f3-hbox{border-color:rgba(52,211,153,.22) !important;}
 
 /* 3. 更多数据总入口 */
 #more-data > .fold-body{padding:2px 0 0 !important;background:transparent !important;border:0 !important;}
 #more-data > .fold-body > details.fold{margin-top:7px !important;}
 
 /* 今明对照：出门列转绿、保守列保持蓝，两列靠色分开 */
-#fit3 .f3-row .f3-b:not(.lo){background:rgba(118,150,130,.10) !important;
+#fit3 .f3-row .f3-b:not(.lo){background:rgba(52,211,153,.10) !important;
   border:1px solid rgba(52,211,153,.34) !important;color:#c8f2dd !important;}
 #fit3 .f3-row .f3-b:not(.lo) .f3-t{color:#8fc6ad !important;}
 </style>
@@ -4506,7 +4506,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_2241';
+var BUILD_VER = '0102_2229';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -23818,7 +23818,7 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 #result{position:relative;}
 .ia-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px;}
 .ia-card{position:relative;min-width:0;min-height:196px;border-radius:14px;overflow:hidden;cursor:pointer;
-  background:linear-gradient(180deg,rgba(118,150,130,.16),rgba(118,150,130,.055) 65%,rgba(16,26,24,.92));
+  background:linear-gradient(180deg,rgba(52,211,153,.16),rgba(52,211,153,.055) 65%,rgba(16,26,24,.92));
   border:1px solid rgba(52,211,153,.34);}
 .ia-card.open{grid-column:1/-1;min-height:0;cursor:default;}
 .ia-head{display:flex;align-items:center;justify-content:space-between;gap:6px;
@@ -23844,25 +23844,25 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 
 /* 绿底贯穿：明日展开卡（内容多，用淡档）+ 今明对照卡（与双卡摘要同档 .16，避免黑底夹在两绿卡之间断裂） */
 #card-tom.card{
-  background:linear-gradient(180deg,rgba(118,150,130,.07),rgba(118,150,130,.026) 65%,rgba(24,30,38,.945))!important;
-  border:1px solid rgba(118,150,130,.24)!important;}
+  background:linear-gradient(180deg,rgba(52,211,153,.07),rgba(52,211,153,.026) 65%,rgba(24,30,38,.945))!important;
+  border:1px solid rgba(52,211,153,.24)!important;}
 #fit3.fit3{
-  background:linear-gradient(180deg,rgba(118,150,130,.16),rgba(118,150,130,.055) 65%,rgba(16,26,24,.92))!important;
+  background:linear-gradient(180deg,rgba(52,211,153,.16),rgba(52,211,153,.055) 65%,rgba(16,26,24,.92))!important;
   border:1px solid rgba(52,211,153,.34)!important;}
-#fit3 .f3-concl{background:rgba(118,150,130,.11)!important;border-color:rgba(52,211,153,.30)!important;}
-#fit3 .f3-hbox{border-color:rgba(118,150,130,.24)!important;}
+#fit3 .f3-concl{background:rgba(52,211,153,.11)!important;border-color:rgba(52,211,153,.30)!important;}
+#fit3 .f3-hbox{border-color:rgba(52,211,153,.24)!important;}
 /* 明日卡「依据」层内的 chip 原是 --card2 实心深灰，点开可见，按全绿口径改绿调 */
-#card-tom .cf{background:rgba(118,150,130,.08)!important;border-color:rgba(118,150,130,.20)!important;}
-#card-tom #tom-why.cor-chips{background:transparent!important;border-color:rgba(118,150,130,.14)!important;}
+#card-tom .cf{background:rgba(52,211,153,.08)!important;border-color:rgba(52,211,153,.20)!important;}
+#card-tom #tom-why.cor-chips{background:transparent!important;border-color:rgba(52,211,153,.14)!important;}
 #card-tom .cor-chips .fx{border-left-color:rgba(52,211,153,.35)!important;}
 #card-tom .cor-chips details.fix-fold>summary{color:#9fd8bd!important;}
 #card-tom .tom-env,#card-tom .ta-row,#card-tom .of-item,#card-tom .fold > summary,
-#fit3 .f3-hbox,#fit3 .f3-concl{background:transparent!important;border-color:rgba(118,150,130,.18)!important;}
-#card-tom .ta-hero{background:rgba(118,150,130,.10)!important;
+#fit3 .f3-hbox,#fit3 .f3-concl{background:transparent!important;border-color:rgba(52,211,153,.18)!important;}
+#card-tom .ta-hero{background:rgba(52,211,153,.10)!important;
   border:1px solid rgba(52,211,153,.32)!important;border-left:2px solid rgba(52,211,153,.6)!important;}
 
 /* 对照表按列分色：出门列绿、保守列蓝；带 id 选择器排除 .lo 防覆盖 */
-#fit3 .f3-row .f3-b:not(.lo){background:rgba(118,150,130,.13)!important;
+#fit3 .f3-row .f3-b:not(.lo){background:rgba(52,211,153,.13)!important;
   border:1px solid rgba(52,211,153,.40)!important;color:#d3f7e4!important;}
 #fit3 .f3-row .f3-b.lo{background:rgba(90,162,255,.10)!important;
   border:1px solid rgba(90,162,255,.34)!important;color:#b6d4ff!important;}
@@ -23918,12 +23918,12 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 .ia-extra{font-size:12px!important;font-weight:600!important;color:#9fd9bd!important;
   line-height:1.3!important;letter-spacing:0!important;}
 /* ③ 展开后明日卡回暗绿：.16 档退回原 1709 的 .075/.03 */
-.ia-card.open #card-tom.card{background:linear-gradient(180deg,rgba(118,150,130,.056),
-  rgba(118,150,130,.047) 100%)!important;
-  border-color:rgba(118,150,130,.20)!important;}
+.ia-card.open #card-tom.card{background:linear-gradient(180deg,rgba(52,211,153,.056),
+  rgba(52,211,153,.047) 100%)!important;
+  border-color:rgba(52,211,153,.20)!important;}
 .ia-card.open #card-tom .tom-env,.ia-card.open #card-tom .ta-row,
 .ia-card.open #card-tom .of-item,.ia-card.open #card-tom .fold>summary{
-  border-color:rgba(118,150,130,.14)!important;}
+  border-color:rgba(52,211,153,.14)!important;}
 /* ④ 展开后正文加粗：衣名 400→500 并微增字号；键值行 400→600 */
 .ia-card.open #card-tom .ta-n{font-size:13px!important;font-weight:500!important;}
 .ia-card.open #card-tom .kv-top,.ia-card.open #card-tom .kv-top .v{font-weight:600!important;}
@@ -23955,8 +23955,8 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
   flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;}
 .ia-duo.has-open .ia-card:not(.open) .ia-when{display:none!important;}
 /* 图一：明日卡头部与下方色差（原渐变上亮下暗）+ 问号再内缩 */
-#card-tom.card{background:linear-gradient(180deg,rgba(118,150,130,.058),
-  rgba(118,150,130,.046) 100%)!important;border-color:rgba(118,150,130,.20)!important;}
+#card-tom.card{background:linear-gradient(180deg,rgba(52,211,153,.058),
+  rgba(52,211,153,.046) 100%)!important;border-color:rgba(52,211,153,.20)!important;}
 #card-tom .card-h{padding:4px 13px 8px 0!important;}
 .ia-card.open .ia-full{padding:10px!important;}
 .ia-card.open #card-tom.card{border-radius:14px!important;}
@@ -24048,23 +24048,23 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 <style>
 /* aiorme CSS1 视觉落地：消除双摘要与今明对照之间的黑底夹心，绿档贯通；仅改背景与边框，不动几何/字号/JS */
 #result > #livebar{
-  background:linear-gradient(rgba(118,150,130,.11), rgba(118,150,130,.04) 65%, rgba(16,26,24,.92))!important;
+  background:linear-gradient(rgba(52,211,153,.11), rgba(52,211,153,.04) 65%, rgba(16,26,24,.92))!important;
   border-color:rgba(52,211,153,.28)!important;
 }
 #result > section.card.hero{
-  background:linear-gradient(rgba(118,150,130,.16), rgba(118,150,130,.055) 65%, rgba(16,26,24,.92))!important;
+  background:linear-gradient(rgba(52,211,153,.16), rgba(52,211,153,.055) 65%, rgba(16,26,24,.92))!important;
   border-color:rgba(52,211,153,.34)!important;
 }
 #result > section.card.hero .duo-sum.inhero{
-  background:linear-gradient(rgba(118,150,130,.07), rgba(118,150,130,.028))!important;
-  border-color:rgba(118,150,130,.22)!important;
+  background:linear-gradient(rgba(52,211,153,.07), rgba(52,211,153,.028))!important;
+  border-color:rgba(52,211,153,.22)!important;
 }
 </style>
 
 <style>
 /* aiorme CSS2 视觉落地：结论条淡绿渐变 + 圆角 + 左右内边距，消除最后一处绿断裂；不动几何/上下内边距/JS/子元素 */
 #verdict-bar{
-  background:linear-gradient(rgba(118,150,130,.11), rgba(118,150,130,.04) 65%, rgba(16,26,24,.92))!important;
+  background:linear-gradient(rgba(52,211,153,.11), rgba(52,211,153,.04) 65%, rgba(16,26,24,.92))!important;
   border-radius:12px!important;
   padding-left:12px!important;
   padding-right:12px!important;
