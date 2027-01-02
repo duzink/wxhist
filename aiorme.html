@@ -2877,9 +2877,9 @@ function degNow(){
 function degReasonNow(){
   if(!degNow()) return '';
   var onlyNoKey = true;
-  if(SRC_FAIL.qw.now || SRC_FAIL.qw.day){ if(keyGet('hf')) onlyNoKey = false; }
-  if(SRC_FAIL.cy.main){ if(keyGet('cy')) onlyNoKey = false; }
-  if(SRC_FAIL.hf.main){ if(keyGet('wcn')) onlyNoKey = false; }
+  if(SRC_FAIL.qw.now || SRC_FAIL.qw.day){ if(effKey('hf')) onlyNoKey = false; }
+  if(SRC_FAIL.cy.main){ if(effKey('cy')) onlyNoKey = false; }
+  if(SRC_FAIL.hf.main){ if(effKey('wcn')) onlyNoKey = false; }
   if(onlyNoKey) return 'skip';
   var hfQuota = SRC_FAIL.hf.main && /用尽|限流/.test(SRC_FAIL.hf.reason || '');
   if(SRC_FAIL.hf.main && !hfQuota) return 'fail';
@@ -3643,7 +3643,10 @@ function loadCaiyun(gen, url){
       if(typeof gen === 'number' && frameStale(gen)){ settle('跨帧作废'); return; }
       var sc = document.createElement('script');
       sc.src = url + (tries ? (url.indexOf('?') >= 0 ? '&' : '?') + '_r=' + tries : '');
-      sc.onload  = function(){  };
+      sc.onload  = function(){
+        try{ sc.src = ''; }catch(e){}
+        try{ sc.parentNode && sc.parentNode.removeChild(sc); }catch(e){}
+      };
       sc.onerror = function(){
         try{ sc.parentNode && sc.parentNode.removeChild(sc); }catch(e){}
         if(tries < 1){
@@ -4504,7 +4507,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_1658';
+var BUILD_VER = '0102_1709';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -5652,6 +5655,13 @@ function geoReverse(lat, lon){
 
 
 function keyGet(k){ try{ return (localStorage.getItem('aiorme.key.' + k) || '').trim(); }catch(e){ return ''; } }
+function effKey(k){
+  if(window.__effKeyStub) return 'stub';
+  var ids = { hf:'apiKey', cy:'cyToken', wcn:'hfKey' };
+  var el = $(ids[k] || '');
+  var v = el ? (el.value || '').trim() : '';
+  return v || keyGet(k);
+}
 function keySet(k, v){ try{ localStorage.setItem('aiorme.key.' + k, (v || '').trim()); }catch(e){} }
 
 
@@ -6291,8 +6301,7 @@ function qh1Get(kind, loc, key, timeout){
   });
 }
 function cyTokenNow(){
-  var el = $('cyToken');
-  return el ? (el.value || '').trim() : keyGet('cy');
+  return effKey('cy');
 }
 function loadKeysFromStore(){
   var m = [['apiKey','hf'], ['cyToken','cy'], ['hfKey','wcn'], ['ghToken','gh']];
@@ -6300,14 +6309,14 @@ function loadKeysFromStore(){
     var el = $(m[i][0]);
     if(el) el.value = keyGet(m[i][1]);
   }
-  HF_KEY = keyGet('wcn');
+  HF_KEY = effKey('wcn');
 }
 function saveKeys(){
   keySet('hf',  $('apiKey')  ? $('apiKey').value  : '');
   keySet('cy',  $('cyToken') ? $('cyToken').value : '');
   keySet('wcn', $('hfKey')   ? $('hfKey').value   : '');
   keySet('gh',  $('ghToken') ? $('ghToken').value : '');
-  HF_KEY = keyGet('wcn');
+  HF_KEY = effKey('wcn');
   try{ ghBtnSync(); }catch(e0){}
   try{ ghExpRender(); }catch(e00){}
   window.__keyBad = 0;                 
@@ -7261,7 +7270,7 @@ function startApp(force){
   window.__hfRetryN = 0;
   if(window.__hfRetryT){ clearTimeout(window.__hfRetryT); window.__hfRetryT = null; }
 
-  var key = $('apiKey').value.trim();
+  var key = effKey('hf');
   var loc = $('location').value.trim() || GEO.qwLoc;
 
   
@@ -15036,6 +15045,7 @@ function runSelfCheckInner(){
 
   t('degReason：华风纯配额 + 逐时单独失败 记 quota，不记 fail', (function(){
     var oF = SRC_FAIL, ok = false;
+    var _oStub = window.__effKeyStub; window.__effKeyStub = true;
     try{
       SRC_FAIL = { qw:{now:0,day:0,hour:0}, cy:{main:0}, hf:{main:1, reason:'今日配额用尽'}, om:{}, nmc:{}, met:{} };
       var a = degReasonNow();                       
@@ -15048,6 +15058,7 @@ function runSelfCheckInner(){
       ok = (a === 'quota') && (b === 'quota') && (c === 'fail') && (d === 'fail');
     }catch(e){ ok = false; }
     SRC_FAIL = oF;
+    window.__effKeyStub = _oStub;
     return ok;
   })());
 
@@ -23061,6 +23072,7 @@ function anySrcFail(){
       t = null;
       try{
         if(busy) return;                                  
+        if(!hasKey()){ log('网络恢复：未配置密钥，跳过自动补拉'); return; }
         var ago = (lastPayload && lastPayload.ts) ? (Date.now() - lastPayload.ts) : 1e9;
         var bad = false;
         try{ bad = anySrcFail(); }catch(e){}
@@ -23110,7 +23122,7 @@ try{ staleMark(); setTimeout(staleMark, 8000); setTimeout(staleMark, 20000); set
 
 (function(){
   function hasKey(){
-    try{ return !!(keyGet('hf') || keyGet('wcn') || keyGet('cy')); }catch(e){ return false; }
+    try{ return !!(effKey('hf') || effKey('wcn') || effKey('cy')); }catch(e){ return false; }
   }
   function agoMs(){
     try{ return (lastPayload && lastPayload.ts) ? (Date.now() - lastPayload.ts) : 1e9; }
