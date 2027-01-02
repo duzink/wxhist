@@ -2432,6 +2432,15 @@ summary::-moz-list-bullet{list-style:none; content:"";}
 
 /* 明日穿搭沿用今日绿色 */
 #card-tom.card{background:linear-gradient(180deg, rgba(52,211,153,.065), rgba(20,24,31,.9)) !important;border:1px solid rgba(52,211,153,.22) !important;border-radius:16px !important;box-shadow:0 12px 28px -20px rgba(0,0,0,.85) !important;}
+
+/* 明日穿搭：内层块透出绿底，整卡与今日同构 */
+#card-tom .tom-env{background:rgba(255,255,255,.03) !important; border:1px solid rgba(255,255,255,.075) !important;}
+#card-tom .tom-env .kv-top + .kv-top{border-top:1px solid rgba(255,255,255,.05) !important;}
+#card-tom .ta-hero{background:rgba(52,211,153,.055) !important; border:1px solid rgba(52,211,153,.22) !important; border-left:2px solid rgba(52,211,153,.5) !important;}
+#card-tom .ta-hero .ta-h1{color:#c8f2dd !important;}
+#card-tom .ta-hero.bad{background:rgba(255,80,60,.10) !important; border-color:rgba(255,110,90,.34) !important;}
+#card-tom .ta-hero.cap{background:rgba(255,170,60,.08) !important; border-color:rgba(255,190,90,.30) !important;}
+#card-tom .fold > summary{background:rgba(255,255,255,.03) !important; border:1px solid rgba(255,255,255,.075) !important;}
 </style>
         <div class="sk-in">
           <input type="date" id="sk-date">
@@ -4466,7 +4475,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_1138';
+var BUILD_VER = '0102_1235';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
