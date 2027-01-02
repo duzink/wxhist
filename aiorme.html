@@ -2374,7 +2374,7 @@ summary::-moz-list-bullet{list-style:none; content:"";}
 #card-tom .ta-grp{display:grid !important; grid-template-columns:1fr 1fr !important;
   gap:6px !important; margin-top:10px !important;}
 #card-tom .ta-gt{grid-column:1/-1 !important; margin-bottom:1px !important;}
-#card-tom .ta-grp.loner{display:grid !important; grid-template-columns:1fr 1fr !important;}
+#card-tom .ta-grp.loner{display:contents !important;}
 
 #card-tom .ta-row{position:relative !important; display:flex !important;
   flex-direction:column !important; align-items:flex-start !important;
@@ -2397,6 +2397,19 @@ summary::-moz-list-bullet{list-style:none; content:"";}
 #card-tom .ta-row .ta-act{flex:0 0 auto !important; width:100% !important; margin-top:2px !important;}
 #card-tom .ta-row .ta-ar{font-size:10.5px !important; color:#8fd0a8 !important;
   display:block !important; margin-top:1px !important;}
+
+/* ===== 0102_0300：今明对照分行 + 明日六块连续两列 ===== */
+#fit3 .f3-hbox #f3-concl{line-height:1.68 !important;}
+
+#tom-audit .ta{display:grid !important; grid-template-columns:1fr 1fr !important;
+  gap:6px !important; align-content:start !important;}
+#tom-audit .ta > .ta-hero{grid-column:1/-1 !important;}
+#tom-audit .ta > .ta-all{grid-column:1/-1 !important; margin-top:2px !important;}
+/* 三组取消各自成行，六块连续排两列 */
+#tom-audit .ta-grp{display:contents !important; margin:0 !important;}
+#tom-audit .ta-gt{display:none !important;}
+#tom-audit .ta-row{margin:0 !important; width:100% !important;
+  justify-self:stretch !important; box-sizing:border-box !important;}
 </style>
         <div class="sk-in">
           <input type="date" id="sk-date">
@@ -4431,7 +4444,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_0255';
+var BUILD_VER = '0102_0858';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -16519,7 +16532,7 @@ function renderThreeDayFit(daily, omDaily, cyDaily, hf){
           txt += (txt ? '，' : '') + '最低 ' + sig1(mN0) + '→' + sig1(mN1) + '℃（' + (dvN > 0 ? '+' : '') + sig1(dvN) + '℃）';
         }
       }catch(e){}
-      cc.textContent = txt;
+      cc.innerHTML = txt.replace(/；\s*白天最高/g,'<br>白天最高').replace(/，\s*最低/g,'<br>最低');
       cc.className = 'f3-concl ' + cls;
       cc.style.display = '';
     }else{
