@@ -4506,7 +4506,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_1814';
+var BUILD_VER = '0102_1843';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -23922,6 +23922,32 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
 .ia-card:not(.open) .ia-brief{justify-content:flex-start!important;padding:4px 12px 10px!important;}
 .ia-card:not(.open) .ia-band{margin-top:8px!important;}
 .ia-duo.has-open .ia-card:not(.open) .ia-extra{display:none!important;}
+
+/* ===== 修正层 1838（真机反馈四条） ===== */
+/* ① 预警条调亮：内层橙底 .07 → .17，边框与文字同步提亮 */
+#top-alert .ta-item.warn{background:rgba(255,152,64,.17)!important;
+  border:1px solid rgba(255,170,92,.55)!important;}
+#top-alert .ta-item.warn .ta-tx{color:#ffdcb8!important;}
+#top-alert .ta-item.warn .ta-k{color:#ffc98a!important;}
+/* ② 双卡底部信息行：10.5px/400 → 13px/600 */
+.ia-extra{font-size:13px!important;font-weight:600!important;color:#9fd9bd!important;
+  line-height:1.3!important;letter-spacing:0!important;}
+/* ③ 展开后明日卡回暗绿：.16 档退回原 1709 的 .075/.03 */
+.ia-card.open #card-tom.card{background:linear-gradient(180deg,rgba(52,211,153,.075) 0%,
+  rgba(52,211,153,.03) 58%,rgba(16,26,24,.94) 100%)!important;
+  border-color:rgba(52,211,153,.22)!important;}
+.ia-card.open #card-tom .tom-env,.ia-card.open #card-tom .ta-row,
+.ia-card.open #card-tom .of-item,.ia-card.open #card-tom .fold>summary{
+  border-color:rgba(52,211,153,.14)!important;}
+/* ④ 展开后正文加粗：衣名 400→500 并微增字号；键值行 400→600 */
+.ia-card.open #card-tom .ta-n{font-size:13px!important;font-weight:500!important;}
+.ia-card.open #card-tom .kv-top,.ia-card.open #card-tom .kv-top .v{font-weight:600!important;}
+.ia-card.open #card-tom .of-item,.ia-card.open #card-tom .of-item b{font-weight:600!important;}
+.ia-card.open #card-tom .ta-k{font-weight:700!important;}
+/* ⑤ 展开态整行外层标题藏掉（内层 #card-tom 自带头「明日穿什么 01-03」，重复即越界） */
+.ia-card.open .ia-head{display:none!important;}
+.ia-card.open .ia-full{padding:10px!important;}
+.ia-card.open #card-tom.card{border-radius:14px!important;}
 </style>
 <script>
 /* IA Rework 展示层：两张约 200px 高摘要卡并列，点开才看完整六层；不改任何业务变量 */
@@ -23990,8 +24016,7 @@ setTimeout(function(){ try{ maybeShowNextDayAlert(); }catch(e){} }, 3500);
     var rr=parseFloat((document.getElementById('ff-ride')||{}).textContent);
     var dd=parseFloat((document.getElementById('ff-daily')||{}).textContent);
     if(isFinite(rr)&&isFinite(dd)){
-      var df=rr-dd;
-      ct.extra.textContent='静止 '+dd+'℃ · 迎风'+(df<0?'低 ':'高 ')+Math.abs(df).toFixed(1)+'℃';
+      ct.extra.textContent='无风 '+dd+'℃ · 迎风 '+rr+'℃';
     } else ct.extra.textContent='迎风/静止温差 --';
     // 明日下半：明晨最低气温 / 是否有降水（读 #tom-range / #tom-weather）
     // 注意：摘要主数字是体感，这里必须写明「气温」，否则和 -5.3℃ 并排会被当成同一口径
