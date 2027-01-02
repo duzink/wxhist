@@ -2410,6 +2410,25 @@ summary::-moz-list-bullet{list-style:none; content:"";}
 #tom-audit .ta-gt{display:none !important;}
 #tom-audit .ta-row{margin:0 !important; width:100% !important;
   justify-self:stretch !important; box-sizing:border-box !important;}
+
+/* ===== 0102_0905：按小豆评审收口 ===== */
+/* 1. 明日卡片：徽章与类别行对齐，名称首行右侧留出徽章宽度 */
+#tom-audit .ta-b{height:16px !important; line-height:16px !important;
+  padding:0 5px !important; font-size:10px !important; top:8px !important; right:9px !important;}
+#tom-audit .ta-row .ta-n{padding-right:40px !important;}
+#tom-audit .ta-row .ta-k{padding-right:40px !important;}
+
+/* 2. 现象阴晴存储上限徽章：长文案允许换行，不撑破卡片 */
+.sv-h{flex-wrap:wrap !important; row-gap:4px !important;}
+.sv-h .badge{white-space:normal !important; word-break:break-word !important;
+  line-height:1.45 !important; max-width:100% !important;
+  text-align:left !important; display:inline-block !important;}
+
+/* 3. 两类卡槽内边距与行高统一 */
+#today-fit-items .of-item{padding:8px 9px !important;}
+#tom-audit .ta-row{padding:8px 9px !important;}
+#today-fit-items .of-item .lb,
+#tom-audit .ta-row .ta-k{line-height:1.35 !important;}
 </style>
         <div class="sk-in">
           <input type="date" id="sk-date">
@@ -4444,7 +4463,7 @@ function gustOf(omGust, hfGust, w){
   return { v: isFinite(w) ? w * 1.4 : NaN, src: 'est' };
 }
 
-var BUILD_VER = '0102_0858';
+var BUILD_VER = '0102_0915';
 
 
 try{ var _vEl = document.getElementById('verline'); if(_vEl) _vEl.innerHTML = '<span class="vl-l">AIorMe</span><span class="vl-r"><span class="vl-k">版本</span><b class="vl-v">' + BUILD_VER + '</b></span>'; }catch(e){}
@@ -23181,7 +23200,9 @@ function toTopGo(){
   function tick(){
     raf = 0;
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-    if(y > 560) el.classList.add('on');
+    var de = document.documentElement;
+    var atBottom = (de.scrollHeight - y - window.innerHeight) < 220;
+    if(y > 560 && !atBottom) el.classList.add('on');
     else el.classList.remove('on');
   }
   window.addEventListener('scroll', function(){
